@@ -137,12 +137,78 @@ export interface Scene {
 
 const DEFAULT_CELL_SIZE = 64;
 
-export const buildScene = (input: SceneInput): Scene => {
-    const geometry = createGeometry(input.puzzle.geometry);
-    const cellSize = input.puzzle.presentation.cellSize ?? DEFAULT_CELL_SIZE;
+/**
+ * The part of a scene that a keystroke does not change: the shapes of the visual objects, the grid lines, and the size
+ * of the board with its margin. All of it is already placed (shifted by the margin).
+ * A large board has hundreds of shapes, so the player builds this once and reuses it for each new digit.
+ */
+interface StaticLayer {
+    shapes: Shape[];
+    gridLines: Scene["gridLines"];
+    margin: Margin;
+    width: number;
+    height: number;
+}
+
+interface StaticKey {
+    geometry: Geometry;
+    cellSize: number;
+    invalidIds: ReadonlySet<string> | undefined;
+    absent: ReadonlySet<CellId> | undefined;
+}
+
+/** One entry for each `objects` array. The array is the same object while the objects do not change. */
+const staticLayers = new WeakMap<readonly VisualObject[], { key: StaticKey; layer: StaticLayer }>();
+
+const buildStaticLayer = (objects: readonly VisualObject[], key: StaticKey): StaticLayer => {
+    const { geometry, cellSize, invalidIds, absent } = key;
     const b = geometry.bounds();
     const width = (b.maxX - b.minX) * cellSize;
     const height = (b.maxY - b.minY) * cellSize;
+    const unplaced = [...objects]
+        .flatMap((obj) => {
+            const shapes = describeObject(obj, geometry, cellSize);
+            const invalid = invalidIds && obj.id?.split(",").some((id) => invalidIds.has(id));
+            return invalid ? shapes.map(markInvalid) : shapes;
+        })
+        .sort((a, b2) => a.style.z - b2.style.z);
+    // Content that a definition places outside the grid (sandwich/X-sum/room clues, #130) gets a
+    // margin on each side where it overhangs. So the viewBox does not clip it.
+    // Then everything shifts right/down by the left/top margin, so the scene stays anchored
+    // at the origin 0,0. Pan/zoom, culling, and the thumbnail all depend on this.
+    const margin = overhang(unplaced, width, height);
+    const shift = margin.left !== 0 || margin.top !== 0;
+    const lines = gridLines(geometry, cellSize, absent);
+    return {
+        shapes: shift ? unplaced.map((s) => translateShape(s, margin.left, margin.top)) : unplaced,
+        gridLines: shift
+            ? lines.map((l) => ({ ...l, points: l.points.map((p) => translatePoint(p, margin.left, margin.top)) }))
+            : lines,
+        margin,
+        width: width + margin.left + margin.right,
+        height: height + margin.top + margin.bottom,
+    };
+};
+
+const staticLayer = (objects: readonly VisualObject[], key: StaticKey): StaticLayer => {
+    const hit = staticLayers.get(objects);
+    if (
+        hit &&
+        hit.key.geometry === key.geometry &&
+        hit.key.cellSize === key.cellSize &&
+        hit.key.invalidIds === key.invalidIds &&
+        hit.key.absent === key.absent
+    ) {
+        return hit.layer;
+    }
+    const layer = buildStaticLayer(objects, key);
+    staticLayers.set(objects, { key, layer });
+    return layer;
+};
+
+export const buildScene = (input: SceneInput): Scene => {
+    const geometry = createGeometry(input.puzzle.geometry);
+    const cellSize = input.puzzle.presentation.cellSize ?? DEFAULT_CELL_SIZE;
 
     const selected = input.selection;
     const violated = input.evaluation.violatedCells;
@@ -153,14 +219,23 @@ export const buildScene = (input: SceneInput): Scene => {
     const sameAs = input.highlightSameValue && input.cursor ? input.valueOf(input.cursor) : null;
 
     const absent = input.absentCells;
+    // The session gives a new empty set each time. An empty set and no set are the same, and only the second can match.
+    const layer = staticLayer(input.puzzle.objects, {
+        geometry,
+        cellSize,
+        invalidIds: input.invalidConstraintIds,
+        absent: absent && absent.size > 0 ? absent : undefined,
+    });
+    const { margin } = layer;
+
     const shownCells = absent ? geometry.cells.filter((cell) => !absent.has(cell)) : geometry.cells;
     const cells: CellShape[] = shownCells.map((cell) => {
         const p = geometry.anchor(cell, "tl");
         const hidden = input.hiddenCells.has(cell);
         return {
             cell,
-            x: p.x * cellSize,
-            y: p.y * cellSize,
+            x: p.x * cellSize + margin.left,
+            y: p.y * cellSize + margin.top,
             size: cellSize,
             tone: tone(cell, violated, invalid),
             ring: ring(cell, input.cursor, selected),
@@ -187,35 +262,26 @@ export const buildScene = (input: SceneInput): Scene => {
         };
     });
 
-    const invalidIds = input.invalidConstraintIds;
-    const shapes = [...input.puzzle.objects]
-        .flatMap((obj) => {
-            const shapes = describeObject(obj, geometry, cellSize);
-            const invalid = invalidIds && obj.id?.split(",").some((id) => invalidIds.has(id));
-            return invalid ? shapes.map(markInvalid) : shapes;
-        })
-        .sort((a, b2) => a.style.z - b2.style.z);
-
-    // Content that a definition places outside the grid (sandwich/X-sum/room clues, #130) gets a
-    // margin on each side where it overhangs. So the viewBox does not clip it.
-    // Then everything shifts right/down by the left/top margin, so the scene stays anchored
-    // at the origin 0,0. Pan/zoom, culling, and the thumbnail all depend on this.
-    const margin = overhang(shapes, width, height);
-    const scene: Scene = {
-        width: width + margin.left + margin.right,
-        height: height + margin.top + margin.bottom,
-        viewBox: `0 0 ${width + margin.left + margin.right} ${height + margin.top + margin.bottom}`,
+    const outline = selectionOutline(selected, input.cursor, geometry, cellSize);
+    const origin = { x: margin.left, y: margin.top };
+    return {
+        width: layer.width,
+        height: layer.height,
+        viewBox: `0 0 ${layer.width} ${layer.height}`,
         cellSize,
         cells,
-        gridLines: gridLines(geometry, cellSize, absent),
-        shapes,
-        selectionOutline: selectionOutline(selected, input.cursor, geometry, cellSize),
-        origin: { x: 0, y: 0 },
-        pen: [],
+        gridLines: layer.gridLines,
+        shapes: layer.shapes,
+        selectionOutline:
+            origin.x === 0 && origin.y === 0
+                ? outline
+                : outline.map(([a, b2]) => [
+                      translatePoint(a, origin.x, origin.y),
+                      translatePoint(b2, origin.x, origin.y),
+                  ]),
+        origin,
+        pen: input.pen ? penShapes(input.pen, origin, cellSize) : [],
     };
-    const placed = margin.left === 0 && margin.top === 0 ? scene : translateScene(scene, margin.left, margin.top);
-    const origin = { x: margin.left, y: margin.top };
-    return { ...placed, origin, pen: input.pen ? penShapes(input.pen, origin, cellSize) : [] };
 };
 
 const PEN_STYLE: ResolvedStyle = {
@@ -350,14 +416,6 @@ const translateShape = (shape: Shape, dx: number, dy: number): Shape => {
             };
     }
 };
-
-const translateScene = (scene: Scene, dx: number, dy: number): Scene => ({
-    ...scene,
-    cells: scene.cells.map((c) => ({ ...c, x: c.x + dx, y: c.y + dy })),
-    gridLines: scene.gridLines.map((l) => ({ ...l, points: l.points.map((p) => translatePoint(p, dx, dy)) })),
-    shapes: scene.shapes.map((s) => translateShape(s, dx, dy)),
-    selectionOutline: scene.selectionOutline.map(([a, b]) => [translatePoint(a, dx, dy), translatePoint(b, dx, dy)]),
-});
 
 /** The cursor ring already marks a lone cell. Only a larger selection gets the combined outline. */
 const selectionOutline = (

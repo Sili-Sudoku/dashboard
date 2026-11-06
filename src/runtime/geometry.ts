@@ -502,7 +502,7 @@ export class CompositeGeometry implements Geometry {
     }
 }
 
-export const createGeometry = (spec: GeometrySpec): Geometry => {
+const build = (spec: GeometrySpec): Geometry => {
     switch (spec.type) {
         case "grid":
             return new GridGeometry(spec);
@@ -511,6 +511,20 @@ export const createGeometry = (spec: GeometrySpec): Geometry => {
         default:
             throw new Error(`unknown geometry type: ${(spec as { type: string }).type}`);
     }
+};
+
+/** A geometry is fixed by its constructor, and the board asks for one on every keystroke (scene, evaluation).
+ *  A large composite takes tens of milliseconds to build, so one spec object builds one geometry. A spec is
+ *  data that nobody changes in place: an edit makes a new object, and then it makes a new geometry. */
+const geometryCache = new WeakMap<GeometrySpec, Geometry>();
+
+export const createGeometry = (spec: GeometrySpec): Geometry => {
+    let geometry = geometryCache.get(spec);
+    if (!geometry) {
+        geometry = build(spec);
+        geometryCache.set(spec, geometry);
+    }
+    return geometry;
 };
 
 const isPerfectSquare = (n: number): boolean => {

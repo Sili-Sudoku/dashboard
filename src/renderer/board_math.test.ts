@@ -125,6 +125,16 @@ describe("cullToViewport", () => {
         expect(cullToViewport(scene, null)).toBe(scene);
     });
 
+    it("gives the same lists again for the same scene lists and viewport, and new ones when the viewport moves", () => {
+        const view = { left: 0, top: 0, width: 20, height: 20 };
+        const a = cullToViewport(scene, view);
+        const b = cullToViewport({ ...scene, cells: [...scene.cells] }, { ...view });
+        expect(b.gridLines).toBe(a.gridLines);
+        expect(b.shapes).toBe(a.shapes);
+        const moved = cullToViewport(scene, { ...view, top: 80 });
+        expect(moved.gridLines).not.toBe(a.gridLines);
+    });
+
     it("keeps what is in view plus a margin of two cells, and drops the rest", () => {
         const culled = cullToViewport(scene, { left: 0, top: 0, width: 20, height: 20 });
         const ids = new Set(culled.cells.map((c) => c.cell));

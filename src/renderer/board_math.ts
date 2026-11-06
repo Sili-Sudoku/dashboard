@@ -45,9 +45,26 @@ export const cullToViewport = (scene: Scene, viewport: ViewportRect | null): Sce
     return {
         ...scene,
         cells: scene.cells.filter((c) => cellInViewport(c, v)),
-        gridLines: scene.gridLines.filter((l) => lineInViewport(l.points, v)),
-        shapes: scene.shapes.filter((s) => shapeInViewport(s, v)),
+        gridLines: cullList(scene.gridLines, v, (l) => lineInViewport(l.points, v)),
+        shapes: cullList(scene.shapes, v, (s) => shapeInViewport(s, v)),
     };
+};
+
+/**
+ * The lines and shapes of a scene do not change when the player types (see `buildScene`). So the same list and the
+ * same viewport give the same culled list, and the board can see that nothing changed and skip drawing it again.
+ * The cells are not kept this way, because each new scene has new cell objects.
+ */
+const culled = new WeakMap<readonly unknown[], { v: ViewportRect; kept: readonly unknown[] }>();
+
+const cullList = <T>(list: readonly T[], v: ViewportRect, keep: (item: T) => boolean): T[] => {
+    const hit = culled.get(list);
+    if (hit && hit.v.left === v.left && hit.v.top === v.top && hit.v.width === v.width && hit.v.height === v.height) {
+        return hit.kept as T[];
+    }
+    const kept = list.filter(keep);
+    culled.set(list, { v, kept });
+    return kept;
 };
 
 /** Center notes share one text run. More candidates leave less room for each one.

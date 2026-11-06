@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GridGeometry, createGeometry, GridCellId, parseGridCellId } from "@/runtime/geometry.ts";
+import { GridGeometry, createGeometry, GridCellId, parseGridCellId, type GeometrySpec } from "@/runtime/geometry.ts";
 
 describe("GridGeometry", () => {
     const geo = new GridGeometry({ type: "grid", width: 9, height: 9 });
@@ -204,5 +204,19 @@ describe("CompositeGeometry", () => {
         expect(() =>
             createGeometry({ type: "composite", grids: [{ row: -1, col: 0, width: 4, height: 4 }] }),
         ).toThrow();
+    });
+});
+
+describe("createGeometry", () => {
+    it("builds one geometry for each spec object, and a new one for an equal copy", () => {
+        const spec: GeometrySpec = { type: "composite", grids: [{ row: 0, col: 0, width: 9, height: 9 }] };
+        expect(createGeometry(spec)).toBe(createGeometry(spec));
+        expect(createGeometry({ ...spec })).not.toBe(createGeometry(spec));
+    });
+
+    it("does not keep a spec that failed to build", () => {
+        const bad = { type: "grid", width: 0, height: 0 } as GeometrySpec;
+        expect(() => createGeometry(bad)).toThrow();
+        expect(() => createGeometry(bad)).toThrow();
     });
 });

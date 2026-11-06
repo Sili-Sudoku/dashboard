@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from "react";
 
 import type { CellId } from "@/runtime/geometry.ts";
 import { cellsAreNeighbours, cellsTouchDiagonally, isNearCorner } from "@/renderer/board_math.ts";
@@ -28,58 +28,62 @@ export function useCellPainting({ onPaintStart, onPaintMove, onPaintEnd }: Callb
     const lastPainted = useRef<CellId | null>(null);
     const pendingCell = useRef<CellId | null>(null);
 
-    const paint = (cell: CellId) => {
-        pendingCell.current = null;
-        lastPainted.current = cell;
-        onPaintMove(cell);
-    };
+    // The handlers stay the same functions while the callbacks do. So a cell that has memo can tell that nothing
+    // changed, and the board does not draw its 2,000 or more cells again for each digit.
+    return useMemo(() => {
+        const paint = (cell: CellId) => {
+            pendingCell.current = null;
+            lastPainted.current = cell;
+            onPaintMove(cell);
+        };
 
-    const flushPending = () => {
-        if (pendingCell.current) paint(pendingCell.current);
-    };
+        const flushPending = () => {
+            if (pendingCell.current) paint(pendingCell.current);
+        };
 
-    const handleCellDown = (cell: CellId) => (e: ReactPointerEvent) => {
-        if (e.button === 1 || e.button === 2) return; // middle or right click pans (see use_board_view)
-        e.preventDefault();
-        painting.current = true;
-        // preventDefault() above also suppresses the click-to-focus of the browser. So focus
-        // the board by hand. This is what makes Tab step between cells (see use_puzzle_session).
-        (e.currentTarget as SVGElement).ownerSVGElement?.focus({ preventScroll: true });
-        (e.target as Element).releasePointerCapture?.(e.pointerId);
-        lastPainted.current = cell;
-        pendingCell.current = null;
-        onPaintStart(cell, e.shiftKey || e.metaKey || e.ctrlKey);
-    };
+        const handleCellDown = (cell: CellId) => (e: ReactPointerEvent) => {
+            if (e.button === 1 || e.button === 2) return; // middle or right click pans (see use_board_view)
+            e.preventDefault();
+            painting.current = true;
+            // preventDefault() above also suppresses the click-to-focus of the browser. So focus
+            // the board by hand. This is what makes Tab step between cells (see use_puzzle_session).
+            (e.currentTarget as SVGElement).ownerSVGElement?.focus({ preventScroll: true });
+            (e.target as Element).releasePointerCapture?.(e.pointerId);
+            lastPainted.current = cell;
+            pendingCell.current = null;
+            onPaintStart(cell, e.shiftKey || e.metaKey || e.ctrlKey);
+        };
 
-    const handleCellEnter = (cell: CellId) => (e: ReactPointerEvent<SVGRectElement>) => {
-        if (!painting.current) return;
-        const last = lastPainted.current;
-        const pending = pendingCell.current;
-        if (last && pending && cellsTouchDiagonally(last, cell) && cellsAreNeighbours(pending, cell)) {
-            pendingCell.current = null; // the diagonal step: the side cell was only crossed on the way
+        const handleCellEnter = (cell: CellId) => (e: ReactPointerEvent<SVGRectElement>) => {
+            if (!painting.current) return;
+            const last = lastPainted.current;
+            const pending = pendingCell.current;
+            if (last && pending && cellsTouchDiagonally(last, cell) && cellsAreNeighbours(pending, cell)) {
+                pendingCell.current = null; // the diagonal step: the side cell was only crossed on the way
+                paint(cell);
+                return;
+            }
+            flushPending();
+            if (last && cellsAreNeighbours(lastPainted.current ?? last, cell) && inCornerZone(e)) {
+                pendingCell.current = cell;
+                return;
+            }
             paint(cell);
-            return;
-        }
-        flushPending();
-        if (last && cellsAreNeighbours(lastPainted.current ?? last, cell) && inCornerZone(e)) {
-            pendingCell.current = cell;
-            return;
-        }
-        paint(cell);
-    };
+        };
 
-    // Once the pointer is well inside the pending cell (not near a corner), the player means that cell.
-    const handleCellMove = (cell: CellId) => (e: ReactPointerEvent<SVGRectElement>) => {
-        if (painting.current && pendingCell.current === cell && !inCornerZone(e)) paint(cell);
-    };
+        // Once the pointer is well inside the pending cell (not near a corner), the player means that cell.
+        const handleCellMove = (cell: CellId) => (e: ReactPointerEvent<SVGRectElement>) => {
+            if (painting.current && pendingCell.current === cell && !inCornerZone(e)) paint(cell);
+        };
 
-    const stopPainting = () => {
-        if (!painting.current) return;
-        flushPending(); // released in the corner zone of a cell: the player ended there
-        painting.current = false;
-        lastPainted.current = null;
-        onPaintEnd();
-    };
+        const stopPainting = () => {
+            if (!painting.current) return;
+            flushPending(); // released in the corner zone of a cell: the player ended there
+            painting.current = false;
+            lastPainted.current = null;
+            onPaintEnd();
+        };
 
-    return { handleCellDown, handleCellEnter, handleCellMove, stopPainting };
+        return { handleCellDown, handleCellEnter, handleCellMove, stopPainting };
+    }, [onPaintStart, onPaintMove, onPaintEnd]);
 }

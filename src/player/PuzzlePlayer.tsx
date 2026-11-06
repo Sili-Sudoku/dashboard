@@ -206,6 +206,10 @@ export default function PuzzlePlayer({
         [session],
     );
 
+    // Stable functions, because the board skips a cell whose props did not change.
+    const onPaintEnd = useCallback(() => onSelectionEnd?.(), [onSelectionEnd]);
+    const onCellDoubleClick = useCallback(() => session.highlightMatches(), [session]);
+
     const evaluation = session.evaluation;
 
     const hintId = useId();
@@ -286,8 +290,8 @@ export default function PuzzlePlayer({
                     }
                     onPaintStart={onPaintStart}
                     onPaintMove={onPaintMove}
-                    onPaintEnd={() => onSelectionEnd?.()}
-                    onCellDoubleClick={() => session.highlightMatches()}
+                    onPaintEnd={onPaintEnd}
+                    onCellDoubleClick={onCellDoubleClick}
                     onClearSelection={() => session.selectNone()}
                     hideFooter={stacked && !keepFooter}
                     header={header}

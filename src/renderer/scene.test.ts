@@ -205,6 +205,45 @@ describe("buildScene", () => {
         expect(plain.cells[0].x).toBe(0);
     });
 
+    it("reuses the shapes and grid lines while only the digits change, and rebuilds them when the objects change", () => {
+        const base = {
+            notesOf: () => [],
+            centerNotesOf: () => [],
+            flaggedCells: new Set<string>(),
+            incorrectCells: new Set<string>(),
+            isGiven: () => false,
+            selection: new Set<string>(),
+            cursor: null,
+            hiddenCells: new Set<string>(),
+            absentCells: new Set<string>(), // the session gives a new empty set on each call
+        };
+        const at = (values: Record<string, number>, p = puzzle) =>
+            buildScene({
+                ...base,
+                puzzle: p,
+                valueOf: lookupFromRecord(values),
+                evaluation: evaluate(p, lookupFromRecord(values)),
+            });
+        const first = at({});
+        const second = at({ r1c1: 5 });
+        expect(second.cells[0].value).toBe(5);
+        expect(second.shapes).toBe(first.shapes);
+        expect(second.gridLines).toBe(first.gridLines);
+
+        const other = at({}, { ...puzzle, objects: [...puzzle.objects] });
+        expect(other.shapes).not.toBe(first.shapes);
+        expect(other.shapes).toEqual(first.shapes);
+
+        const hidden = buildScene({
+            ...base,
+            puzzle,
+            absentCells: new Set(["r1c1"]),
+            valueOf: () => null,
+            evaluation: evaluate(puzzle, () => null),
+        });
+        expect(hidden.gridLines).not.toBe(first.gridLines);
+    });
+
     it("tags violated cells so the renderer can colour them", () => {
         const broken = { ...(demoMixed.solution ?? {}), r1c8: 9, r2c8: 8 };
         const scene = buildScene({

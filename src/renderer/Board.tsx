@@ -1,7 +1,7 @@
-import { useId, type ReactNode } from "react";
+import { memo, useId, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
 import type { CellId } from "@/runtime/geometry.ts";
-import type { Scene } from "@/renderer/scene.ts";
+import type { CellShape, Scene } from "@/renderer/scene.ts";
 import ShapeNode from "@/renderer/ShapeNode.tsx";
 import ValuesLayer from "@/renderer/ValuesLayer.tsx";
 import PenLayer from "@/renderer/PenLayer.tsx";
@@ -40,6 +40,57 @@ interface Props {
     /** Publishes the zoom actions and state each time they change (null on unmount), for a menu of the caller. */
     onZoomControls?: (controls: ZoomControls | null) => void;
 }
+
+/** The grid lines and the constraint graphics do not change when a digit is typed. The scene hands over the same
+ *  lists then, so `memo` skips the hundreds of elements instead of drawing them again for each keystroke. */
+const GridLines = memo(function GridLines({ lines }: { lines: Scene["gridLines"] }) {
+    return lines.map((l, i) => (
+        <line
+            key={i}
+            x1={l.points[0].x}
+            y1={l.points[0].y}
+            x2={l.points[1].x}
+            y2={l.points[1].y}
+            stroke={l.weight >= 3 ? "var(--line-strong)" : "var(--line)"}
+            strokeWidth={l.weight}
+        />
+    ));
+});
+
+const Shapes = memo(function Shapes({ shapes }: { shapes: Scene["shapes"] }) {
+    return shapes.map((s, i) => <ShapeNode key={i} shape={s} />);
+});
+
+interface CellBackgroundProps {
+    cell: CellId;
+    x: number;
+    y: number;
+    size: number;
+    tone: CellShape["tone"];
+    handleDown: (cell: CellId) => (e: ReactPointerEvent) => void;
+    handleEnter: (cell: CellId) => (e: ReactPointerEvent<SVGRectElement>) => void;
+    handleMove: (cell: CellId) => (e: ReactPointerEvent<SVGRectElement>) => void;
+    onDoubleClick?: (cell: CellId) => void;
+}
+
+/** The touch target and tone fill of one cell. A board has thousands, and a keystroke changes one or two of them.
+ *  All props are numbers, strings and stable functions, so `memo` skips every cell that did not change. */
+const CellBackground = memo(function CellBackground(props: CellBackgroundProps) {
+    const { cell, x, y, size, tone, handleDown, handleEnter, handleMove, onDoubleClick } = props;
+    return (
+        <rect
+            className={`cell-bg cell-${tone}`}
+            x={x}
+            y={y}
+            width={size}
+            height={size}
+            onPointerDown={handleDown(cell)}
+            onDoubleClick={() => onDoubleClick?.(cell)}
+            onPointerEnter={handleEnter(cell)}
+            onPointerMove={handleMove(cell)}
+        />
+    );
+});
 
 export default function Board({
     scene,
@@ -114,17 +165,17 @@ export default function Board({
 
             {/* cell tones */}
             {visibleScene.cells.map((c) => (
-                <rect
-                    key={`bg-${c.cell}`}
-                    className={`cell-bg cell-${c.tone}`}
+                <CellBackground
+                    key={c.cell}
+                    cell={c.cell}
                     x={c.x}
                     y={c.y}
-                    width={c.size}
-                    height={c.size}
-                    onPointerDown={handleCellDown(c.cell)}
-                    onDoubleClick={() => onCellDoubleClick?.(c.cell)}
-                    onPointerEnter={handleCellEnter(c.cell)}
-                    onPointerMove={handleCellMove(c.cell)}
+                    size={c.size}
+                    tone={c.tone}
+                    handleDown={handleCellDown}
+                    handleEnter={handleCellEnter}
+                    handleMove={handleCellMove}
+                    onDoubleClick={onCellDoubleClick}
                 />
             ))}
 
@@ -183,24 +234,12 @@ export default function Board({
                 on a cell boundary (kropki, XV, ...) is not painted over by
                 the line under it */}
             <g className="grid" pointerEvents="none">
-                {visibleScene.gridLines.map((l, i) => (
-                    <line
-                        key={i}
-                        x1={l.points[0].x}
-                        y1={l.points[0].y}
-                        x2={l.points[1].x}
-                        y2={l.points[1].y}
-                        stroke={l.weight >= 3 ? "var(--line-strong)" : "var(--line)"}
-                        strokeWidth={l.weight}
-                    />
-                ))}
+                <GridLines lines={visibleScene.gridLines} />
             </g>
 
             {/* constraint graphics below digits */}
             <g className="shapes" pointerEvents="none">
-                {visibleScene.shapes.map((s, i) => (
-                    <ShapeNode key={i} shape={s} />
-                ))}
+                <Shapes shapes={visibleScene.shapes} />
             </g>
 
             {/* fog: an opaque cover for each cell that is still hidden. It is painted after the grid
