@@ -1,19 +1,27 @@
 import { useId, useState, type ReactNode, type Ref } from "react";
-import { Lock, Maximize, Scan, Unlock, ZoomIn, ZoomOut } from "lucide-react";
+import { Lock, Maximize, Unlock, ZoomIn, ZoomOut } from "lucide-react";
 
-import { MAX_ZOOM, MIN_ZOOM } from "@/renderer/virtualize.ts";
+/** The slider has this many positions. It is spaced by ratio, not evenly: a step is the same share of the level. */
+const SLIDER_STEPS = 1000;
+
+const toPosition = (pct: number, min: number, max: number): number =>
+    max <= min ? 0 : Math.round((Math.log(Math.max(pct, min) / min) / Math.log(max / min)) * SLIDER_STEPS);
+
+const fromPosition = (pos: number, min: number, max: number): number => min * Math.pow(max / min, pos / SLIDER_STEPS);
 
 interface Props {
     footerRef: Ref<HTMLDivElement>;
     /** Shown left of the zoom button. The player puts its timer here. */
     children?: ReactNode;
     percent: number;
+    /** The levels the view can reach on this board. The slider spans exactly this range. */
+    minPercent: number;
+    maxPercent: number;
     locked: boolean;
     onZoomIn: () => void;
     onZoomOut: () => void;
     onZoomToPercent: (pct: number) => void;
     onFit: () => void;
-    onActualSize: () => void;
     onToggleLock: () => void;
 }
 
@@ -22,12 +30,13 @@ export default function ZoomFooter({
     footerRef,
     children,
     percent,
+    minPercent,
+    maxPercent,
     locked,
     onZoomIn,
     onZoomOut,
     onZoomToPercent,
     onFit,
-    onActualSize,
     onToggleLock,
 }: Props) {
     const zoomPanelId = `cpr-zq3m-zoom-${useId().replace(/:/g, "")}`;
@@ -78,11 +87,11 @@ export default function ZoomFooter({
                 <input
                     type="range"
                     className="board-zoom-slider"
-                    min={Math.round(MIN_ZOOM * 100)}
-                    max={Math.round(MAX_ZOOM * 100)}
+                    min={0}
+                    max={SLIDER_STEPS}
                     step={1}
-                    value={percent}
-                    onChange={(e) => onZoomToPercent(Number(e.target.value))}
+                    value={toPosition(percent, minPercent, maxPercent)}
+                    onChange={(e) => onZoomToPercent(fromPosition(Number(e.target.value), minPercent, maxPercent))}
                     aria-label="Zoom level"
                     disabled={locked}
                 />
@@ -98,15 +107,6 @@ export default function ZoomFooter({
                     disabled={locked}
                 >
                     <Maximize size={16} /> <span className="board-zoom-btn-label">Fit</span>
-                </button>
-                <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={onActualSize}
-                    aria-label="Reset to actual size (1 board unit per pixel)"
-                    disabled={locked}
-                >
-                    <Scan size={16} /> <span className="board-zoom-btn-label">Actual size</span>
                 </button>
             </div>
         </div>

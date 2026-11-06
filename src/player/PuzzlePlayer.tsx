@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Maximize, PartyPopper, Scan, Timer, ZoomIn, ZoomOut, Lock, Unlock } from "lucide-react";
+import { Maximize, PartyPopper, Timer, ZoomIn, ZoomOut, Lock, Unlock } from "lucide-react";
 
 import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
 import { useSettings } from "@/app/use_settings.ts";
@@ -261,7 +261,6 @@ export default function PuzzlePlayer({
                         { label: "Zoom in", icon: <ZoomIn size={16} />, onSelect: zoom.zoomIn },
                         { label: "Zoom out", icon: <ZoomOut size={16} />, onSelect: zoom.zoomOut },
                         { label: "Fit to screen", icon: <Maximize size={16} />, onSelect: zoom.fit },
-                        { label: "Actual size", icon: <Scan size={16} />, onSelect: zoom.actualSize },
                         {
                             label: zoom.locked ? "Unlock zoom" : "Lock zoom",
                             icon: zoom.locked ? <Unlock size={16} /> : <Lock size={16} />,

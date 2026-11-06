@@ -774,7 +774,7 @@ describe("<PuzzlePlayer /> stacked (phone) layout", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "More actions" }));
         expect(screen.getByRole("menuitem", { name: /^0:00/ })).toBeTruthy();
-        for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Actual size", "Lock zoom", "Reset puzzle"]) {
+        for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Lock zoom", "Reset puzzle"]) {
             expect(screen.getByRole("menuitem", { name })).toBeTruthy();
         }
     });
@@ -791,7 +791,7 @@ describe("<PuzzlePlayer /> stacked (phone) layout", () => {
     it("runs every zoom item from the menu without error", () => {
         stubStacked();
         render(<PuzzlePlayer puzzle={compiled()} />);
-        for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Actual size"]) {
+        for (const name of ["Zoom in", "Zoom out", "Fit to screen"]) {
             fireEvent.click(screen.getByRole("button", { name: "More actions" }));
             fireEvent.click(screen.getByRole("menuitem", { name }));
         }

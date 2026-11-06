@@ -36,11 +36,13 @@ export const FOOTER_GAP = 8;
 
 export interface ZoomControls {
     percent: number;
+    /** The lowest and highest percent the view can reach on this board and box. */
+    minPercent: number;
+    maxPercent: number;
     locked: boolean;
     zoomIn: () => void;
     zoomOut: () => void;
     fit: () => void;
-    actualSize: () => void;
     toggleLock: () => void;
 }
 
@@ -74,7 +76,7 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
     // Panning and zooming only change this rect, as in the canvas of SudokuPad.
     const [view, setView] = useState<ViewportRect | null>(null);
     const [zoomPct, setZoomPct] = useState(100);
-    // Freezes the scale of the view (wheel, +/-, slider, Fit, Actual size). Panning still works.
+    // Freezes the scale of the view (wheel, +/-, slider, Fit). Panning still works.
     // It helps a player who changes the zoom by accident when they pan a puzzle that has the size they want.
     // It starts from the Settings value and saves to Settings.
     const [settings, setSetting] = useSettings();
@@ -172,6 +174,18 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
         // remounts Board for each puzzle, so in practice this runs on mount only.
     }, [scene.width, scene.height, hideFooter, hasHeader]);
 
+    // The zoom the view can reach, as the percent shown (scene.width / view.width). zoomViewAt limits the view width
+    // to boxWidth/MAX_ZOOM .. boxWidth/MIN_ZOOM, so the reachable percent depends on the board against its box.
+    // A big board reaches far above 300%: one 9x9 grid of the banner is over 1000%.
+    const boxWidth = boxSize?.width ?? scene.width;
+    const zoomRange = useMemo(
+        () => ({
+            min: Math.min(100, Math.round(((scene.width * MIN_ZOOM) / boxWidth) * 100)),
+            max: Math.max(100, Math.round(((scene.width * MAX_ZOOM) / boxWidth) * 100)),
+        }),
+        [scene.width, boxWidth],
+    );
+
     const visibleScene = useMemo(() => cullToViewport(scene, view), [scene, view]);
 
     const applyZoom = useCallback(
@@ -211,27 +225,6 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
         setZoomPct(Math.round((scene.width / next.width) * 100)); // always 100 (see above)
     };
 
-    const actualSize = () => {
-        if (zoomLocked) return;
-        const el = containerRef.current;
-        if (!el || !view) return;
-        const rect = el.getBoundingClientRect();
-        const cx = view.left + view.width / 2;
-        const cy = view.top + view.height / 2;
-        // "Actual size" = 1 board unit for each screen pixel, centered on the current position.
-        // It is a different zoom level from "fit", and it is useful by itself.
-        // So it is not literally "100%", because 100% now always means "fit".
-        // The % shown below is this native scale relative to fit.
-        // It uses the same formula as every other zoom action.
-        const next = clampView(
-            { left: cx - rect.width / 2, top: cy - rect.height / 2, width: rect.width, height: rect.height },
-            scene.width,
-            scene.height,
-        );
-        setView(next);
-        setZoomPct(Math.round((scene.width / next.width) * 100));
-    };
-
     const toggleLock = () => setSetting("zoomLocked", !zoomLocked);
 
     // The latest handlers sit behind a stable surface. So publishing them does not re-fire on every render.
@@ -239,25 +232,25 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
         zoomIn: () => {},
         zoomOut: () => {},
         fit: () => {},
-        actualSize: () => {},
         toggleLock: () => {},
     });
     useEffect(() => {
-        zoomActions.current = { zoomIn, zoomOut, fit, actualSize, toggleLock };
+        zoomActions.current = { zoomIn, zoomOut, fit, toggleLock };
     });
     useEffect(() => {
         if (!onZoomControls) return;
         onZoomControls({
             percent: zoomPct,
+            minPercent: zoomRange.min,
+            maxPercent: zoomRange.max,
             locked: zoomLocked,
             zoomIn: () => zoomActions.current.zoomIn(),
             zoomOut: () => zoomActions.current.zoomOut(),
             fit: () => zoomActions.current.fit(),
-            actualSize: () => zoomActions.current.actualSize(),
             toggleLock: () => zoomActions.current.toggleLock(),
         });
         return () => onZoomControls(null);
-    }, [onZoomControls, zoomPct, zoomLocked]);
+    }, [onZoomControls, zoomPct, zoomRange, zoomLocked]);
 
     // The onWheel prop of React is attached passively at the root (for scroll performance,
     // shared with every other wheel listener on the page). So preventDefault() inside it
@@ -369,8 +362,9 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
         visibleScene,
         boxSize,
         zoomPct,
+        zoomRange,
         zoomLocked,
-        zoom: { zoomIn, zoomOut, zoomToPercent, fit, actualSize, toggleLock },
+        zoom: { zoomIn, zoomOut, zoomToPercent, fit, toggleLock },
         viewportHandlers: {
             onPointerDown: handlePointerDown,
             onPointerMove: handlePointerMove,

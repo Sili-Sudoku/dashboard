@@ -123,6 +123,7 @@ export default function Board({
         visibleScene,
         boxSize,
         zoomPct,
+        zoomRange,
         zoomLocked,
         zoom,
         viewportHandlers,
@@ -351,12 +352,13 @@ export default function Board({
                     <ZoomFooter
                         footerRef={footerRef}
                         percent={zoomPct}
+                        minPercent={zoomRange.min}
+                        maxPercent={zoomRange.max}
                         locked={zoomLocked}
                         onZoomIn={zoom.zoomIn}
                         onZoomOut={zoom.zoomOut}
                         onZoomToPercent={zoom.zoomToPercent}
                         onFit={zoom.fit}
-                        onActualSize={zoom.actualSize}
                         onToggleLock={zoom.toggleLock}
                     >
                         {footer}

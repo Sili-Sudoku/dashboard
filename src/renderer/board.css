@@ -112,7 +112,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* The full set (lock, zoom out/in, slider, fit, actual size) opens up from the button. */
+/* The full set (lock, zoom out/in, slider, fit) opens up from the button. */
 .board-zoom-toolbar {
     position: absolute;
     bottom: calc(100% + 0.4rem);
@@ -137,8 +137,8 @@
     min-width: 44px;
     flex: 1 1 auto;
 }
-/* Fit and Actual size are below the slider. */
-.board-zoom-toolbar .btn:nth-last-child(-n + 2) {
+/* Fit is below the slider. */
+.board-zoom-toolbar .btn:last-child {
     order: 6;
 }
 .board-zoom-slider {

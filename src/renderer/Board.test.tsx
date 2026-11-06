@@ -482,14 +482,6 @@ describe("Board — large puzzles", () => {
         // view.width 500 -> 500/ZOOM_STEP = 400 (board units); % = scene.width/view.width*100 = 500/400*100
         expect(level()).toBe("125%");
 
-        act(() => getByLabelText("Reset to actual size (1 board unit per pixel)").click());
-        // "Actual size" sets view.width = the own pixel width of the container (100). This is a
-        // *different* zoom level from "fit", and it is useful by itself.
-        // So it no longer displays as "100%", because 100% is now reserved for "whole board
-        // visible": % = scene.width/view.width*100 = 500/100*100 = 500%.
-        expect(level()).toBe("500%");
-        expect(readViewBox(svg).width).toBeCloseTo(100); // 1 board unit per pixel, in a 100px container
-
         act(() => getByLabelText("Fit whole board to screen").click());
         expect(level()).toBe("100%"); // fit is always 100%, as with fit-on-mount
         expect(readViewBox(svg)).toEqual({ left: 0, top: 0, width: 500, height: 500 });
@@ -509,21 +501,24 @@ describe("Board — large puzzles", () => {
         const level = () => container.querySelector(".board-zoom-level")?.textContent;
         const slider = getByLabelText("Zoom level") as HTMLInputElement;
 
-        expect(slider.min).toBe("2"); // MIN_ZOOM * 100
-        expect(slider.max).toBe("300"); // MAX_ZOOM * 100
-        expect(slider.value).toBe("100"); // fit-on-mount is always 100%
+        // The slider spans the reachable range by ratio. The stubbed box is 48px wide for a 500 unit board, so the view
+        // reaches from scene*MIN_ZOOM/box = 21% up to scene*MAX_ZOOM/box = 3125%, and 100% is not at the middle.
+        const position = (pct: number) => String(Math.round((Math.log(pct / 21) / Math.log(3125 / 21)) * 1000));
+        expect(slider.min).toBe("0");
+        expect(slider.max).toBe("1000");
+        expect(slider.value).toBe(position(100)); // fit-on-mount is always 100%
 
-        act(() => fireEvent.change(slider, { target: { value: "150" } }));
-        expect(level()).toBe("150%");
-        // 150% of *the board*, not of the container: targetWidth =
-        // scene.width*100/150 = 333.33 board units visible.
-        expect(readViewBox(svg).width).toBeCloseTo(500 / 1.5);
+        act(() => fireEvent.change(slider, { target: { value: position(150) } }));
+        expect(Number(level()!.replace("%", ""))).toBeGreaterThanOrEqual(149);
+        expect(Number(level()!.replace("%", ""))).toBeLessThanOrEqual(151);
+        // 150% of *the board*, not of the container: about scene.width*100/150 = 333 board units visible.
+        expect(readViewBox(svg).width).toBeCloseTo(500 / 1.5, -1);
 
         // The slider zoom stays centered on the current view, as the +/- buttons do.
         expect(readViewBox(svg).left + readViewBox(svg).width / 2).toBeCloseTo(250);
     });
 
-    it("locks the zoom level (wheel, buttons, slider, Fit, Actual size all no-op) while still allowing pan", () => {
+    it("locks the zoom level (wheel, buttons, slider, Fit all no-op) while still allowing pan", () => {
         const scene = bigScene(25, 20); // 500x500 board
         const { container, getByLabelText } = render(
             <Board scene={scene} onPaintStart={noop} onPaintMove={noop} onPaintEnd={noop} onClearSelection={noop} />,
@@ -544,9 +539,6 @@ describe("Board — large puzzles", () => {
         expect((getByLabelText("Zoom out") as HTMLButtonElement).disabled).toBe(true);
         expect((getByLabelText("Zoom level") as HTMLInputElement).disabled).toBe(true);
         expect((getByLabelText("Fit whole board to screen") as HTMLButtonElement).disabled).toBe(true);
-        expect((getByLabelText("Reset to actual size (1 board unit per pixel)") as HTMLButtonElement).disabled).toBe(
-            true,
-        );
 
         act(() => getByLabelText("Zoom in").click());
         expect(level()).toBe(zoomedLevel); // disabled buttons do not fire; check that the handler does nothing too
