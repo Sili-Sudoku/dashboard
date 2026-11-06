@@ -27,6 +27,9 @@ import {
 // This keeps the box away from the edge of the browser viewport.
 const EDGE_MARGIN = 16;
 
+// A board whose fitted height is under this share of the available height gets a box that fills it, and opens zoomed in (see fit below).
+const STRIP_FILL_RATIO = 0.6;
+
 // Matches the `.board-wrap { gap }` in board.css. The footer row is below the grid in the same wrap.
 // This gap and the height of the row come out of the height budget.
 export const FOOTER_GAP = 8;
@@ -117,17 +120,39 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
             const viewportHeight = height - footerHeight - headerHeight - (hideFooter ? 0 : FOOTER_GAP);
             if (width <= 0 || viewportHeight <= 0) return;
             const scale = clamp(Math.min(width / scene.width, viewportHeight / scene.height), MIN_ZOOM, MAX_ZOOM);
-            setBoxSize({ width: scene.width * scale, height: scene.height * scale });
-            // Only the first fit sets the starting view and zoom. Later resizes only let
-            // the existing canvas grow or shrink. They must not reset the pan and zoom of the player.
-            if (!firstFit) return;
+            // A very wide (or tall) board fitted to the window is a thin strip. A box that tight leaves
+            // the zoom nothing to work with: zoomed in, the player would see a sliver of the grid. So such a board
+            // gets a box that fills the available space and sits letterboxed inside it at fit.
+            // A small puzzle (capped by MAX_ZOOM) or one that nearly fills the space keeps the tight box.
+            const strip = scale < MAX_ZOOM && scene.height * scale < viewportHeight * STRIP_FILL_RATIO;
+            const box = strip
+                ? { width, height: viewportHeight }
+                : { width: scene.width * scale, height: scene.height * scale };
+            setBoxSize(box);
+            if (!firstFit) {
+                // The canvas changed shape. Keep the zoom and the centre, and match the view to the new aspect.
+                if (strip) {
+                    setView((v) => {
+                        if (!v) return v;
+                        const height = (v.width * box.height) / box.width;
+                        const top = v.top + (v.height - height) / 2;
+                        return clampView({ ...v, top, height }, scene.width, scene.height);
+                    });
+                }
+                return;
+            }
             firstFit = false;
-            setView({ left: 0, top: 0, width: scene.width, height: scene.height });
+            // A strip opens at the scale where its short side fills the box, from its start. That is a readable
+            // zoom, and the player pans along the long side. "Fit" still shows the whole board.
+            const start: ViewportRect = strip
+                ? { left: 0, top: 0, width: (scene.height * box.width) / box.height, height: scene.height }
+                : { left: 0, top: 0, width: scene.width, height: scene.height };
+            setView(clampView(start, scene.width, scene.height));
             // 100% = the whole board fits in the view, always. It is not the achieved physical scale.
             // That scale changes with screen size, DPI, and cell size. It had no stable meaning to the player
             // (a baseline fit read "169%" on one window and a different value on another).
             // Every other zoom % below has the same definition: scene.width / view.width * 100.
-            setZoomPct(100);
+            setZoomPct(strip ? Math.round((scene.width / start.width) * 100) : 100);
         };
 
         fit();
