@@ -308,18 +308,26 @@ describe("<PuzzlePlayer />", () => {
         expect(live()).toMatch(/givens?: /);
     });
 
-    it("highlights the constraints covering the selected cell in the constraints panel, opening their group", () => {
+    it("highlights the groups covering the selected cell in the constraints panel, without opening them", () => {
         const { container } = render(<PuzzlePlayer puzzle={compiled()} />);
         const current = () => container.querySelectorAll(".cp-item[aria-current]");
-        expect(current()).toHaveLength(0);
+        const marked = () => container.querySelectorAll(".cp-group-match");
+        expect(marked()).toHaveLength(0);
 
         fireEvent.pointerDown(container.querySelectorAll<SVGRectElement>(".cell-bg")[1]);
+        expect(marked().length).toBeGreaterThan(0);
+        // the group stays closed until the player opens it, then its covering constraints are highlighted
+        expect(container.querySelector(".cp-items")).toBeNull();
+        const toggle = marked()[0]!.querySelector<HTMLButtonElement>(".cp-raw-toggle")!;
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
+        fireEvent.click(toggle);
         expect(current().length).toBeGreaterThan(0);
-        // every highlighted constraint really covers the clicked cell, and is visible (group opened)
-        expect(container.querySelector(".cp-group-head.cp-has-match")).not.toBeNull();
+        // and it can be closed again while the cell is still selected
+        fireEvent.click(toggle);
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
         fireEvent.keyDown(root(), { key: "Escape" });
-        expect(current()).toHaveLength(0);
+        expect(marked()).toHaveLength(0);
     });
 
     it("ignores shortcuts from outside the player, e.g. a dialog or the page header", () => {

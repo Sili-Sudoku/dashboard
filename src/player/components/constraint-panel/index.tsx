@@ -85,12 +85,12 @@ export default function ConstraintPanel({ evaluation, description, selection }: 
                     <ul className="cp-groups">
                         {groups.map((g) => {
                             const hasMatch = g.items.some((item) => matched.has(item.id));
-                            // A group with a highlighted constraint opens by itself, so the match is visible.
+                            // A group with a match is highlighted, but it never opens by itself: the player decides.
                             const rule = definitions[g.source]?.rule;
-                            const isCollapsed = !expandedGroups.has(g.source) && !hasMatch;
+                            const isCollapsed = !expandedGroups.has(g.source);
                             return (
-                                <li key={g.source} className="cp-group">
-                                    <div className={`cp-group-head${hasMatch ? " cp-has-match" : ""}`}>
+                                <li key={g.source} className={`cp-group${hasMatch ? " cp-group-match" : ""}`}>
+                                    <div className="cp-group-head">
                                         <span className="cp-source">{g.source}</span>
                                         <span className="cp-counts">
                                             {g.violated > 0 && <em className="bad">{g.violated} broken</em>}

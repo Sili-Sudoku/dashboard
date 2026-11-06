@@ -134,9 +134,10 @@
     font-weight: 600;
     padding: 0.1rem 0.3rem;
 }
-.cp-group-head.cp-has-match .cp-source {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+/* A group with a constraint over the selected cells. It stays as open or closed as the player left it. */
+.cp-group.cp-group-match {
+    background: var(--surface-alt);
+    box-shadow: inset 3px 0 0 var(--ink);
 }
 
 .cp-item.cp-violated {
