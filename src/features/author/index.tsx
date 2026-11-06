@@ -423,6 +423,15 @@ export default function Author() {
             icon: <SudokuMakerIcon />,
             onSelect: () => interop.openImport("sudokumaker"),
         },
+        ...(import.meta.env.DEV
+            ? [
+                  {
+                      label: "Import from SudokuPad (dev only)",
+                      icon: <SudokuPadIcon />,
+                      onSelect: () => interop.openImport("sudokupad"),
+                  },
+              ]
+            : []),
         ...(canExport
             ? [
                   { label: "Open in f-puzzles", icon: <FPuzzlesIcon />, onSelect: () => interop.exportTo("fpuzzles") },

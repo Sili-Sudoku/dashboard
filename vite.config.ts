@@ -73,11 +73,43 @@ function cspMeta(): Plugin {
     };
 }
 
+/**
+ * Development only: lets the Author page import a puzzle from a sudokupad.app link. A browser cannot read that site
+ * (no CORS headers), so the dev server fetches it. It serves `/__dev/sudokupad/<id>` and nothing else. It is not
+ * part of a build. A hosted version needs its own endpoint behind an admin login.
+ */
+function sudokuPadDevProxy(): Plugin {
+    return {
+        name: "sudokupad-dev-proxy",
+        apply: "serve",
+        configureServer(server) {
+            server.middlewares.use("/__dev/sudokupad", (req, res) => {
+                const id = (req.url ?? "").replace(/^\//, "").split("?")[0];
+                const send = (status: number, body: string) => {
+                    res.statusCode = status;
+                    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+                    res.end(body);
+                };
+                if (!/^[A-Za-z0-9_-]{4,40}$/.test(id)) return send(400, "bad puzzle id");
+                fetch(`https://sudokupad.app/api/puzzle/${id}`, { signal: AbortSignal.timeout(15000) })
+                    .then(async (upstream) => {
+                        const text = await upstream.text();
+                        if (!upstream.ok || !text.startsWith("scl") || text.length > 1_000_000)
+                            return send(502, `sudokupad.app gave no puzzle for "${id}" (HTTP ${upstream.status})`);
+                        send(200, text);
+                    })
+                    .catch((err: unknown) => send(502, `cannot reach sudokupad.app: ${String(err)}`));
+            });
+        },
+    };
+}
+
 export default defineConfig({
     plugins: [
         react(),
         thirdPartyNotices(),
         cspMeta(),
+        sudokuPadDevProxy(),
         // Precaches the whole build, including lazy route chunks. The app opens offline, even for
         // routes the user did not visit. The manifest is the hand-written one in public/, so the
         // plugin does not generate its own.

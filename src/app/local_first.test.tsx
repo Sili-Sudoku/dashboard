@@ -144,8 +144,12 @@ describe("local-first: nothing needs a server", () => {
  */
 describe("local-first: no code in the app talks to a server", () => {
     const NETWORK_APIS = /\bfetch\s*\(|\b(XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
-    /** File -> why it may. Empty: nothing in the app reaches a server. */
-    const ALLOWED: Record<string, string> = {};
+    /** File -> why it may. A build reaches no server. */
+    const ALLOWED: Record<string, string> = {
+        "features/author/sudokupad_dev.ts":
+            "development only: it fetches through the Vite dev server and is dead code in a build (checked by the" +
+            " build, not here). The app still works without it. Hosted use needs an admin-protected endpoint first.",
+    };
 
     const sources = (dir: string): string[] =>
         readdirSync(dir).flatMap((name) => {
