@@ -321,6 +321,26 @@ describe("quadruple definition", () => {
             ]),
         );
     });
+
+    it("draws one or two digits in a row, and three or four stacked in a larger circle", () => {
+        const cells = ["r1c1", "r1c2", "r2c1", "r2c2"];
+        const draw = (values: number[]) => {
+            const out = quadruple({ cells, values }, ctx());
+            if (out instanceof Error) throw out;
+            const circle = out.objects!.find((o) => o.kind === "circle") as { r: number };
+            const texts = out.objects!.filter((o) => o.kind === "text") as { at: { x: number; y: number } }[];
+            return { r: circle.r, texts };
+        };
+        const two = draw([3, 6]);
+        expect(two.texts).toHaveLength(1);
+        const four = draw([1, 2, 3, 4]);
+        expect(four.texts).toHaveLength(4);
+        expect(four.r).toBeGreaterThan(two.r);
+        // two rows of two, each digit in its own spot
+        expect(new Set(four.texts.map((t) => t.at.y)).size).toBe(2);
+        expect(new Set(four.texts.map((t) => t.at.x)).size).toBe(2);
+        expect(draw([4, 7, 9]).texts).toHaveLength(3);
+    });
 });
 
 describe("minimum/maximum definitions", () => {

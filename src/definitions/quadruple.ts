@@ -40,16 +40,31 @@ export const quadruple: ConstraintDefinition = (params, ctx): DefinitionOutput |
         label: `quadruple ${cells.join(",")} has >= ${atLeast} ${value}`,
     }));
 
+    // One or two digits sit in a row inside a small circle. Three or four would overflow it (and be hard to read),
+    // so they are stacked in two rows inside a larger circle: 2 + 1 for three digits, 2 + 2 for four.
     const corner = ctx.geometry.anchor(cells[0], "br");
+    const stacked = values.length > 2;
+    const rows = stacked ? [values.slice(0, 2), values.slice(2, 4)] : [values];
+    const rowGap = 0.21;
+    const colGap = 0.19;
     const objects: VisualObject[] = [
         {
             kind: "circle",
             at: corner,
-            r: 0.2,
+            r: stacked ? 0.31 : 0.24,
             style: { fill: "var(--surface)", stroke: "var(--ink)", strokeWidth: 0.02, z: 2 },
         },
-        { kind: "text", at: corner, text: values.join(""), style: { fontSize: 0.22, z: 3 } },
-    ];
+        ...rows.flatMap((row, r) => {
+            const y = corner.y + (r - (rows.length - 1) / 2) * rowGap;
+            if (!stacked) return [{ kind: "text", at: corner, text: row.join(""), style: { fontSize: 0.26, z: 3 } }];
+            return row.map((v, c) => ({
+                kind: "text",
+                at: { x: corner.x + (c - (row.length - 1) / 2) * colGap, y },
+                text: String(v),
+                style: { fontSize: 0.26, z: 3 },
+            }));
+        }),
+    ] as VisualObject[];
 
     return { constraints, objects };
 };
