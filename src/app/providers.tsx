@@ -1,8 +1,14 @@
 import { BrowserRouter } from "react-router-dom";
 import type { PropsWithChildren } from "react";
 
+import { AuthProvider } from "@/app/auth_provider.tsx";
+
 const Providers = ({ children }: PropsWithChildren) => {
-    return <BrowserRouter>{children}</BrowserRouter>;
+    return (
+        <BrowserRouter>
+            <AuthProvider>{children}</AuthProvider>
+        </BrowserRouter>
+    );
 };
 
 export default Providers;

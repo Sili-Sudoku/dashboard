@@ -95,3 +95,142 @@
     color: var(--ink-soft);
     font-size: 0.85rem;
 }
+
+.puzzles-community h2,
+.puzzles-bundled-heading {
+    margin: 1.6rem 0 0;
+    font-size: 1.2rem;
+}
+
+.puzzles-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.puzzles-filter-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.85rem;
+}
+
+.puzzles-filter-tag input {
+    font: inherit;
+    width: 9rem;
+    min-height: 2rem;
+    padding: 0.2rem 0.4rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.puzzles-filter-tag input:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.puzzles-notice {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-2) var(--space-3);
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+}
+
+.puzzles-more {
+    margin-top: var(--space-3);
+}
+
+.pc-chip-tag {
+    border-color: var(--line-strong);
+    background: var(--surface-alt);
+    color: var(--ink-soft);
+}
+
+/* Skeleton cards keep the size of a real card, so the page does not jump when the list arrives. */
+.puzzle-card--skeleton {
+    min-height: 7.5rem;
+    box-shadow: none;
+    border-style: dashed;
+}
+
+.puzzle-card--skeleton:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.sk {
+    height: 0.8rem;
+    margin-bottom: 0.6rem;
+    border-radius: 2px;
+    background: var(--surface-alt);
+}
+
+.sk-title {
+    width: 60%;
+    height: 1rem;
+}
+
+.sk-short {
+    width: 40%;
+}
+
+/* The whole card opens the puzzle; the creator link stays clickable above the stretched title link. */
+.pc-stretch {
+    position: relative;
+}
+
+.pc-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.pc-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.pc-stretch:focus-within {
+    outline: 3px solid var(--chrome-ink);
+    outline-offset: 2px;
+}
+
+.pc-owner {
+    position: relative;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.puzzles-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+}
+
+.puzzles-imported {
+    margin-top: 2rem;
+    max-width: 60ch;
+}
+
+.puzzles-imported p {
+    margin: 0.4rem 0 0.8rem;
+    color: var(--ink-soft);
+}
+
+.puzzles-imported-list {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+}
+
+.pc-imported {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+}

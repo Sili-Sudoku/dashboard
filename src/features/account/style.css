@@ -1,0 +1,80 @@
+.auth-page {
+    max-width: 34rem;
+}
+
+.auth-intro {
+    color: var(--ink-soft);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.auth-field label {
+    font-weight: 600;
+}
+
+.auth-form small {
+    font-weight: 400;
+    color: var(--ink-soft);
+}
+
+.auth-form input {
+    font: inherit;
+    min-height: 2rem;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.auth-form input:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.auth-error {
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    color: var(--ink);
+}
+
+/* Errors say "Problem:" in words, so they do not depend on color. */
+.auth-error::before {
+    content: "Problem: ";
+    font-weight: 700;
+}
+
+.auth-actions,
+.auth-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.auth-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem var(--space-3);
+}
+
+.auth-facts dt {
+    color: var(--ink-soft);
+}
+
+.auth-facts dd {
+    margin: 0;
+}

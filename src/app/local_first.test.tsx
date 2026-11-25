@@ -80,13 +80,34 @@ describe("local-first: nothing needs a server", () => {
         expect(attempts).toEqual([]);
     });
 
-    it("shows the puzzle list and a built-in puzzle", async () => {
+    it("shows the bundled puzzles and a built-in puzzle; only the optional community list asks the server", async () => {
         openApp("/puzzles");
         await screen.findByRole("heading", { name: "Puzzles" });
+        // The community list is a convenience. It says that the server is out of reach, and the rest stays.
+        expect(await screen.findByText(/cannot reach the server/i)).toBeTruthy();
+        expect(screen.getAllByRole("link", { name: /mini sudoku|first puzzle/i }).length).toBeGreaterThan(0);
+        expect(attempts).toEqual(["fetch"]);
+        attempts.length = 0;
         cleanup();
         openApp("/p/first-puzzle");
         await screen.findByRole("button", { name: "Puzzle actions" });
         expect(attempts).toEqual([]);
+    });
+
+    it("shows a clear message for a server puzzle when the server is out of reach", async () => {
+        openApp("/p/AAAAAAAAAAAAAAAA");
+        expect(await screen.findByRole("heading", { name: "Cannot reach the server" })).toBeTruthy();
+        expect(screen.getByRole("link", { name: "Browse puzzles" })).toBeTruthy();
+    });
+
+    it("publishing says so when the server is out of reach, and the editor keeps working", async () => {
+        const { container } = openApp("/new");
+        const textarea = await screen.findByRole("textbox");
+        fireEvent.change(textarea, { target: { value: JSON.stringify(firstPuzzle) } });
+        fireEvent.click(screen.getByRole("button", { name: /publish…/i }));
+        fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+        expect((await screen.findByRole("alert")).textContent).toMatch(/cannot reach the server/i);
+        expect(JSON.parse(container.querySelector("textarea")!.value).metadata.id).toBe(firstPuzzle.metadata.id);
     });
 
     it("authors a puzzle: edits it, loads an example, checks it and copies a share link", async () => {
@@ -146,9 +167,12 @@ describe("local-first: no code in the app talks to a server", () => {
     const NETWORK_APIS = /\bfetch\s*\(|\b(XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
     /** File -> why it may. A build reaches no server. */
     const ALLOWED: Record<string, string> = {
-        "features/author/sudokupad_dev.ts":
-            "development only: it fetches through the Vite dev server and is dead code in a build (checked by the" +
-            " build, not here). The app still works without it. Hosted use needs an admin-protected endpoint first.",
+        "api/client.ts":
+            "the one module for the optional API (accounts, publishing, community). Nothing in solve, author or" +
+            " import calls it. Pages that use it handle ApiError and keep working offline (see the test below).",
+        "features/imported/fetch_dev.ts":
+            "a short SudokuPad id is fetched through the Vite dev server only (a build refuses it before it reaches" +
+            " fetch). Pasted scl data, the only way in a build, needs no network.",
     };
 
     const sources = (dir: string): string[] =>

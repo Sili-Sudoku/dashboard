@@ -12,6 +12,7 @@ import { dismissToastByKey, toast } from "@/app/toast.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
 import type { Direction } from "@/runtime/geometry.ts";
 import { sanitizePen } from "@/runtime/pen.ts";
+import { SOLVED_EVENT } from "@/runtime/session_types.ts";
 import { PROGRESS_FORMAT, PEN_FORMAT, STATS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
 import {
     PuzzleSession,
@@ -70,7 +71,9 @@ const readStats = (id: string): PuzzleStats | undefined => {
 
 const writeStats = (id: string, stats: PuzzleStats): void => {
     try {
-        localStorage.setItem(statsStorageKey(id), encodeSaved(stats, STATS_FORMAT));
+        // The ticking timer writes often and does not know the date, so keep the one that is stored.
+        const solvedAt = "solvedAt" in stats ? stats.solvedAt : readStats(id)?.solvedAt;
+        localStorage.setItem(statsStorageKey(id), encodeSaved({ ...stats, solvedAt }, STATS_FORMAT));
     } catch {
         // Storage is not available. Stats are not persisted.
     }
@@ -219,7 +222,13 @@ export const usePuzzleSession = (
             setElapsedMs(finalElapsed);
             setBestElapsedMs((prev) => {
                 const best = prev === undefined ? finalElapsed : Math.min(prev, finalElapsed);
-                writeStats(puzzle.metadata.id, { elapsedMs: finalElapsed, bestElapsedMs: best });
+                const improved = prev === undefined || finalElapsed < prev;
+                writeStats(puzzle.metadata.id, {
+                    elapsedMs: finalElapsed,
+                    bestElapsedMs: best,
+                    ...(improved ? { solvedAt: Date.now() } : {}),
+                });
+                window.dispatchEvent(new Event(SOLVED_EVENT));
                 return best;
             });
         };

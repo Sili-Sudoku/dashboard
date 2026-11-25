@@ -74,7 +74,7 @@ function cspMeta(): Plugin {
 }
 
 /**
- * Development only: lets the Author page import a puzzle from a sudokupad.app link. A browser cannot read that site
+ * Development only: lets the SudokuPad import (Puzzles page) read a short sudokupad.app link. A browser cannot read that site
  * (no CORS headers), so the dev server fetches it. It serves `/__dev/sudokupad/<id>` and nothing else. It is not
  * part of a build. A hosted version needs its own endpoint behind an admin login.
  */
@@ -90,7 +90,7 @@ function sudokuPadDevProxy(): Plugin {
                     res.setHeader("Content-Type", "text/plain; charset=utf-8");
                     res.end(body);
                 };
-                if (!/^[A-Za-z0-9_-]{4,40}$/.test(id)) return send(400, "bad puzzle id");
+                if (!/^[A-Za-z0-9_-]{4,40}(?:\/[A-Za-z0-9_-]{2,40})?$/.test(id)) return send(400, "bad puzzle id");
                 fetch(`https://sudokupad.app/api/puzzle/${id}`, { signal: AbortSignal.timeout(15000) })
                     .then(async (upstream) => {
                         const text = await upstream.text();
@@ -105,6 +105,16 @@ function sudokuPadDevProxy(): Plugin {
 }
 
 export default defineConfig({
+    // The browser calls /api on its own origin (CSP connect-src stays 'self'). In production a reverse proxy
+    // does the same job as this one. The API answers on /v1/..., so the prefix is removed.
+    server: {
+        proxy: {
+            "/api": {
+                target: process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8080",
+                rewrite: (path) => path.replace(/^\/api/, ""),
+            },
+        },
+    },
     plugins: [
         react(),
         thirdPartyNotices(),

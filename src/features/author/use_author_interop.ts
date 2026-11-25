@@ -9,11 +9,12 @@ import {
     importFPuzzles,
 } from "@/interop/fpuzzles.ts";
 import { encodeSudokuMakerShareLink, exportSudokuMaker, importSudokuMaker } from "@/interop/sudokumaker.ts";
-import { importSudokuPadDev, type Imported } from "@/features/author/sudokupad_dev.ts";
 import type { ImportDialogProps } from "@/features/author/import_dialog.tsx";
 
-export type ImportFormat = "fpuzzles" | "sudokumaker" | "sudokupad";
+export type ImportFormat = "fpuzzles" | "sudokumaker";
 export type ExportTarget = "fpuzzles" | "sudokupad" | "sudokumaker";
+
+type Imported = { puzzle: PuzzleDefinition; warnings: readonly string[] };
 
 interface Converted<T> {
     value: T;
@@ -27,7 +28,7 @@ const IMPORTS: Record<
         title: string;
         placeholder: string;
         noun: string;
-        parse: (input: string) => Imported | Error | Promise<Imported | Error>;
+        parse: (input: string) => Imported | Error;
     }
 > = {
     fpuzzles: {
@@ -41,12 +42,6 @@ const IMPORTS: Record<
         placeholder: "Paste SudokuMaker JSON or a sudokumaker.app share link…",
         noun: "SudokuMaker JSON",
         parse: importSudokuMaker,
-    },
-    sudokupad: {
-        title: "Import from SudokuPad",
-        placeholder: "Paste a sudokupad.app link or puzzle id…",
-        noun: "SudokuPad puzzle",
-        parse: importSudokuPadDev,
     },
 };
 
@@ -92,7 +87,7 @@ const notifyInterop = (warnings: readonly string[], withWarnings: string, plain:
         : toast(plain, { kind: "success", key: "interop" });
 
 /**
- * Import and export for the Author page (f-puzzles, SudokuMaker, SudokuPad).
+ * Import and export for the Author page (f-puzzles, SudokuMaker; export also to SudokuPad).
  * It holds the open and draft state of the import dialog and the handlers for its buttons.
  * `dialog` is the props for <ImportDialog>. It is undefined while the dialog is closed.
  */
@@ -123,10 +118,7 @@ export function useAuthorInterop(parsed: PuzzleDefinition | undefined, applyText
                 notifyInterop(imported.warnings, "Imported with ", `Imported ${IMPORTS[current].noun}.`);
             }
         };
-        const imported = IMPORTS[current].parse(pasted);
-        // A fetching import (SudokuPad, development only) finishes later. The dialog is already closed.
-        if (imported instanceof Promise) void imported.then(finish);
-        else finish(imported);
+        finish(IMPORTS[current].parse(pasted));
     };
 
     const exportTo = (target: ExportTarget) => {

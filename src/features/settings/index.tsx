@@ -136,6 +136,22 @@ export default function Settings() {
                     />
                 </label>
 
+                <label className="settings-row">
+                    <div>
+                        <div className="settings-row-title">Sync my solve history when signed in</div>
+                        <div className="settings-row-desc">
+                            Off by default. When it is on and you are signed in, your best time for each puzzle goes to
+                            your account, so you can see it on other devices. The times stay in this browser too. You
+                            can delete the synced copy on the History page.
+                        </div>
+                    </div>
+                    <input
+                        type="checkbox"
+                        checked={settings.syncHistory}
+                        onChange={(e) => setSetting("syncHistory", e.target.checked)}
+                    />
+                </label>
+
                 {install && (
                     <div className="settings-row settings-row-static">
                         <div>
@@ -167,9 +183,11 @@ export default function Settings() {
                     <div>
                         <div className="settings-row-title">Your data</div>
                         <div className="settings-row-desc">
-                            Today the app has no accounts, no tracking, and no analytics. Your settings, saved progress,
-                            and solve times stay on this device, in your browser. If you clear your browser data, they
-                            are gone.
+                            The app has no tracking and no analytics, and signing in is optional. Your settings, saved
+                            progress, and solve times stay on this device, in your browser. If you clear your browser
+                            data, they are gone. If you sign in or publish a puzzle, the server stores your account and
+                            what you publish, rate, comment on or follow. It stores your solve history only if you turn
+                            that on. The README lists everything the server stores.
                         </div>
                     </div>
                 </div>

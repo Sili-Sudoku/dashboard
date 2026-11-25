@@ -22,6 +22,7 @@ describe("useSettings", () => {
             hotkeyLegendOpen: false,
             playHintSeen: false,
             authorEditorMode: "visual",
+            syncHistory: false,
             builderTools: [],
         });
     });

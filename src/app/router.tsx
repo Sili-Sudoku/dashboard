@@ -4,6 +4,8 @@ import { Moon, Settings as SettingsIcon, Sun } from "lucide-react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import Landing from "@/features/landing";
+import { AccountMenu } from "@/app/account_menu.tsx";
+import { HistorySync } from "@/features/history/history_sync.tsx";
 import { PageLoader } from "@/app/page_loader.tsx";
 import { ErrorBoundary } from "@/app/error_boundary.tsx";
 import NotFound from "@/app/not_found.tsx";
@@ -21,6 +23,10 @@ const Author = lazy(() => import("@/features/author"));
 const Settings = lazy(() => import("@/features/settings"));
 const AiDisclaimer = lazy(() => import("@/features/ai"));
 const PuzzleOwnership = lazy(() => import("@/features/ownership"));
+const AuthPage = lazy(() => import("@/features/account/auth_page.tsx"));
+const HistoryPage = lazy(() => import("@/features/history"));
+const ProfilePage = lazy(() => import("@/features/profile"));
+const AccountPage = lazy(() => import("@/features/account/account_page.tsx"));
 
 // Titles for routes that do not register their own title with usePageHeader.
 // Play and Author register their own, and their title has priority.
@@ -31,6 +37,10 @@ const ROUTE_TITLES: Record<string, string> = {
     "/settings": "Settings",
     "/ai": "AI disclaimer",
     "/ownership": "Puzzle ownership",
+    "/login": "Sign in",
+    "/signup": "Create account",
+    "/account": "Account",
+    "/history": "My history",
 };
 const KNOWN_PATHS = new Set(["/", ...Object.keys(ROUTE_TITLES)]);
 
@@ -52,7 +62,7 @@ export default function AppRouter() {
     // Without that support it does nothing and gives no error. The centered layout is the fallback.
     const { pathname, key } = useLocation();
     const navigate = useNavigate();
-    const isBoardRoute = pathname.startsWith("/p/") || pathname === "/new";
+    const isBoardRoute = pathname.startsWith("/p/") || pathname.startsWith("/i/") || pathname === "/new";
     // The landing page has its own full-bleed sections (hero/manifesto/closer bands).
     // They have their own palette and padding.
     // The centered 1100px column below is for the working pages of the app, not for this page.
@@ -61,7 +71,9 @@ export default function AppRouter() {
     const routeTitle =
         pageHeader?.title ??
         ROUTE_TITLES[pathname] ??
-        (KNOWN_PATHS.has(pathname) || pathname.startsWith("/p/") ? undefined : "Page not found");
+        (KNOWN_PATHS.has(pathname) || pathname.startsWith("/p/") || pathname.startsWith("/i/")
+            ? undefined
+            : "Page not found");
     useEffect(() => {
         document.title = routeTitle ? `${routeTitle} · ${APP_TITLE}` : APP_TITLE;
     }, [routeTitle]);
@@ -137,6 +149,7 @@ export default function AppRouter() {
                                     <SettingsIcon size={16} />
                                 </NavLink>
                             )}
+                            <AccountMenu />
                             <button
                                 type="button"
                                 className="btn btn-sm"
@@ -161,16 +174,23 @@ export default function AppRouter() {
                                     <Route path="/" element={<Landing />} />
                                     <Route path="/puzzles" element={<PuzzleList />} />
                                     <Route path="/p/:ref" element={<Play />} />
+                                    <Route path="/i/:ref" element={<Play imported />} />
                                     <Route path="/new" element={<Author />} />
                                     <Route path="/settings" element={<Settings />} />
                                     <Route path="/ai" element={<AiDisclaimer />} />
                                     <Route path="/ownership" element={<PuzzleOwnership />} />
+                                    <Route path="/login" element={<AuthPage mode="login" />} />
+                                    <Route path="/signup" element={<AuthPage mode="signup" />} />
+                                    <Route path="/account" element={<AccountPage />} />
+                                    <Route path="/u/:name" element={<ProfilePage />} />
+                                    <Route path="/history" element={<HistoryPage />} />
                                     <Route path="*" element={<NotFound />} />
                                 </Routes>
                             </Suspense>
                         </ErrorBoundary>
                     </main>
                     <ToastViewport />
+                    <HistorySync />
                 </div>
             </PageHeaderContext.Provider>
         </PageActionsContext.Provider>

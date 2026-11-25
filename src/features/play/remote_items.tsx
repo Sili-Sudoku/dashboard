@@ -1,0 +1,54 @@
+import { Flag, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+import * as api from "@/api/client.ts";
+import { useAuth } from "@/app/auth.ts";
+import type { MenuItem } from "@/app/overflow_menu.tsx";
+import { toast } from "@/app/toast.ts";
+import { forgetToken, readTokens } from "@/features/publish/delete_tokens.ts";
+
+import type { Remote } from "./load_puzzle.ts";
+
+/** Menu items for a puzzle that lives on the server: report it, and delete it if it is yours. */
+export function useRemoteItems(remote: Remote | undefined): MenuItem[] {
+    const { status } = useAuth();
+    const navigate = useNavigate();
+    if (!remote) return [];
+
+    const fail = (err: unknown) => toast(api.describeError(err), { kind: "error", key: "remote" });
+    const token = readTokens()[remote.id];
+
+    const items: MenuItem[] = [
+        {
+            label: "Report puzzle",
+            icon: <Flag size={16} />,
+            confirm: status === "signed-in" ? "Really report this puzzle?" : undefined,
+            onSelect: () => {
+                if (status !== "signed-in") {
+                    toast("Sign in to report a puzzle.", { kind: "info", key: "remote" });
+                    void navigate("/login", { state: { from: `/p/${remote.id}` } });
+                    return;
+                }
+                api.reportPuzzle(remote.id).then(
+                    () => toast("Reported. Thank you.", { kind: "success", key: "remote" }),
+                    fail,
+                );
+            },
+        },
+    ];
+    if (remote.mine || token) {
+        items.push({
+            label: "Delete puzzle",
+            icon: <Trash2 size={16} />,
+            confirm: "Really delete? This cannot be undone.",
+            onSelect: () => {
+                api.deletePublished(remote.id, remote.mine ? undefined : token).then(() => {
+                    forgetToken(remote.id);
+                    toast("Puzzle deleted.", { kind: "success", key: "remote" });
+                    void navigate("/puzzles");
+                }, fail);
+            },
+        });
+    }
+    return items;
+}

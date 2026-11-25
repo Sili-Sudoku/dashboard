@@ -58,6 +58,11 @@ export interface PuzzleStats {
     /** The fastest *completed* solve recorded for this puzzle, in ms.
      *  It stays across resets and retries. It can only become lower. */
     bestElapsedMs?: number;
+    /** When the best time was set (ms since 1970). Old saves do not have it. */
+    solvedAt?: number;
 }
+
+/** A window event after each solve. The opt-in history sync listens to it; nothing else depends on it. */
+export const SOLVED_EVENT = "cpr:solved";
 
 export const statsStorageKey = (puzzleId: string): string => `cpr:stats:${puzzleId}`;

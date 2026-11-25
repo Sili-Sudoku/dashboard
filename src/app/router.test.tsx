@@ -190,14 +190,16 @@ describe("AppRouter — puzzle ownership", () => {
 });
 
 describe("AppRouter — privacy", () => {
-    it("tells people on the settings page that their data stays on the device", async () => {
+    it("tells people on the settings page what stays on the device and what a server stores", async () => {
         render(
             <MemoryRouter initialEntries={["/settings"]}>
                 <AppRouter />
             </MemoryRouter>,
         );
         expect(await screen.findByText("Your data")).toBeTruthy();
-        expect(screen.getByText(/no analytics/)).toBeTruthy();
+        expect(screen.getByText(/no tracking and no analytics/)).toBeTruthy();
+        expect(screen.getByText(/signing in is optional/)).toBeTruthy();
+        expect(screen.getByText(/only if you turn that on/)).toBeTruthy();
     });
 });
 

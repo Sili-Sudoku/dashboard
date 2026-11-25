@@ -43,7 +43,7 @@ describe("Puzzle list", () => {
         const inRegion = cardTitles(region);
         expect(inRegion).toEqual(listFixtures().map((p) => p.metadata.title));
         // the main list above is unchanged
-        const main = container.querySelector(".puzzles-intro + .puzzles-list") as HTMLElement;
+        const main = container.querySelector(".puzzles-bundled-heading + .puzzles-list") as HTMLElement;
         expect(cardTitles(main)).toEqual(listPuzzles().map((p) => p.metadata.title));
     });
 });

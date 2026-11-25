@@ -6,6 +6,8 @@ import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 import { definitions } from "@/definitions/index.ts";
 
+import ImportedPuzzles from "@/features/imported/section.tsx";
+import CommunityPuzzles from "./community.tsx";
 import "./style.css";
 
 /** One card of the list. */
@@ -42,12 +44,17 @@ export default function PuzzleList() {
                 <h1>Puzzles</h1>
                 <p>
                     Play classic Sudoku and variants on one board. Variants include thermometers, killer cages, arrows,
-                    and kropki dots. Do you have a puzzle from f-puzzles, SudokuPad, or SudokuMaker?{" "}
+                    and kropki dots. Do you have a puzzle from f-puzzles or SudokuMaker?{" "}
                     <Link to="/new">Import it</Link> and solve it here.
                 </p>
             </section>
 
-            <section className="puzzles-list">
+            <CommunityPuzzles />
+
+            <ImportedPuzzles />
+
+            <h2 className="puzzles-bundled-heading">Bundled puzzles</h2>
+            <section className="puzzles-list" aria-label="Bundled puzzles">
                 {puzzles.map((p) => (
                     <PuzzleCard key={p.metadata.id} puzzle={p} />
                 ))}

@@ -2,50 +2,34 @@ import ConfirmDialog from "@/app/confirm_dialog.tsx";
 import { parseSourceUrl, sourceHost } from "@/runtime/source_link.ts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useParams } from "react-router-dom";
-import { Braces, Copy, ExternalLink, Share2, X } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Braces, Copy, ExternalLink, MessageSquare, Share2, User, X } from "lucide-react";
 
-import { compilePuzzle } from "@/runtime/compile.ts";
 import { solve } from "@/runtime/solver.ts";
-import { decodePuzzle, encodePuzzle } from "@/runtime/serialization.ts";
-import type { CompiledPuzzle, PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { definitions } from "@/definitions/index.ts";
-import { getPuzzle } from "@/puzzles/index.ts";
+import { encodePuzzle } from "@/runtime/serialization.ts";
+import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
 import PuzzlePlayer from "@/player/PuzzlePlayer.tsx";
 import { OverflowMenu } from "@/app/overflow_menu.tsx";
 import { toast } from "@/app/toast.ts";
 import { useSettings } from "@/app/use_settings.ts";
 import { usePageHeader, usePageActionsSlot } from "@/app/page_header.ts";
 
-import "@/app/error_boundary.css";
+import Feedback from "@/features/feedback/index.tsx";
+import { useResolvedPuzzle } from "./load_puzzle.ts";
+import { useRemoteItems } from "./remote_items.tsx";
+import Unavailable from "./unavailable.tsx";
 import "./style.css";
-
-interface Resolved {
-    definition?: PuzzleDefinition;
-    compiled?: CompiledPuzzle;
-    error?: string;
-}
-
-const resolve = (ref: string | undefined): Resolved => {
-    if (!ref) return { error: "The URL has no puzzle reference." };
-
-    const fromRegistry = getPuzzle(ref);
-    const definition = fromRegistry ?? decodePuzzle(ref);
-    if (definition instanceof Error) return { error: definition.message };
-
-    const compiled = compilePuzzle(definition, definitions);
-    if (compiled instanceof Error) return { definition, error: compiled.message };
-
-    return { definition, compiled };
-};
 
 type JsonView = "off" | "artifact" | "compiled";
 
-export default function Play() {
+/** `imported`: a SudokuPad import (route `/i/:ref`). It is private to this browser, so there is no share link and no
+ *  JSON view, and nothing of it goes to the server. */
+export default function Play({ imported = false }: { imported?: boolean }) {
     const { ref } = useParams();
+    const navigate = useNavigate();
     const [settings, setSetting] = useSettings();
-    const resolved = useMemo(() => resolve(ref), [ref]);
-    const { definition, error } = resolved;
+    const resolved = useResolvedPuzzle(ref, imported);
+    const { definition, remote } = resolved;
     const [found, setFound] = useState<{ source: CompiledPuzzle; solution: NonNullable<CompiledPuzzle["solution"]> }>();
 
     // A shared or imported puzzle may carry no solution, and Check needs one. Look for it here, and use it only
@@ -71,20 +55,27 @@ export default function Play() {
     const [copied, setCopied] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const [jsonView, setJsonView] = useState<JsonView>("off");
+    const [feedbackFor, setFeedbackFor] = useState<string>();
     const source = definition?.metadata.source ? parseSourceUrl(definition.metadata.source) : undefined;
+    const owner = remote?.summary?.owner ?? undefined;
     const byline = definition?.metadata.author
         ? `by ${definition.metadata.author}`
         : source
           ? `from ${sourceHost(source.href)}`
-          : undefined;
+          : owner
+            ? `by ${owner}`
+            : undefined;
     const askToLeave = useCallback(() => setLeaving(true), []);
+    const openProfile = useCallback(() => void navigate(`/u/${owner}`), [navigate, owner]);
+    // The byline opens the source link when there is one. Otherwise, for a published puzzle, it opens the creator's page.
     usePageHeader(
         definition?.metadata.title,
         definition?.metadata.description,
         byline,
-        source ? askToLeave : undefined,
+        source ? askToLeave : owner && !definition?.metadata.author ? openProfile : undefined,
     );
     const actionsSlot = usePageActionsSlot();
+    const remoteItems = useRemoteItems(remote);
 
     // Focus the board, so the keys work at once (digits, arrows) without a click first.
     // The Author page also shows a player, but there the user is busy in other fields, so only Play does this.
@@ -106,33 +97,20 @@ export default function Play() {
 
     const share = async () => {
         if (!definition) return;
-        const url = `${window.location.origin}/p/${encodePuzzle(definition)}`;
+        // A server puzzle has a short link. Anything else carries the whole puzzle in the link.
+        const url = `${window.location.origin}/p/${remote ? remote.id : encodePuzzle(definition)}`;
         await copyText(url, () => toast("Link copied", { kind: "success", key: "share" }));
     };
 
-    if (error && !compiled) {
+    if (resolved.loading || resolved.pending) {
         return (
-            <div className="error-page" role="alert">
-                <h1>This puzzle could not be opened</h1>
-                <p className="error-page-message">
-                    The link may be cut off or damaged, or a newer version of the app may have made the puzzle. Check
-                    the link, or ask the person who sent it for a new one.
-                </p>
-                <details className="error-page-details">
-                    <summary>Details</summary>
-                    <p>{error}</p>
-                </details>
-                <div className="error-page-actions">
-                    <Link to="/puzzles" className="btn btn-primary">
-                        Browse puzzles
-                    </Link>
-                    <Link to="/" className="btn">
-                        Home
-                    </Link>
-                </div>
-            </div>
+            <p className="play-status" role="status">
+                {resolved.pending ? "The server is still checking this puzzle…" : "Loading the puzzle…"}
+            </p>
         );
     }
+    if (resolved.problem && !compiled)
+        return <Unavailable problem={resolved.problem} error={resolved.error} imported={imported} />;
 
     if (!compiled || !definition) return null;
 
@@ -143,7 +121,9 @@ export default function Play() {
         <OverflowMenu
             label="Puzzle actions"
             items={[
-                { label: "Share link", icon: <Share2 size={16} />, onSelect: () => void share() },
+                ...(imported
+                    ? []
+                    : [{ label: "Share link", icon: <Share2 size={16} />, onSelect: () => void share() }]),
                 ...(source
                     ? [
                           {
@@ -153,11 +133,26 @@ export default function Play() {
                           },
                       ]
                     : []),
-                {
-                    label: jsonView === "off" ? "View JSON" : "Hide JSON",
-                    icon: <Braces size={16} />,
-                    onSelect: () => setJsonView((v) => (v === "off" ? "artifact" : "off")),
-                },
+                ...(imported
+                    ? []
+                    : [
+                          {
+                              label: jsonView === "off" ? "View JSON" : "Hide JSON",
+                              icon: <Braces size={16} />,
+                              onSelect: () => setJsonView((v) => (v === "off" ? "artifact" : "off")),
+                          },
+                      ]),
+                ...(owner ? [{ label: `Creator: ${owner}`, icon: <User size={16} />, onSelect: openProfile }] : []),
+                ...(remote
+                    ? [
+                          {
+                              label: feedbackFor === remote.id ? "Hide ratings and comments" : "Ratings and comments",
+                              icon: <MessageSquare size={16} />,
+                              onSelect: () => setFeedbackFor((v) => (v === remote.id ? undefined : remote.id)),
+                          },
+                      ]
+                    : []),
+                ...remoteItems,
             ]}
         />
     );
@@ -228,6 +223,10 @@ export default function Play() {
                         </p>
                         <pre>{jsonText}</pre>
                     </section>
+                )}
+
+                {remote && feedbackFor === remote.id && (
+                    <Feedback id={remote.id} mine={remote.mine} onClose={() => setFeedbackFor(undefined)} />
                 )}
 
                 <div className="play-board">

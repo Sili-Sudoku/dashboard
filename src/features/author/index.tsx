@@ -14,6 +14,7 @@ import PuzzlePlayer from "@/player/PuzzlePlayer.tsx";
 import VisualBuilder from "@/features/author/VisualBuilder.tsx";
 import DimInput from "@/features/author/dim_input.tsx";
 import ImportDialog from "@/features/author/import_dialog.tsx";
+import PublishPanel from "@/features/publish/publish_panel.tsx";
 import { useAuthorInterop } from "@/features/author/use_author_interop.ts";
 import { useVisualBuilder } from "@/features/author/use_visual_builder.ts";
 import type { CellId } from "@/runtime/geometry.ts";
@@ -261,6 +262,7 @@ export default function Author() {
         },
     );
     const [showSolution, setShowSolution] = useState(false);
+    const [publishOpen, setPublishOpen] = useState(false);
     // "Test as solver": the preview becomes the plain player that a solver gets.
     // It has none of the author extras.
     // The extras are builder hooks, red conflict marking, solution overlay, and puzzle-edit undo history.
@@ -423,15 +425,6 @@ export default function Author() {
             icon: <SudokuMakerIcon />,
             onSelect: () => interop.openImport("sudokumaker"),
         },
-        ...(import.meta.env.DEV
-            ? [
-                  {
-                      label: "Import from SudokuPad (dev only)",
-                      icon: <SudokuPadIcon />,
-                      onSelect: () => interop.openImport("sudokupad"),
-                  },
-              ]
-            : []),
         ...(canExport
             ? [
                   { label: "Open in f-puzzles", icon: <FPuzzlesIcon />, onSelect: () => interop.exportTo("fpuzzles") },
@@ -529,8 +522,19 @@ export default function Author() {
                                 Copy share link
                             </button>
                         )}
+                        {canExport && (
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-ghost"
+                                aria-expanded={publishOpen}
+                                onClick={() => setPublishOpen(!publishOpen)}
+                            >
+                                Publish…
+                            </button>
+                        )}
                         <OverflowMenu label="Import / Export" text="Import / Export" quiet up items={interopItems} />
                     </div>
+                    {publishOpen && "parsed" in result && result.parsed && <PublishPanel definition={result.parsed} />}
                 </div>
 
                 <div className={`author-preview${testing ? "" : " author-preview--editing"}`}>

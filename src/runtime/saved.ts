@@ -20,6 +20,8 @@ export const PROGRESS_FORMAT = format();
 export const PEN_FORMAT = format();
 export const STATS_FORMAT = format();
 export const SETTINGS_FORMAT = format();
+export const TOKENS_FORMAT = format();
+export const IMPORTED_FORMAT = format();
 
 export const encodeSaved = (data: unknown, { version }: SavedFormat): string => JSON.stringify({ v: version, data });
 

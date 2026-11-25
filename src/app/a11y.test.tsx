@@ -41,6 +41,8 @@ const ROUTES: [string, string][] = [
     ["/new", "Author"],
     ["/settings", "Settings"],
     ["/ai", "AI disclaimer"],
+    ["/login", "Sign in"],
+    ["/signup", "Create account"],
     ["/nowhere", "Page not found"],
 ];
 

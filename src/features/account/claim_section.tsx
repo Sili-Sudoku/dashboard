@@ -1,0 +1,62 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+import * as api from "@/api/client.ts";
+import { toast } from "@/app/toast.ts";
+import { forgetToken, readTokens } from "@/features/publish/delete_tokens.ts";
+
+/** Puzzles that this browser published signed out can be attached to the account. The delete token is the proof. */
+export default function ClaimSection() {
+    const [ids, setIds] = useState(() => Object.keys(readTokens()));
+    const [busy, setBusy] = useState(false);
+    if (ids.length === 0) return null;
+
+    const claim = async () => {
+        setBusy(true);
+        const tokens = readTokens();
+        let attached = 0;
+        let failed = 0;
+        for (const id of ids) {
+            try {
+                await api.claimPuzzle(id, tokens[id] ?? "");
+                attached++;
+                forgetToken(id);
+            } catch (err) {
+                // Gone, or owned by someone else: the token is useless now.
+                if (err instanceof api.ApiError && (err.status === 404 || err.status === 409)) forgetToken(id);
+                else failed++;
+            }
+        }
+        setIds(Object.keys(readTokens()));
+        setBusy(false);
+        toast(
+            failed
+                ? `Attached ${attached}. ${failed} failed; try again later.`
+                : `Attached ${attached} to your account.`,
+            { kind: failed ? "error" : "success", key: "claim" },
+        );
+    };
+
+    return (
+        <section aria-labelledby="claim-heading">
+            <h2 id="claim-heading">Puzzles from this browser</h2>
+            <p className="auth-intro">
+                You published {ids.length} {ids.length === 1 ? "puzzle" : "puzzles"} here while signed out. Attach{" "}
+                {ids.length === 1 ? "it" : "them"} to your account to publish under your name and delete{" "}
+                {ids.length === 1 ? "it" : "them"} without a token.
+            </p>
+            <ul>
+                {ids.map((id) => (
+                    <li key={id}>
+                        <Link to={`/p/${id}`}>{id}</Link>
+                    </li>
+                ))}
+            </ul>
+            <div className="auth-actions">
+                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void claim()}>
+                    {busy ? "Attaching…" : "Attach to my account"}
+                </button>
+            </div>
+        </section>
+    );
+}

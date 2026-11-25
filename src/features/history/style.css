@@ -1,0 +1,26 @@
+.history-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-3);
+}
+
+.history-page h1,
+.history-page p {
+    margin: 0;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    overflow-wrap: anywhere;
+}

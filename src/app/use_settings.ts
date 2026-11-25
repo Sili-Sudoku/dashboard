@@ -35,6 +35,8 @@ export interface Settings {
     /** The one-time hint on the first puzzle has been shown. */
     playHintSeen: boolean;
     authorEditorMode: EditorMode;
+    /** When signed in, send solve times to the server and show them on the History page. Off until the user turns it on. */
+    syncHistory: boolean;
     /** Visual builder: names of the tools that the author pinned to quick access.
      *  The other tools are behind "Add tool". */
     builderTools: readonly string[];
@@ -50,6 +52,7 @@ const DEFAULT_SETTINGS: Settings = {
     hotkeyLegendOpen: false,
     playHintSeen: false,
     authorEditorMode: "visual",
+    syncHistory: false,
     builderTools: [],
 };
 
