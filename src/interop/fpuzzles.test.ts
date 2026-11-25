@@ -142,25 +142,25 @@ describe("importFPuzzles", () => {
         expect(compiled).not.toBeInstanceOf(Error);
     });
 
-    it("falls back to the default (sqrt-based) box size, with a warning, when region data is incomplete", () => {
-        // 9x9 is a perfect square. Missing region data gives standard 3x3 boxes
-        // and does not remove the box constraint (see fpuzzles.ts).
+    it("puts a cell without a region in its default box", () => {
+        // f-puzzles gives a cell a "region" only when it left its default box. Here the cell was in its own
+        // default box, so the result is the standard 3x3 layout and there is nothing to warn about.
         const data = sampleFPuzzles();
         delete data.grid[8][8].region;
         const result = importFPuzzles(data);
         if (result instanceof Error) throw result;
-        expect(result.warnings.some((w) => w.includes("region"))).toBe(true);
+        expect(result.warnings.some((w) => w.includes("region"))).toBe(false);
         expect(result.puzzle.regions).toBeUndefined();
-        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 9, height: 9 });
+        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 9, height: 9, boxWidth: 3, boxHeight: 3 });
 
         const compiled = compilePuzzle(result.puzzle, definitions);
         if (compiled instanceof Error) throw compiled;
         expect(compiled.constraints.some((c) => c.label?.startsWith("box:"))).toBe(true);
     });
 
-    it("disables boxes outright, with a warning, when region data is incomplete on a non-square-sized grid", () => {
-        // The default box of 6x6 (per geometry.ts) is one box that covers the whole grid.
-        // That makes allDifferent impossible. So, unlike the 9x9 case above, boxes stay off here.
+    it("uses the default 3x2 boxes for a 6x6 grid with no region data", () => {
+        // The default box of f-puzzles for 6x6 is 3 wide and 2 tall, as for every region-less 6x6 puzzle that
+        // SudokuPad serves (checked against the rendered puzzles).
         const data: FPuzzlesExport = {
             size: 6,
             grid: Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => ({}))),
@@ -168,14 +168,50 @@ describe("importFPuzzles", () => {
         };
         const result = importFPuzzles(data);
         if (result instanceof Error) throw result;
-        expect(result.warnings).toEqual([
-            "not every cell has a region. The importer omits the box/region all-different constraint",
-        ]);
-        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 6, height: 6 });
+        expect(result.warnings).toEqual([]);
+        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 6, height: 6, boxWidth: 3, boxHeight: 2 });
 
         const compiled = compilePuzzle(result.puzzle, definitions);
         if (compiled instanceof Error) throw compiled;
-        expect(compiled.constraints.some((c) => c.label?.startsWith("box:"))).toBe(false);
+        expect(compiled.constraints.some((c) => c.label?.startsWith("box:"))).toBe(true);
+    });
+
+    it("omits the boxes, with a warning, when the size has no default box shape", () => {
+        // 5 is prime: there is no box shape, so the importer cannot invent one.
+        const data: FPuzzlesExport = {
+            size: 5,
+            grid: Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => ({}))),
+            title: "Five",
+        };
+        const result = importFPuzzles(data);
+        if (result instanceof Error) throw result;
+        expect(result.warnings).toEqual([
+            "not every cell has a region. The importer omits the box/region all-different constraint",
+        ]);
+        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 5, height: 5 });
+    });
+
+    it("fills in the default boxes around a cell that moved to another region (an irregular 6x6)", () => {
+        // The layout of the puzzle "Whirlx", whose regions were checked against the rendered board.
+        const regionOf = [
+            [undefined, 1, 1, undefined, 2, 2],
+            [undefined, undefined, 1, undefined, undefined, 2],
+            [0, 3, 3, 5, 2, 2],
+            [0, 3, 3, 5, 5, 2],
+            [0, undefined, 3, 3, undefined, undefined],
+            [undefined, undefined, undefined, 4, 4, undefined],
+        ];
+        const data: FPuzzlesExport = {
+            size: 6,
+            grid: regionOf.map((row) => row.map((region) => (region === undefined ? {} : { region }))),
+            title: "Irregular",
+        };
+        const result = importFPuzzles(data);
+        if (result instanceof Error) throw result;
+        const regions = result.puzzle.regions ?? {};
+        expect(Object.keys(regions)).toHaveLength(6);
+        for (const cells of Object.values(regions)) expect(cells).toHaveLength(6);
+        expect(regions["fbox:0"]).toEqual(["r1c1", "r2c1", "r2c2", "r3c1", "r4c1", "r5c1"]);
     });
 
     it("arrow: the line's leading cell is the bulb even when 'cells' also repeats it (matches a real f-puzzles export)", () => {
@@ -433,8 +469,8 @@ describe("importFPuzzles: extended clue types", () => {
 
     it("disjointgroups: warns and omits the constraint when there's no uniform box layout", () => {
         const data: FPuzzlesExport = {
-            size: 6,
-            grid: Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => ({}))),
+            size: 5,
+            grid: Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => ({}))),
             title: "No boxes",
             disjointgroups: true,
         };
@@ -547,9 +583,8 @@ describe("exportFPuzzles: extended clue types", () => {
 
 describe("importFPuzzles: real f-puzzles.com share link", () => {
     // Taken from a real share link, https://f-puzzles.com/?load=<payload>.
-    // It is a 6x6 arrow sudoku with no region data. 6 is not a perfect square.
-    // So this case uses the "disable boxes outright" branch (no box constraint, with a warning)
-    // and not the default-box-size fallback (see fpuzzles.ts).
+    // It is a 6x6 arrow sudoku with no region data, so it has the default 3x2 boxes. Its solved grid is in the
+    // givens, and the test below checks it against those boxes: a real export that agrees with the default layout.
     // It also has six arrows with a one-cell bulb. This fixture found a real bug.
     // The "cells" field of an arrow clue repeats the bulb, which is already the first entry of the line.
     // The line is not a shaft without the bulb.
@@ -562,10 +597,8 @@ describe("importFPuzzles: real f-puzzles.com share link", () => {
 
         expect(result.puzzle.metadata.title).toBe("Test puzzle");
         expect(result.puzzle.metadata.author).toBe("Silical");
-        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 6, height: 6 });
-        expect(result.warnings).toEqual([
-            "not every cell has a region. The importer omits the box/region all-different constraint",
-        ]);
+        expect(result.puzzle.geometry).toEqual({ type: "grid", width: 6, height: 6, boxWidth: 3, boxHeight: 2 });
+        expect(result.warnings).toEqual([]);
         expect(Object.keys(result.puzzle.givens ?? {})).toHaveLength(36);
 
         const compiled = compilePuzzle(result.puzzle, definitions);

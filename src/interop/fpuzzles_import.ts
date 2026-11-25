@@ -81,6 +81,14 @@ const extractShareLinkPayload = (text: string): string => {
     return m ? m[1] : text;
 };
 
+/** The box shape that f-puzzles uses when a puzzle does not set its regions: as square as the size allows, and wider
+ *  than tall (9 is 3x3, 6 is 3 wide and 2 tall, 8 is 4x2). A size with no such shape (a prime) has none. */
+const defaultBoxShape = (size: number): { boxWidth: number; boxHeight: number } | undefined => {
+    let boxHeight = Math.floor(Math.sqrt(size));
+    while (boxHeight >= 2 && size % boxHeight !== 0) boxHeight--;
+    return boxHeight >= 2 ? { boxWidth: size / boxHeight, boxHeight } : undefined;
+};
+
 export const importFPuzzles = (input: unknown): ImportResult | Error => {
     let data: unknown = input;
     if (typeof input === "string") {
@@ -156,6 +164,30 @@ export const importFPuzzles = (input: unknown): ImportResult | Error => {
     let geometry: GridGeometrySpec = { type: "grid", width: size, height: size };
     let regions: Record<string, readonly CellId[]> | undefined;
     let sudokuRef: ConstraintSpec;
+
+    // A cell without a "region" belongs to the default box of its position, and only a cell that moved to another
+    // region carries a number. (Checked on real puzzles: filling in the default boxes gives regions of exactly `size`
+    // cells, as drawn.) The fill is used only if it gives such a partition. Otherwise the cases below apply.
+    const boxShape = allHaveRegion ? undefined : defaultBoxShape(size);
+    if (boxShape) {
+        const across = size / boxShape.boxWidth;
+        const filled = new Map<number, CellId[]>();
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                const fc = (grid as FPuzzlesCell[][])[r][c];
+                const index =
+                    fc && typeof fc.region === "number" && Number.isInteger(fc.region)
+                        ? fc.region
+                        : Math.floor(r / boxShape.boxHeight) * across + Math.floor(c / boxShape.boxWidth);
+                filled.set(index, [...(filled.get(index) ?? []), `r${r + 1}c${c + 1}`]);
+            }
+        }
+        if ([...filled.values()].every((cells) => cells.length === size)) {
+            byRegion.clear();
+            for (const [index, cells] of filled) byRegion.set(index, cells);
+            allHaveRegion = true;
+        }
+    }
 
     if (!allHaveRegion) {
         // f-puzzles omits the per-cell "region" for puzzles that use the default box shape.
