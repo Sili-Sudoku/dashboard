@@ -26,6 +26,10 @@ jobs:
       - name: Node support
         run: node scripts/node_support.ts
 
+      # Fails if contract/ differs from what the generator writes.
+      - name: Contract is current
+        run: npm run contract:check
+
       - name: Typecheck
         run: npm run typecheck
 
