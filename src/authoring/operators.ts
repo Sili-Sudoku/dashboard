@@ -124,6 +124,13 @@ export const OPERATOR_SIGNATURES: readonly OperatorSignature[] = [
         ],
     },
     {
+        name: "visible",
+        label: "how many cells are taller than all before them (skyscraper)",
+        group: "Counting",
+        returns: "num",
+        args: [{ label: "Along (nearest the clue first)", kind: "nums" }],
+    },
+    {
         name: "countValue",
         label: "how many cells equal",
         group: "Counting",

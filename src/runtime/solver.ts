@@ -24,6 +24,7 @@ import { createGeometry } from "@/runtime/geometry.ts";
 import { isCall, type Expr } from "@/runtime/expression.ts";
 import { evaluate, evaluateIncremental, type EvaluationResult, type ValueLookup } from "@/runtime/evaluate.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
+import { buildPropagators, propagate } from "@/runtime/solver_propagate.ts";
 
 export interface SolveOptions {
     /** Oracle-call budget. If the search exceeds it, the result is "unknown". */
@@ -72,14 +73,19 @@ interface Classification {
     hasComplex: ReadonlySet<CellId>;
     /** Each other cell that shares a constraint (simple or complex) with a cell. Forward checking uses these. */
     neighbors: ReadonlyMap<CellId, readonly CellId[]>;
+    /** The plain allDifferent groups with as many cells as there are values: each value has to appear in each one. */
+    fullGroups: readonly (readonly CellId[])[];
 }
 
 const classify = (puzzle: CompiledPuzzle): Classification => {
     const groupsByCell = new Map<CellId, (readonly CellId[])[]>();
+    const fullGroups: (readonly CellId[])[] = [];
     const hasComplex = new Set<CellId>();
     const neighborSets = new Map<CellId, Set<CellId>>();
     for (const c of puzzle.constraints) {
         const simple = isSimpleAllDifferent(c.expr);
+        if (simple && c.cells.length === puzzle.domain.length && new Set(c.cells).size === c.cells.length)
+            fullGroups.push(c.cells);
         for (const cell of c.cells) {
             if (simple) {
                 const groups = groupsByCell.get(cell);
@@ -98,7 +104,7 @@ const classify = (puzzle: CompiledPuzzle): Classification => {
     }
     const neighbors = new Map<CellId, readonly CellId[]>();
     for (const [cell, set] of neighborSets) neighbors.set(cell, [...set]);
-    return { groupsByCell, hasComplex, neighbors };
+    return { groupsByCell, hasComplex, neighbors, fullGroups };
 };
 
 /** O(group size) direct check. Does any OTHER filled cell in a simple group of `cell` already hold `value`? */
@@ -121,6 +127,7 @@ interface SearchState {
     readonly board: Map<CellId, number>;
     readonly lookup: ValueLookup;
     readonly classification: Classification;
+    readonly propagators: ReturnType<typeof buildPropagators>;
     readonly maxProbes: number;
     readonly deadline: number;
     probes: number;
@@ -237,6 +244,63 @@ const narrowNeighbors = (
     return true;
 };
 
+/**
+ * Hidden singles. In a group where every value has to appear, a value that fits in no open cell means a dead end,
+ * and a value that fits in one open cell fixes that cell. The domains are narrowed in place and logged in `undoLog`.
+ * It returns false at a dead end.
+ */
+const hiddenSingles = (state: SearchState, domains: Domains, undoLog: UndoLog): boolean => {
+    const values = state.puzzle.domain;
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (const group of state.classification.fullGroups) {
+            const placed = new Set<number>();
+            for (const cell of group) {
+                const v = state.board.get(cell);
+                if (v !== undefined) placed.add(v);
+            }
+            for (const value of values) {
+                if (placed.has(value)) continue;
+                let holder: CellId | undefined;
+                let holders = 0;
+                for (const cell of group) {
+                    if (domains.get(cell)?.includes(value)) {
+                        holder = cell;
+                        holders++;
+                        if (holders > 1) break;
+                    }
+                }
+                if (holders === 0) return false;
+                if (holders === 1 && holder !== undefined) {
+                    const current = domains.get(holder) as readonly number[];
+                    if (current.length > 1) {
+                        undoLog.push([holder, current]);
+                        domains.set(holder, [value]);
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+};
+
+/** Hidden singles and the propagators, until neither narrows anything more. False at a dead end. */
+const settle = (state: SearchState, domains: Domains, undoLog: UndoLog, seed: readonly CellId[]): boolean => {
+    let from = 0;
+    let cells: Iterable<CellId> = seed;
+    for (;;) {
+        if (!hiddenSingles(state, domains, undoLog)) return false;
+        const before = undoLog.length;
+        const changed = [...cells, ...undoLog.slice(from).map(([c]) => c)];
+        from = before;
+        if (!propagate(state.puzzle, state.propagators, state.board, domains, undoLog, changed)) return false;
+        if (undoLog.length === before) return true;
+        cells = [];
+    }
+};
+
 const search = async (
     state: SearchState,
     domains: Domains,
@@ -284,7 +348,7 @@ const search = async (
         const { legal, next: trial } = checkLegal(state, cell, value, previous);
         if (legal) {
             const undoLog: UndoLog = [];
-            if (narrowNeighbors(state, [cell], domains, trial, undoLog)) {
+            if (narrowNeighbors(state, [cell], domains, trial, undoLog) && settle(state, domains, undoLog, [cell])) {
                 await search(state, domains, trial, onSolution);
             }
             for (let i = undoLog.length - 1; i >= 0; i--) domains.set(undoLog[i][0], undoLog[i][1]);
@@ -311,6 +375,7 @@ export const solve = async (puzzle: CompiledPuzzle, options: SolveOptions = {}):
         board,
         lookup,
         classification: classify(puzzle),
+        propagators: buildPropagators(puzzle, isSimpleAllDifferent),
         maxProbes: options.maxProbes ?? DEFAULT_MAX_PROBES,
         deadline: performance.now() + (options.maxMs ?? DEFAULT_MAX_MS),
         probes: 0,
@@ -328,6 +393,7 @@ export const solve = async (puzzle: CompiledPuzzle, options: SolveOptions = {}):
     const seeded = narrowNeighbors(state, [...board.keys()], domains, initialEval, seedUndo);
     if (state.truncated) return { status: "unknown", probes: state.probes };
     if (!seeded) return { status: "none", probes: state.probes };
+    if (!settle(state, domains, seedUndo, [...board.keys()])) return { status: "none", probes: state.probes };
 
     let solutionCount = 0;
     let solution: Record<CellId, number> | undefined;

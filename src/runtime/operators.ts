@@ -195,6 +195,20 @@ export const OPERATORS: Readonly<Record<string, OperatorFn>> = {
         return unknowns === 0 ? numVal(definite) : unknownVal;
     },
 
+    /** How many cells are taller than every cell before them, along the cells in order (a skyscraper clue). */
+    visible: (args, ctx) => {
+        expectArgs("visible", args, 1);
+        const nums = asNums(args[0], ctx);
+        if (nums.some((n) => n === null)) return unknownVal;
+        let tallest = -Infinity;
+        let seen = 0;
+        for (const n of nums as number[]) {
+            if (n > tallest) seen++;
+            tallest = Math.max(tallest, n);
+        }
+        return numVal(seen);
+    },
+
     // Grouping predicates --------------------------------------------------
     allDifferent: (args, ctx) => {
         expectArgs("allDifferent", args, 1);

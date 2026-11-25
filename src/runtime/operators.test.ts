@@ -53,6 +53,21 @@ describe("primitive operators", () => {
             });
         });
 
+        it("visible counts the cells taller than all before them, once all are known", () => {
+            const cells = ["cells", ["r1c1", "r1c2", "r1c3", "r1c4"]];
+            // 2 4 1 5: from the left 2, 4 and 5 are seen. From the right 5 hides the others.
+            expect(run(["visible", cells], { values: { r1c1: 2, r1c2: 4, r1c3: 1, r1c4: 5 } })).toEqual({
+                t: "num",
+                v: 3,
+            });
+            expect(
+                run(["visible", ["cells", ["r1c4", "r1c3", "r1c2", "r1c1"]]], {
+                    values: { r1c1: 2, r1c2: 4, r1c3: 1, r1c4: 5 },
+                }),
+            ).toEqual({ t: "num", v: 1 });
+            expect(run(["visible", cells], { values: { r1c1: 2 } })).toEqual({ t: "unknown" });
+        });
+
         it("count evaluates a predicate with $ bound to each value", () => {
             const values = { r1c1: 6, r1c2: 2, r1c3: 8 };
             expect(run(["count", ["cells", ["r1c1", "r1c2", "r1c3"]], [">", "$", 4]], { values })).toEqual({
