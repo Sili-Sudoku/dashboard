@@ -26,6 +26,8 @@ Short rules for everyone who changes this project.
 light, so run it before a release. Run `npx playwright install chromium` once on a new machine. The tests cover what
 jsdom cannot: real layout, a phone-sized screen, and offline use through the service worker.
 
+`npm run test:e2e:mvp` is the walkthrough of `docs/MVP_WALKTHROUGH.md` against the real API (memory-backed). It needs Go.
+
 ## Manual checks
 
 Run Lighthouse by hand before a release, or after a change to the look of a page. It is not part of CI. It finds

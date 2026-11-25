@@ -1,6 +1,6 @@
 # Sili Sudoku
 
-Play variant Sudoku in your browser, or make your own puzzles. No account, no install, and it works offline.
+Play variant Sudoku in your browser, or make your own puzzles. No account needed, no install, and it works offline.
 The source is available under the [Business Source License](#licence), at
 [github.com/Sili-Sudoku/dashboard](https://github.com/Sili-Sudoku/dashboard).
 
@@ -45,16 +45,33 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). For the checks to run before a change,
 
 ## Privacy
 
-Today the app has no server, no accounts, no cookies, and no analytics. Your settings, saved progress, and solve times
-are stored in your browser (localStorage) and stay on your device. The Content Security Policy only allows requests to
-the site itself, and a test checks that the app works with the network blocked. A puzzle link contains the whole puzzle
-in the URL, so anyone you send it to can read it. A source link on a puzzle opens another website only after you
-confirm.
+The app works without a server, and signing in is optional. Without an account, nothing leaves your device. Your
+settings, saved progress, notes and solve times are stored in your browser (localStorage). There are no analytics and no
+third-party trackers. The Content Security Policy only allows requests to the site itself, and a test checks that the app
+works with the network blocked. A puzzle link contains the whole puzzle in the URL, so anyone you send it to can read it.
+A source link on a puzzle opens another website only after you confirm.
+
+If you use the optional server features, the server stores this:
+
+- **Publishing a puzzle**, signed in or not: the puzzle, with its title, description, author credit and source link.
+  Anyone can read a published puzzle. Signed out, you get a delete token. The server keeps only a hash of it.
+- **An account**: your username (public), a hash of your password (argon2id), your bio if you write one, the join date, and
+  an email address if you give one (it is not checked and not used). A session cookie keeps you signed in. It is the
+  only cookie, and it exists only after you sign in.
+- **Ratings, comments and follows**: your star and difficulty ratings, your comments (shown with your username), and the
+  creators you follow.
+- **Solve history**: off by default. If you turn on "Sync my solve history when signed in", the server stores the ids of
+  the puzzles you solved, your times, and your progress on them. Your browser stays the main copy.
+- **Your IP address** is held in memory for a short time to limit sign-ups, log-ins and posts. It is not stored.
+
+You can delete a comment, a puzzle you own, your history, and your whole account. Deleting the account removes your
+ratings, comments, follows and history. You choose whether your published puzzles are deleted too or stay without your
+name. Free text on the site (titles, comments, bios, names) is shown as plain text, never as HTML.
 
 ## Known limitations
 
-- Everything is stored in your browser (localStorage). There are no accounts, no sync between devices, and no puzzle
-  sharing beyond links that contain the whole puzzle.
+- Progress, settings and solve times are stored in your browser (localStorage). Syncing the solve history to an account
+  is optional and off by default. There is no password reset yet, and no sign-in with another service.
 - Only a few puzzles are bundled.
 - Only Chromium has been tested. Firefox, Safari, iOS, and real touch devices are not checked yet.
 - Imports from other tools cover the common rules, not all of them. Anything skipped gets a warning. See
