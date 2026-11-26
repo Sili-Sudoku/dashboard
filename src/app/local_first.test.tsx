@@ -170,9 +170,6 @@ describe("local-first: no code in the app talks to a server", () => {
         "api/client.ts":
             "the one module for the optional API (accounts, publishing, community). Nothing in solve, author or" +
             " import calls it. Pages that use it handle ApiError and keep working offline (see the test below).",
-        "features/imported/fetch_dev.ts":
-            "a short SudokuPad id is fetched through the Vite dev server only (a build refuses it before it reaches" +
-            " fetch). Pasted scl data, the only way in a build, needs no network.",
     };
 
     const sources = (dir: string): string[] =>

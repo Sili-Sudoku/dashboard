@@ -85,6 +85,11 @@ export const openapi: Obj = {
                 },
             },
             PuzzleStatus: { enum: ["pending", "published", "rejected"] },
+            SudokuPadData: {
+                type: "object",
+                required: ["data"],
+                properties: { data: { type: "string", description: "The scl data, as sudokupad.app gave it." } },
+            },
             PublishResult: {
                 type: "object",
                 required: ["id", "status"],
@@ -168,6 +173,24 @@ export const openapi: Obj = {
     },
     paths: {
         "/healthz": { get: { operationId: "health", responses: { 204: ok("The API is up.") } } },
+        "/v1/sudokupad": {
+            get: {
+                operationId: "fetchSudokuPad",
+                summary:
+                    "Read a puzzle from a short sudokupad.app link for the browser, which cannot (no CORS headers). " +
+                    "Limited per client address and for everybody together.",
+                parameters: [
+                    param("id", "query", { type: "string", pattern: "^[A-Za-z0-9_-]{4,40}(/[A-Za-z0-9_-]{2,40})?$" }, true),
+                ],
+                responses: {
+                    200: ok("The puzzle data.", ref("SudokuPadData")),
+                    400: err("Not a SudokuPad puzzle id (code bad_id)."),
+                    404: err("sudokupad.app has no puzzle for this id (code not_found)."),
+                    429: err("Too many imports from this address (code rate_limited) or from everybody (code busy)."),
+                    502: err("sudokupad.app cannot be read right now (code upstream)."),
+                },
+            },
+        },
         "/v1/accounts": {
             post: {
                 operationId: "signUp",

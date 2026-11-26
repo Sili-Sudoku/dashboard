@@ -6,7 +6,7 @@ import { toast } from "@/app/toast.ts";
 import ImportDialog from "@/features/author/import_dialog.tsx";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 
-import { importSudokuPadLocal } from "./fetch_dev.ts";
+import { importSudokuPadLocal } from "./import_sudokupad.ts";
 import { listImported, removeImported, saveImported } from "./library.ts";
 
 /** The SudokuPad imports of this browser, and the way to add one. They are private to this device (see library.ts). */
@@ -70,7 +70,7 @@ export default function ImportedPuzzles() {
             {importing && (
                 <ImportDialog
                     title="Import from SudokuPad"
-                    placeholder="Paste a sudokupad.app/scl… link or the scl… puzzle data…"
+                    placeholder="Paste a sudokupad.app link or the scl… puzzle data…"
                     value={draft}
                     onChange={setDraft}
                     onCancel={close}

@@ -88,6 +88,12 @@ export const request = async <T>(method: string, path: string, options: Options 
     return data as T;
 };
 
+// --- import -----------------------------------------------------------------
+
+/** The scl data of a short sudokupad.app link. The server fetches it, because the browser cannot (no CORS headers). */
+export const fetchSudokuPad = (id: string): Promise<{ data: string }> =>
+    request("GET", `/v1/sudokupad?id=${encodeURIComponent(id)}`);
+
 // --- accounts ---------------------------------------------------------------
 
 export const signUp = (username: string, password: string, email: string): Promise<{ user: User }> =>
