@@ -487,6 +487,23 @@ describe("importSudokuPad: a single grid", () => {
         expect(wrong.puzzle.constraints.some((k) => isNamedRule(k) && k.name === "Search")).toBe(false);
     });
 
+    it("reads a small arrow that spans 0.6 of a cell as a cell arrow, not as an arrow without a circle", () => {
+        // SudokuMaker draws 0.2 to 0.8. In floating point that reach is a little over 0.6.
+        const arrows = [
+            {
+                wayPoints: [
+                    [0.5, 0.2],
+                    [0.5, 0.8],
+                ],
+                headLength: 0.25,
+                color: "#d3d3d3ff",
+            },
+        ];
+        const { warnings } = ok(single("No rule for these arrows.", { arrows }));
+        expect(warnings.join("\n")).toMatch(/1 small arrow\(s\) in cells were left out/);
+        expect(warnings.join("\n")).not.toMatch(/has no circle/);
+    });
+
     it("reads unlabelled cages of one shape as clones", () => {
         // r1c1 r1c2 hold 1 2 and r1c4 r1c5 hold 4 5: not clones. r1c1 r1c2 and r2c4 r2c5 hold 1 2 and 1 2: clones.
         const cage = (cells: number[][]) => ({ cells });

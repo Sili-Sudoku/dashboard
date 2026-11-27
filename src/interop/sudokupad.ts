@@ -1086,7 +1086,8 @@ const importScl = (input: unknown, options: { sourceId?: string }): SudokuPadImp
             const [dy, dx] = [to[0] - from[0], to[1] - from[1]];
             const reach = Math.max(Math.abs(dy), Math.abs(dx));
             if (outsideArrows.has(arrowKey)) pendingArrows.add(arrowKey);
-            else if (reach > 0 && reach < 0.6 && inGrid(Math.floor(from[0]), Math.floor(from[1])))
+            // The epsilon: an arrow drawn from 0.2 to 0.8 has a reach of 0.6000000000000001 in floating point.
+            else if (reach > 0 && reach < 0.6 + 1e-9 && inGrid(Math.floor(from[0]), Math.floor(from[1])))
                 // A small arrow inside a cell, pointing along a row, a column or a diagonal.
                 cellArrows.push({
                     cell: cellAtPoint(from[0], from[1]),
