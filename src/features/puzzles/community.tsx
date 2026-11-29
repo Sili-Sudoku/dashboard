@@ -81,15 +81,14 @@ export default function CommunityPuzzles() {
     const [tagText, setTagText] = useState("");
     // The Following tab is only for a signed-in user. Without one, the list is always the full list.
     const feed = Boolean(query.feed) && status === "signed-in";
-    const browse = useBrowse(feed ? { ...query, feed } : { ...query, feed: false });
+    const fetched = useBrowse(feed ? { ...query, feed } : { ...query, feed: false });
+    const loading = fetched.status === "loading";
+    // While a new fetch runs, keep the last result on screen (dimmed). The page below does not jump.
+    const browse = fetched.status === "loading" ? fetched.stale : fetched;
     const filtered = !feed && Boolean(query.tag || query.variant || query.difficulty || query.author);
 
     return (
-        <section
-            className="puzzles-community"
-            aria-labelledby="community-heading"
-            aria-busy={browse.status === "loading"}
-        >
+        <section className="puzzles-community" aria-labelledby="community-heading" aria-busy={loading}>
             <h2 id="community-heading">From the community</h2>
 
             {status === "signed-in" && (
@@ -176,28 +175,28 @@ export default function CommunityPuzzles() {
                 </form>
             )}
 
-            {browse.status === "loading" && <Skeletons />}
+            {!browse && <Skeletons />}
 
-            {browse.status === "offline" && (
+            {browse?.status === "offline" && (
                 <p className="puzzles-notice" role="status">
                     Cannot reach the server, so community puzzles are not shown. The bundled puzzles below work without
                     it.{" "}
-                    <button type="button" className="btn btn-sm" onClick={browse.retry}>
-                        Try again
+                    <button type="button" className="btn btn-sm" disabled={loading} onClick={fetched.retry}>
+                        {loading ? "Trying…" : "Try again"}
                     </button>
                 </p>
             )}
 
-            {browse.status === "error" && (
+            {browse?.status === "error" && (
                 <p className="puzzles-notice" role="alert">
                     The server could not list puzzles: {browse.message}{" "}
-                    <button type="button" className="btn btn-sm" onClick={browse.retry}>
-                        Try again
+                    <button type="button" className="btn btn-sm" disabled={loading} onClick={fetched.retry}>
+                        {loading ? "Trying…" : "Try again"}
                     </button>
                 </p>
             )}
 
-            {browse.status === "ready" && browse.items.length === 0 && (
+            {browse?.status === "ready" && browse.items.length === 0 && (
                 <p className="puzzles-notice" role="status">
                     {feed
                         ? "Nobody you follow has published a puzzle yet. Follow creators from their profile."
@@ -208,9 +207,9 @@ export default function CommunityPuzzles() {
                 </p>
             )}
 
-            {browse.status === "ready" && browse.items.length > 0 && (
+            {browse?.status === "ready" && browse.items.length > 0 && (
                 <>
-                    <div className="puzzles-list">
+                    <div className={`puzzles-list${loading ? " puzzles-list--stale" : ""}`}>
                         {browse.items.map((p) => (
                             <SummaryCard key={p.id} puzzle={p} />
                         ))}
@@ -221,7 +220,7 @@ export default function CommunityPuzzles() {
                                 type="button"
                                 className="btn"
                                 disabled={browse.loadingMore}
-                                onClick={browse.loadMore}
+                                onClick={fetched.loadMore}
                             >
                                 {browse.loadingMore ? "Loading…" : "Show more"}
                             </button>

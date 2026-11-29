@@ -29,14 +29,17 @@ const fetchPage = (q: BrowseQuery, cursor: string, signal?: AbortSignal) =>
               signal,
           );
 
-export type Browse =
-    | { status: "loading" }
+export type Settled =
     | { status: "offline" }
     | { status: "error"; message: string }
     | { status: "ready"; items: PuzzleSummary[]; hasMore: boolean; loadingMore: boolean; loadMoreFailed: boolean };
 
+/** "loading" keeps the last settled state in `stale`, so the page does not change height during a refetch. */
+export type Browse = { status: "loading"; stale?: Settled } | Settled;
+
 interface Page {
     key: string;
+    round: number;
     items: PuzzleSummary[];
     next: string;
     error?: unknown;
@@ -57,9 +60,9 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
     useEffect(() => {
         const abort = new AbortController();
         fetchPage(query, "", abort.signal).then(
-            (res) => setPage({ key, items: res.items, next: res.nextCursor }),
+            (res) => setPage({ key, round, items: res.items, next: res.nextCursor }),
             (error: unknown) => {
-                if (!abort.signal.aborted) setPage({ key, items: [], next: "", error });
+                if (!abort.signal.aborted) setPage({ key, round, items: [], next: "", error });
             },
         );
         return () => abort.abort();
@@ -68,7 +71,6 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
     }, [key, round]);
 
     const retry = useCallback(() => {
-        setPage(undefined);
         setRound((n) => n + 1);
     }, []);
 
@@ -78,7 +80,7 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
         setMore({ key, busy: true, failed: false });
         fetchPage(query, from.next).then(
             (res) => {
-                setPage({ key, items: [...from.items, ...res.items], next: res.nextCursor });
+                setPage({ key, round: from.round, items: [...from.items, ...res.items], next: res.nextCursor });
                 setMore({ key, busy: false, failed: false });
             },
             () => setMore({ key, busy: false, failed: true }),
@@ -87,21 +89,24 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
     }, [page, key]);
 
     const state = useMemo<Browse>(() => {
-        if (!page || page.key !== key) return { status: "loading" };
-        if (page.error !== undefined) {
-            return api.isOffline(page.error)
+        let settled: Settled | undefined;
+        if (page?.error !== undefined && page) {
+            settled = api.isOffline(page.error)
                 ? { status: "offline" }
                 : { status: "error", message: api.describeError(page.error) };
+        } else if (page) {
+            const m = more?.key === page.key ? more : undefined;
+            settled = {
+                status: "ready",
+                items: page.items,
+                hasMore: page.next !== "",
+                loadingMore: m?.busy ?? false,
+                loadMoreFailed: m?.failed ?? false,
+            };
         }
-        const m = more?.key === key ? more : undefined;
-        return {
-            status: "ready",
-            items: page.items,
-            hasMore: page.next !== "",
-            loadingMore: m?.busy ?? false,
-            loadMoreFailed: m?.failed ?? false,
-        };
-    }, [page, key, more]);
+        if (!page || page.key !== key || page.round !== round) return { status: "loading", stale: settled };
+        return settled as Settled;
+    }, [page, key, round, more]);
 
     return { ...state, retry, loadMore };
 }

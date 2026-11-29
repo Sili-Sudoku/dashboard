@@ -234,3 +234,9 @@
     align-items: flex-start;
     gap: 0.4rem;
 }
+
+.puzzles-list--stale {
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
