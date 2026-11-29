@@ -97,6 +97,7 @@
 }
 
 .puzzles-community h2,
+.puzzles-imported h2,
 .puzzles-bundled-heading {
     margin: 1.6rem 0 0;
     font-size: 1.2rem;
@@ -212,27 +213,34 @@
     margin-bottom: 0.6rem;
 }
 
-.puzzles-imported {
-    margin-top: 2rem;
-    max-width: 60ch;
-}
-
 .puzzles-imported p {
-    margin: 0.4rem 0 0.8rem;
+    max-width: 60ch;
+    margin: 0.4rem 0 var(--space-2);
     color: var(--ink-soft);
 }
 
 .puzzles-imported-list {
     list-style: none;
     padding: 0;
-    max-width: none;
 }
 
 .pc-imported {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.4rem;
+    gap: 0.3rem;
+}
+
+.pc-imported .pc-desc {
+    margin: 0;
+}
+
+.pc-imported .btn {
+    margin-top: auto;
+}
+
+.pc-imported .pc-desc {
+    margin-bottom: 0.6rem;
 }
 
 .puzzles-list--stale {

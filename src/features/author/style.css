@@ -129,8 +129,7 @@
 /* Same pen-blue ring as buttons (style.css), not the default browser focus outline.
  * The border stays in place.
  * So the red border of the invalid state (below) is still visible while the field has focus. */
-.author-editor textarea:focus-visible,
-.author-dialog textarea:focus-visible {
+.author-editor textarea:focus-visible {
     outline: 2px solid var(--brand);
     /* A negative offset draws the ring inside the border, like a selected cell on the board.
      * The box keeps its outline, and the red border of the invalid state still shows. */
@@ -321,54 +320,6 @@
 
 .author-hint {
     color: var(--ink-soft);
-}
-
-.author-dialog-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-}
-
-.author-dialog {
-    width: min(560px, 90vw);
-    max-height: 85vh;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1rem;
-    background: var(--surface);
-    color: var(--ink);
-    border-radius: 0.6rem;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-}
-
-.author-dialog h3 {
-    margin: 0;
-    font-size: 0.95rem;
-}
-
-.author-dialog textarea {
-    width: 100%;
-    height: 220px;
-    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
-    font-size: 0.78rem;
-    line-height: 1.45;
-    padding: 0.6rem;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-sm);
-    resize: vertical;
-    background: var(--surface);
-    color: var(--ink);
-}
-
-.author-dialog-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
 }
 
 /* JSON / Visual tabs on the left. The "Load example" menu is at the far end of the same row. */

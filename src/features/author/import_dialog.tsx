@@ -1,5 +1,7 @@
 import { useFocusTrap } from "@/app/use_focus_trap.ts";
 
+import "./import_dialog.css";
+
 export interface ImportDialogProps {
     title: string;
     placeholder: string;
