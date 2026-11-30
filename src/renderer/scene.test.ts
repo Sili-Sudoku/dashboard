@@ -115,6 +115,13 @@ describe("scene geometry", () => {
         });
     });
 
+    it("draws a plain line with round ends, like a path", () => {
+        const [line] = describeObject({ kind: "line", points: ["r1c1", "r1c3"] }, geo, 10);
+        const [path] = describeObject({ kind: "path", cells: ["r1c1", "r1c3"] }, geo, 10);
+        expect(line).toMatchObject({ kind: "polyline", rounded: true });
+        expect(path).toMatchObject({ kind: "polyline", rounded: true });
+    });
+
     it("adds an arrowhead shape for an arrow line", () => {
         const shapes = describeObject({ kind: "line", points: ["r1c1", "r1c3"], arrow: true }, geo, 10);
         expect(shapes.map((s) => s.kind)).toEqual(["polyline", "arrowhead"]);

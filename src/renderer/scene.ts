@@ -531,7 +531,8 @@ const shapesOf = (obj: VisualObject, geometry: Geometry, cellSize: number): Shap
                 (obj.trim?.start ?? 0) * cellSize,
                 (obj.trim?.end ?? 0) * cellSize,
             );
-            const shapes: Shape[] = [{ kind: "polyline", points: pts, style, rounded: false }];
+            // Round ends, like every other line (a path, a pen stroke). A square end looks wrong beside them.
+            const shapes: Shape[] = [{ kind: "polyline", points: pts, style, rounded: true }];
             if (obj.arrow && pts.length >= 2) {
                 const tip = pts[pts.length - 1];
                 const prev = pts[pts.length - 2];
