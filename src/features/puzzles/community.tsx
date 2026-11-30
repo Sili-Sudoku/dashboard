@@ -62,14 +62,10 @@ export function SummaryCard({ puzzle: p }: { puzzle: PuzzleSummary }) {
     );
 }
 
-const Skeletons = () => (
+const Placeholders = () => (
     <div className="puzzles-list" aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="puzzle-card puzzle-card--skeleton">
-                <div className="sk sk-title" />
-                <div className="sk sk-line" />
-                <div className="sk sk-line sk-short" />
-            </div>
+            <div key={i} className="puzzle-card puzzle-card--placeholder" />
         ))}
     </div>
 );
@@ -175,13 +171,12 @@ export default function CommunityPuzzles() {
                 </form>
             )}
 
-            {!browse && <Skeletons />}
+            {!browse && <Placeholders />}
 
             {browse?.status === "offline" && (
-                <p className="puzzles-notice" role="status">
-                    Cannot reach the server, so community puzzles are not shown. The bundled puzzles below work without
-                    it.{" "}
-                    <button type="button" className="btn btn-sm" disabled={loading} onClick={fetched.retry}>
+                <p className="puzzles-notice puzzles-notice--quiet" role="status">
+                    Community puzzles are not available right now.{" "}
+                    <button type="button" className="btn btn-sm btn-ghost" disabled={loading} onClick={fetched.retry}>
                         {loading ? "Trying…" : "Try again"}
                     </button>
                 </p>
@@ -199,10 +194,10 @@ export default function CommunityPuzzles() {
             {browse?.status === "ready" && browse.items.length === 0 && (
                 <p className="puzzles-notice" role="status">
                     {feed
-                        ? "Nobody you follow has published a puzzle yet. Follow creators from their profile."
+                        ? "Nobody you follow has published yet."
                         : filtered
-                          ? "No published puzzle matches these filters."
-                          : "Nobody has published a puzzle yet. "}
+                          ? "No puzzle matches."
+                          : "No puzzles yet. "}
                     {!filtered && !feed && <Link to="/new">Be the first.</Link>}
                 </p>
             )}

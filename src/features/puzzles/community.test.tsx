@@ -49,7 +49,7 @@ afterEach(() => {
 });
 
 describe("Browse: community puzzles", () => {
-    it("shows skeletons, then the cards, as text", async () => {
+    it("holds the space, then shows the cards, as text", async () => {
         serve(() =>
             json(200, {
                 items: [item(1, { title: "<b>bold</b>", author: "<script>x</script>" })],
@@ -57,11 +57,11 @@ describe("Browse: community puzzles", () => {
             }),
         );
         const { container } = open();
-        expect(container.querySelector(".puzzle-card--skeleton")).toBeTruthy();
+        expect(container.querySelector(".puzzle-card--placeholder")).toBeTruthy();
         expect(await screen.findByText("<b>bold</b>")).toBeTruthy();
         expect(container.querySelector(".puzzles-community b, .puzzles-community script")).toBeNull();
         expect(screen.getByText(/by <script>x<\/script>/)).toBeTruthy();
-        expect(container.querySelector(".puzzle-card--skeleton")).toBeNull();
+        expect(container.querySelector(".puzzle-card--placeholder")).toBeNull();
     });
 
     it("links a card to the server puzzle", async () => {
@@ -88,7 +88,7 @@ describe("Browse: community puzzles", () => {
     it("filters by tag, variant and difficulty", async () => {
         serve(() => json(200, { items: [], nextCursor: "" }));
         open();
-        await screen.findByText(/nobody has published/i);
+        await screen.findByText(/no puzzles yet/i);
         fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "classic" } });
         fireEvent.click(screen.getByRole("button", { name: "Filter" }));
         await waitFor(() => expect(urls.at(-1)).toContain("tag=classic"));
@@ -98,7 +98,7 @@ describe("Browse: community puzzles", () => {
         fireEvent.click(screen.getByRole("button", { name: "Filter by difficulty" }));
         fireEvent.click(await screen.findByRole("menuitem", { name: "hard" }));
         await waitFor(() => expect(urls.at(-1)).toContain("difficulty=hard"));
-        expect(await screen.findByText(/no published puzzle matches/i)).toBeTruthy();
+        expect(await screen.findByText(/no puzzle matches/i)).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
         await waitFor(() => expect(urls.at(-1)).not.toContain("tag="));
     });
@@ -106,7 +106,7 @@ describe("Browse: community puzzles", () => {
     it("says it is offline and keeps the bundled puzzles", async () => {
         vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
         open();
-        expect(await screen.findByText(/cannot reach the server/i)).toBeTruthy();
+        expect(await screen.findByText(/community puzzles are not available/i)).toBeTruthy();
         expect(
             screen.getByRole("region", { name: "Bundled puzzles" }).querySelectorAll("a.puzzle-card").length,
         ).toBeGreaterThan(0);

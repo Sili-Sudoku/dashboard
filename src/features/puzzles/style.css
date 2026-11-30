@@ -144,6 +144,13 @@
     color: var(--ink-soft);
 }
 
+/* The server being away is not an error of the visitor. A quiet line, with no box. */
+.puzzles-notice--quiet {
+    padding: 0;
+    border: 0;
+    font-size: 0.9rem;
+}
+
 .puzzles-more {
     margin-top: var(--space-3);
 }
@@ -154,32 +161,38 @@
     color: var(--ink-soft);
 }
 
-/* Skeleton cards keep the size of a real card, so the page does not jump when the list arrives. */
-.puzzle-card--skeleton {
-    min-height: 7.5rem;
-    box-shadow: none;
-    border-style: dashed;
+/* Every card has the same fixed height, so a card never grows or shrinks with its text, and the list does not
+   change size when the cards arrive. Text that does not fit is cut with three dots. */
+.puzzle-card {
+    height: 12rem;
+    overflow: hidden;
 }
 
-.puzzle-card--skeleton:hover {
-    transform: none;
-    box-shadow: none;
+.pc-title {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.sk {
-    height: 0.8rem;
-    margin-bottom: 0.6rem;
-    border-radius: 2px;
-    background: var(--surface-alt);
+.pc-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
 }
 
-.sk-title {
-    width: 60%;
-    height: 1rem;
+/* One row of chips. A chip that does not fit wraps to a second row, which is cut off, so no chip is cut in half. */
+.pc-sources {
+    max-height: 1.5rem;
+    overflow: hidden;
 }
 
-.sk-short {
-    width: 40%;
+/* The placeholders have the same height as a card and are not drawn, so a fast load shows no flash. */
+.puzzle-card--placeholder {
+    visibility: hidden;
 }
 
 /* The whole card opens the puzzle; the creator link stays clickable above the stretched title link.

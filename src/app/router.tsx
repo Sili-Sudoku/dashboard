@@ -169,7 +169,8 @@ export default function AppRouter() {
                         }`}
                     >
                         <ErrorBoundary key={pathname}>
-                            <Suspense fallback={<PageLoader />}>
+                            {/* The puzzle list holds its own space while it loads, so a spinner before it would be a second loading state. */}
+                            <Suspense fallback={pathname === "/puzzles" ? null : <PageLoader />}>
                                 <Routes>
                                     <Route path="/" element={<Landing />} />
                                     <Route path="/puzzles" element={<PuzzleList />} />

@@ -84,7 +84,7 @@ describe("local-first: nothing needs a server", () => {
         openApp("/puzzles");
         await screen.findByRole("heading", { name: "Puzzles" });
         // The community list is a convenience. It says that the server is out of reach, and the rest stays.
-        expect(await screen.findByText(/cannot reach the server/i)).toBeTruthy();
+        expect(await screen.findByText(/community puzzles are not available/i)).toBeTruthy();
         expect(screen.getAllByRole("link", { name: /mini sudoku|first puzzle/i }).length).toBeGreaterThan(0);
         expect(attempts).toEqual(["fetch"]);
         attempts.length = 0;

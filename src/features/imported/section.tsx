@@ -45,10 +45,7 @@ export default function ImportedPuzzles() {
     return (
         <section className="puzzles-imported" aria-label="Your SudokuPad puzzles">
             <h2>Your SudokuPad puzzles</h2>
-            <p>
-                Import a puzzle from SudokuPad to solve it here. It stays in this browser: there is no link to share it,
-                it cannot be published, and it is not sent to any server. The puzzle belongs to its setter.
-            </p>
+            <p>Stays in this browser. Not shared, published or sent to a server.</p>
             <button className="btn" onClick={() => setImporting(true)}>
                 Import from SudokuPad
             </button>

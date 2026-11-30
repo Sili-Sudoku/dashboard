@@ -43,9 +43,8 @@ export default function PuzzleList() {
             <section className="puzzles-intro">
                 <h1>Puzzles</h1>
                 <p>
-                    Play classic Sudoku and variants on one board. Variants include thermometers, killer cages, arrows,
-                    and kropki dots. Do you have a puzzle from f-puzzles or SudokuMaker?{" "}
-                    <Link to="/new">Import it</Link> and solve it here.
+                    Classic Sudoku and variants. Have a puzzle from f-puzzles or SudokuMaker?{" "}
+                    <Link to="/new">Import it</Link>.
                 </p>
             </section>
 
