@@ -367,6 +367,7 @@
     --radius-lg: 6px;
     /* Serif display face for headings. It uses the same stack as the landing page. */
     --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -408,11 +409,7 @@
 body {
     margin: 0;
     padding: 0;
-    font-family:
-        system-ui,
-        -apple-system,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-body);
     background: var(--bg);
     color: var(--ink);
     line-height: 1.5;
@@ -553,6 +550,14 @@ pre {
     align-items: center;
     gap: 0.4rem;
 }
+/* A thin rule sets the controls of the page (timer, zoom, menu) apart from the links of the site. */
+.app-header-actions:not(:empty)::after {
+    content: "";
+    width: 1px;
+    height: 1.4rem;
+    margin-left: 0.4rem;
+    background: var(--chrome-line);
+}
 
 /* Narrow viewports: the logo, title, actions, and nav cannot shrink more. They wrap onto a
    second line. They do not overflow or clip past the screen edge. */
@@ -567,6 +572,9 @@ pre {
     }
     .app-header-actions {
         margin-left: 0;
+    }
+    .app-header-actions::after {
+        display: none;
     }
     /* Wrapped: the wordmark is on its own row. On a full-width second row, the page links are at
        the left and the settings/theme icons are at the right. */

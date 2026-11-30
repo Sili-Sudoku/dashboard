@@ -1,4 +1,5 @@
 import { memo, useId, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import type { CellId } from "@/runtime/geometry.ts";
 import type { CellShape, Scene } from "@/renderer/scene.ts";
@@ -37,6 +38,11 @@ interface Props {
      * The caller offers zoom elsewhere through `onZoomControls`.
      */
     hideFooter?: boolean;
+    /**
+     * Shows the footer row (the caller content and the zoom button) in this element, for example the navbar,
+     * not under the grid. The row then takes no height from the board, so the grid fills the whole space.
+     */
+    footerSlot?: HTMLElement | null;
     /** Publishes the zoom actions and state each time they change (null on unmount), for a menu of the caller. */
     onZoomControls?: (controls: ZoomControls | null) => void;
 }
@@ -114,6 +120,7 @@ export default function Board({
     footer,
     header,
     hideFooter,
+    footerSlot,
     onZoomControls,
 }: Props) {
     const hatchId = `cpr-k7vq-hatch-${useId().replace(/:/g, "")}`;
@@ -134,7 +141,7 @@ export default function Board({
     } = useBoardView({
         scene,
         hasHeader: !!header,
-        hideFooter,
+        hideFooter: hideFooter || !!footerSlot,
         onZoomControls,
         onSecondTouch: painting.stopPainting,
     });
@@ -324,11 +331,28 @@ export default function Board({
         </svg>
     );
 
+    const zoomFooter = (
+        <ZoomFooter
+            footerRef={footerRef}
+            percent={zoomPct}
+            minPercent={zoomRange.min}
+            maxPercent={zoomRange.max}
+            locked={zoomLocked}
+            onZoomIn={zoom.zoomIn}
+            onZoomOut={zoom.zoomOut}
+            onZoomToPercent={zoom.zoomToPercent}
+            onFit={zoom.fit}
+            onToggleLock={zoom.toggleLock}
+        >
+            {footer}
+        </ZoomFooter>
+    );
+
     return (
         // .board-measure is the region that fills the flex space and is never capped.
         // .board-wrap has exactly the size boxSize and is centered horizontally
         // (aligned to the top, not centered vertically; see board.css) within it.
-        // It grows to fill available space up to the natural size of the puzzle * MAX_ZOOM.
+        // It grows to fill the available space, whatever the size of the grid.
         // It shrinks to fit small puzzles and does not force a box that is mostly empty.
         // It tracks the size of .board-measure through a ResizeObserver.
         // So it does not freeze at the size available on first mount.
@@ -348,22 +372,8 @@ export default function Board({
                 >
                     {svg}
                 </div>
-                {!hideFooter && (
-                    <ZoomFooter
-                        footerRef={footerRef}
-                        percent={zoomPct}
-                        minPercent={zoomRange.min}
-                        maxPercent={zoomRange.max}
-                        locked={zoomLocked}
-                        onZoomIn={zoom.zoomIn}
-                        onZoomOut={zoom.zoomOut}
-                        onZoomToPercent={zoom.zoomToPercent}
-                        onFit={zoom.fit}
-                        onToggleLock={zoom.toggleLock}
-                    >
-                        {footer}
-                    </ZoomFooter>
-                )}
+                {!hideFooter && !footerSlot && zoomFooter}
+                {!hideFooter && footerSlot && createPortal(zoomFooter, footerSlot)}
             </div>
         </div>
     );

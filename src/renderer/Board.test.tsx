@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import Board, { type ZoomControls } from "@/renderer/Board.tsx";
 import type { CellShape, Scene } from "@/renderer/scene.ts";
+import { MAX_ZOOM } from "@/renderer/virtualize.ts";
 
 afterEach(() => {
     cleanup();
@@ -171,6 +172,29 @@ describe("Board — box sizing grows to fill available space", () => {
         // height budget = 900 - 44 (footer row) - 8 (gap) = 848; scale = min(1200/576, 848/576) -> 848
         expect(wrap.style.width).toBe("848px");
         expect(viewport.style.height).toBe("848px");
+    });
+
+    it("shows the footer row in a given element, and then gives the whole height to the grid", () => {
+        const slot = document.createElement("div");
+        document.body.appendChild(slot);
+        const { container } = render(
+            <Board
+                scene={bigScene(9, 64)}
+                footerSlot={slot}
+                footer={<span>0:42</span>}
+                onPaintStart={noop}
+                onPaintMove={noop}
+                onPaintEnd={noop}
+                onClearSelection={noop}
+            />,
+        );
+        // The row, with its caller content and the zoom button, is in the slot. It is not under the grid.
+        expect(slot.querySelector(".board-footer")?.textContent).toContain("0:42");
+        expect(slot.querySelector(".board-zoom-toggle")).not.toBeNull();
+        expect(container.querySelector(".board-footer")).toBeNull();
+        // No footer row and no gap come out of the height budget: 900 and not 848.
+        expect((container.querySelector(".board-viewport") as HTMLDivElement).style.height).toBe("900px");
+        slot.remove();
     });
 });
 
@@ -502,8 +526,9 @@ describe("Board — large puzzles", () => {
         const slider = getByLabelText("Zoom level") as HTMLInputElement;
 
         // The slider spans the reachable range by ratio. The stubbed box is 48px wide for a 500 unit board, so the view
-        // reaches from scene*MIN_ZOOM/box = 21% up to scene*MAX_ZOOM/box = 3125%, and 100% is not at the middle.
-        const position = (pct: number) => String(Math.round((Math.log(pct / 21) / Math.log(3125 / 21)) * 1000));
+        // reaches from scene*MIN_ZOOM/box = 21% up to scene*MAX_ZOOM/box, and 100% is not at the middle.
+        const maxPct = Math.round(((500 * MAX_ZOOM) / 48) * 100);
+        const position = (pct: number) => String(Math.round((Math.log(pct / 21) / Math.log(maxPct / 21)) * 1000));
         expect(slider.min).toBe("0");
         expect(slider.max).toBe("1000");
         expect(slider.value).toBe(position(100)); // fit-on-mount is always 100%

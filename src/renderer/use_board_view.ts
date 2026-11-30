@@ -12,10 +12,9 @@ import { useSettings } from "@/app/use_settings.ts";
 import type { Scene } from "@/renderer/scene.ts";
 import { cullToViewport } from "@/renderer/board_math.ts";
 import {
-    clamp,
     clampView,
     fitView,
-    MAX_ZOOM,
+    maxZoomScale,
     MIN_ZOOM,
     panView,
     ZOOM_STEP,
@@ -116,17 +115,18 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
             // The footer row is below the grid in the same wrap (see FOOTER_GAP).
             // Its height does not depend on the board size.
             // So it is safe (not circular) to measure it and subtract it from the budget.
-            const footerHeight = footerRef.current?.getBoundingClientRect().height ?? 0;
+            // A footer that is hidden, or shown in another element (the navbar), takes no height from the board.
+            const footerHeight = hideFooter ? 0 : (footerRef.current?.getBoundingClientRect().height ?? 0);
             // The header row above the grid (when given) comes out of the budget in the same way.
             const headerHeight = headerRef.current ? headerRef.current.getBoundingClientRect().height + FOOTER_GAP : 0;
             const viewportHeight = height - footerHeight - headerHeight - (hideFooter ? 0 : FOOTER_GAP);
             if (width <= 0 || viewportHeight <= 0) return;
-            const scale = clamp(Math.min(width / scene.width, viewportHeight / scene.height), MIN_ZOOM, MAX_ZOOM);
+            const scale = Math.max(Math.min(width / scene.width, viewportHeight / scene.height), MIN_ZOOM);
             // A very wide (or tall) board fitted to the window is a thin strip. A box that tight leaves
             // the zoom nothing to work with: zoomed in, the player would see a sliver of the grid. So such a board
             // gets a box that fills the available space and sits letterboxed inside it at fit.
-            // A small puzzle (capped by MAX_ZOOM) or one that nearly fills the space keeps the tight box.
-            const strip = scale < MAX_ZOOM && scene.height * scale < viewportHeight * STRIP_FILL_RATIO;
+            // A small puzzle, or one that nearly fills the space, keeps the tight box.
+            const strip = scale < maxZoomScale(0) && scene.height * scale < viewportHeight * STRIP_FILL_RATIO;
             const box = strip
                 ? { width, height: viewportHeight }
                 : { width: scene.width * scale, height: scene.height * scale };
@@ -175,13 +175,13 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
     }, [scene.width, scene.height, hideFooter, hasHeader]);
 
     // The zoom the view can reach, as the percent shown (scene.width / view.width). zoomViewAt limits the view width
-    // to boxWidth/MAX_ZOOM .. boxWidth/MIN_ZOOM, so the reachable percent depends on the board against its box.
+    // to boxWidth/maxZoomScale .. boxWidth/MIN_ZOOM, so the reachable percent depends on the board against its box.
     // A big board reaches far above 300%: one 9x9 grid of the banner is over 1000%.
     const boxWidth = boxSize?.width ?? scene.width;
     const zoomRange = useMemo(
         () => ({
             min: Math.min(100, Math.round(((scene.width * MIN_ZOOM) / boxWidth) * 100)),
-            max: Math.max(100, Math.round(((scene.width * MAX_ZOOM) / boxWidth) * 100)),
+            max: Math.max(100, Math.round(((scene.width * maxZoomScale(boxWidth / scene.width)) / boxWidth) * 100)),
         }),
         [scene.width, boxWidth],
     );
@@ -194,7 +194,16 @@ export function useBoardView({ scene, hasHeader, hideFooter, onZoomControls, onS
             const el = containerRef.current;
             if (!el || !view) return;
             const rect = el.getBoundingClientRect();
-            const next = zoomViewAt(view, scene.width, scene.height, rect.width, fracX, fracY, factor);
+            const next = zoomViewAt(
+                view,
+                scene.width,
+                scene.height,
+                rect.width,
+                fracX,
+                fracY,
+                factor,
+                maxZoomScale(rect.width / scene.width),
+            );
             setView(next);
             // scene.width / view.width, not rect.width / view.width (see the mount-fit comment above).
             // This keeps the % of every zoom action relative to "whole board visible",

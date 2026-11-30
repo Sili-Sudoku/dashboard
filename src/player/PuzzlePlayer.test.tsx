@@ -704,7 +704,8 @@ describe("<PuzzlePlayer />", () => {
             });
 
             expect(screen.getAllByText("0:05").length).toBeGreaterThan(0);
-            expect(screen.getByText("best 0:05")).toBeTruthy();
+            // The timer shows only the running time. The best time is kept, and the solved dialog shows it.
+            expect(screen.queryByText(/^best /)).toBeNull();
 
             // More ticks do not move it. The timer is stopped, not only paused.
             act(() => {

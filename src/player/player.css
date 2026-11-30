@@ -117,6 +117,15 @@
     color: var(--ink-soft);
 }
 
+/* Wide layout: the board column has a definite height from the window. The measuring region must not take height from
+   its own content. Otherwise the board that it holds keeps the region as large as the board, and the board cannot
+   shrink when the window gets shorter. The stacked layout below needs the opposite: its height comes from content. */
+@media (min-width: 821px) {
+    .pp-board-col .board-measure {
+        contain: size;
+    }
+}
+
 /* Below this width, the fixed 340px sidebar and the 300px floor of the board column do not fit.
    Nothing is left to shrink, so they overlap.
    Remove the sidebar from fixed mode and stack it below the board as a normal block. */
@@ -164,10 +173,12 @@
     color: var(--ink);
 }
 
-.pp-timer-best {
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--ink-soft);
+/* In the navbar the timer is soft ink, like the links beside it. */
+.app-header-actions .pp-timer {
+    font-size: 0.95rem;
+    color: var(--chrome-ink-soft);
+    font-variant-numeric: tabular-nums;
+    padding-inline: var(--space-1);
 }
 
 .pp-complete {

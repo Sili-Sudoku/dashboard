@@ -7,6 +7,7 @@ import {
     fitView,
     lineInViewport,
     MAX_ZOOM,
+    maxZoomScale,
     MIN_ZOOM,
     panView,
     shapeInViewport,
@@ -144,9 +145,13 @@ describe("fitView", () => {
         expect(view.width).toBe(100 / MIN_ZOOM);
     });
 
-    it("clamps to MAX_ZOOM for a board far smaller than the container, instead of blowing up arbitrarily", () => {
-        const view = fitView(10, 10, 100_000, 100_000);
-        expect(view.width).toBe(100_000 / MAX_ZOOM);
+    it("fills the container for a board that is small next to it, whatever the size of the grid", () => {
+        // 4x4, 6x6 and 9x9 boards of 48px cells in the same 1500px container: each one fills it.
+        for (const cells of [4, 6, 9]) {
+            const size = cells * 48;
+            const view = fitView(size, size, 1500, 1500);
+            expect(view.width).toBeCloseTo(size);
+        }
     });
 });
 
@@ -176,6 +181,25 @@ describe("panView", () => {
     it("clamps the result so panning can't lose the scene entirely", () => {
         const view: ViewportRect = { left: 0, top: 0, width: 200, height: 200 };
         expect(panView(view, 1000, 1000, -500, 0)).toEqual({ left: 0, top: 0, width: 200, height: 200 });
+    });
+});
+
+describe("zoomViewAt with a fit above MAX_ZOOM", () => {
+    it("still zooms in from a fit that is above MAX_ZOOM, up to 3 times the fit", () => {
+        // A 288 unit board shown in 1440px is at scale 5, above MAX_ZOOM (3).
+        const fit = fitView(288, 288, 1440, 1440);
+        const maxScale = maxZoomScale(1440 / 288);
+        expect(maxScale).toBe(15);
+        const next = zoomViewAt(fit, 288, 288, 1440, 0.5, 0.5, 1.25, maxScale);
+        expect(next.width).toBeCloseTo(fit.width / 1.25);
+        const most = zoomViewAt(fit, 288, 288, 1440, 0.5, 0.5, 100, maxScale);
+        expect(most.width).toBeCloseTo(fit.width / 3);
+    });
+    it("limits zoom in to MAX_ZOOM when the fit is below it", () => {
+        expect(maxZoomScale(0.1)).toBe(MAX_ZOOM);
+        const fit = fitView(1000, 1000, 1000, 1000);
+        const next = zoomViewAt(fit, 1000, 1000, 1000, 0.5, 0.5, 100);
+        expect(next.width).toBeCloseTo(1000 / MAX_ZOOM);
     });
 });
 

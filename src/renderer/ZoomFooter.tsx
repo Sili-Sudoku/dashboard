@@ -104,9 +104,10 @@ export default function ZoomFooter({
                     className="btn btn-sm"
                     onClick={onFit}
                     aria-label="Fit whole board to screen"
+                    title="Fit whole board to screen"
                     disabled={locked}
                 >
-                    <Maximize size={16} /> <span className="board-zoom-btn-label">Fit</span>
+                    <Maximize size={16} />
                 </button>
             </div>
         </div>

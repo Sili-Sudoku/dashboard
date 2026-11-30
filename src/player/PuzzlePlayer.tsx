@@ -8,6 +8,7 @@ import type { CellId } from "@/runtime/geometry.ts";
 import Board, { type ZoomControls } from "@/renderer/Board.tsx";
 import type { MenuItem } from "@/app/overflow_menu.tsx";
 import { useMediaQuery } from "@/app/use_media_query.ts";
+import { usePageActionsSlot } from "@/app/page_header.ts";
 import { buildScene } from "@/renderer/scene.ts";
 import { createGeometry, regionKind } from "@/runtime/geometry.ts";
 
@@ -144,6 +145,8 @@ export default function PuzzlePlayer({
     // Stacked (phone, tablet) layouts have no room for a row under the grid.
     // The timer and the zoom controls are in the "⋯" menu of the pad instead (pinch still zooms directly).
     const stacked = useMediaQuery(STACKED_QUERY);
+    // On a wide window the timer and the zoom button sit in the navbar, so the grid keeps the whole height.
+    const actionsSlot = usePageActionsSlot();
     const [zoom, setZoom] = useState<ZoomControls | null>(null);
     const scene = useMemo(
         () =>
@@ -251,7 +254,7 @@ export default function PuzzlePlayer({
     const stackedMenuItems: MenuItem[] = stacked
         ? [
               {
-                  label: `${formatElapsed(elapsedMs)}${bestElapsedMs !== undefined ? ` · best ${formatElapsed(bestElapsedMs)}` : ""}`,
+                  label: formatElapsed(elapsedMs),
                   icon: <Timer size={16} />,
                   info: true,
                   onSelect: () => undefined,
@@ -293,6 +296,7 @@ export default function PuzzlePlayer({
                     onCellDoubleClick={onCellDoubleClick}
                     onClearSelection={() => session.selectNone()}
                     hideFooter={stacked && !keepFooter}
+                    footerSlot={keepFooter ? undefined : actionsSlot}
                     header={header}
                     onZoomControls={setZoom}
                     footer={
@@ -300,9 +304,6 @@ export default function PuzzlePlayer({
                             <div className="pp-timer">
                                 <Timer size={15} />
                                 {formatElapsed(elapsedMs)}
-                                {bestElapsedMs !== undefined && (
-                                    <span className="pp-timer-best">best {formatElapsed(bestElapsedMs)}</span>
-                                )}
                             </div>
                             <p className="sr-only" id={hintId}>
                                 Click or drag to select. Press digits to enter. See the keyboard shortcuts below.

@@ -21,6 +21,12 @@ export interface ViewportRect {
 export const MIN_ZOOM = 0.02;
 export const MAX_ZOOM = 3;
 export const ZOOM_STEP = 1.25;
+/** How far past the fit the player can zoom in, on a board that the fit already shows larger than MAX_ZOOM. */
+export const ZOOM_BEYOND_FIT = 3;
+
+/** The most on-screen pixels per board unit that manual zoom reaches, for a board that the fit shows at `fitScale`.
+ *  MAX_ZOOM is the floor. A board that the fit already shows larger can still zoom in to 3 times the fit. */
+export const maxZoomScale = (fitScale: number): number => Math.max(MAX_ZOOM, fitScale * ZOOM_BEYOND_FIT);
 
 export const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
@@ -35,12 +41,11 @@ export const clamp = (v: number, min: number, max: number): number => Math.min(m
 /**
  * A view rect centered on the whole scene.
  * It is scaled (and letterboxed) to fit `containerWidth` x `containerHeight`, like the "Fit" toolbar button.
- * The scale stays in the MIN_ZOOM..MAX_ZOOM range of manual zoom.
- * So the initial fit is always a zoom level that the player can also reach by hand.
- * (the scale had a cap of 1, so the board never grew past its native size.
- * That cap conflicted with the box-sizing cap in Board.tsx.
- * Small puzzles stayed in a box that was too small, even on a large screen.
- * The goal is to grow to fill the available space, like SudokuPad.)
+ * The scale has no upper cap: the board fills the container, whatever the size of the grid.
+ * A cap in cells (3x the natural size) left a 6x6 board at 864px in a window that had 1160px.
+ * The container is already sized to the fit, so the scale is bounded by the screen and not by the puzzle.
+ * Only MIN_ZOOM stays, so a huge board does not shrink to nothing.
+ * MAX_ZOOM limits manual zoom only (see `zoomViewAt`).
  */
 export const fitView = (
     sceneWidth: number,
@@ -48,7 +53,7 @@ export const fitView = (
     containerWidth: number,
     containerHeight: number,
 ): ViewportRect => {
-    const scale = clamp(Math.min(containerWidth / sceneWidth, containerHeight / sceneHeight), MIN_ZOOM, MAX_ZOOM);
+    const scale = Math.max(Math.min(containerWidth / sceneWidth, containerHeight / sceneHeight), MIN_ZOOM);
     const width = containerWidth / scale;
     const height = containerHeight / scale;
     return { left: (sceneWidth - width) / 2, top: (sceneHeight - height) / 2, width, height };
@@ -77,6 +82,7 @@ export const panView = (
  * This gives the "zoom toward the cursor" behavior of a map or graphics app.
  * The zoom limit uses `containerWidth` (on-screen pixels per board unit), not the scene size.
  * So the zoom depth is the same for a tiny board and a huge board.
+ * `maxScale` is the most on-screen pixels per board unit (see `maxZoomScale`). It is at least MAX_ZOOM.
  */
 export const zoomViewAt = (
     view: ViewportRect,
@@ -86,8 +92,9 @@ export const zoomViewAt = (
     fracX: number,
     fracY: number,
     factor: number,
+    maxScale: number = MAX_ZOOM,
 ): ViewportRect => {
-    const minWidth = containerWidth / MAX_ZOOM;
+    const minWidth = containerWidth / Math.max(MAX_ZOOM, maxScale);
     const maxWidth = containerWidth / MIN_ZOOM;
     const newWidth = clamp(view.width / factor, minWidth, maxWidth);
     const newHeight = newWidth * (view.height / view.width);
