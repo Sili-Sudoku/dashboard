@@ -46,8 +46,8 @@
     gap: 0.5rem;
 }
 
-/* Same pen-blue ring as buttons (style.css), drawn inside the border like a selected cell on the board. */
+/* Same ring as buttons (style.css), drawn inside the border like a selected cell on the board. */
 .author-dialog textarea:focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--ink);
     outline-offset: -8px;
 }

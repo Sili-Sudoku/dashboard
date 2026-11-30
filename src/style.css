@@ -719,8 +719,11 @@ button {
     font: inherit;
 }
 
-button:focus-visible {
-    outline: 2px solid var(--brand);
+/* One keyboard-focus ring for every element: links, buttons, fields, checkboxes. It is ink, not the blue brand
+   colour or the blue default ring of the browser. It matches the ring of the board. Rules with a more specific
+   selector (fields, the board) can still set their own. */
+:focus-visible {
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
 }
 
@@ -728,7 +731,7 @@ button:focus-visible {
  * with a variant (.btn-primary), a shape (.btn-icon), or a size (.btn-sm). A selected or
  * toggled-on state is .active or, preferably, aria-pressed="true". Then the visual state cannot
  * differ from the announced state. Colors use --btn-*, so a re-theme changes only these
- * in one place. It reuses the global button:focus-visible ring above. */
+ * in one place. It reuses the global :focus-visible ring above. */
 .btn {
     --btn-bg: var(--raised);
     --btn-bg-hover: var(--raised-hover);

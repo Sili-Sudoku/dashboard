@@ -81,7 +81,7 @@
 
 /* Same inside-the-border ring as the JSON editor and a selected board cell. */
 .author-dims input:focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--ink);
     outline-offset: -6px;
 }
 
@@ -126,11 +126,11 @@
     color: var(--ink);
 }
 
-/* Same pen-blue ring as buttons (style.css), not the default browser focus outline.
+/* Same ink ring as buttons (style.css), not the default browser focus outline.
  * The border stays in place.
  * So the red border of the invalid state (below) is still visible while the field has focus. */
 .author-editor textarea:focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--ink);
     /* A negative offset draws the ring inside the border, like a selected cell on the board.
      * The box keeps its outline, and the red border of the invalid state still shows. */
     outline-offset: -8px;
