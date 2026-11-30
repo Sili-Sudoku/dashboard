@@ -695,6 +695,16 @@ describe("importSudokuPad", () => {
         expect(ok(data).puzzle).toEqual(a);
     });
 
+    it("keeps the line breaks of the rules text, and keeps the author on one line", () => {
+        const data = sample();
+        const meta = data.metadata as Record<string, unknown>;
+        meta.rules = "  First rule.  \r\n\r\n\r\n\r\n  Second rule.\n \nThird rule.  ";
+        meta.author = "Some\none";
+        const { puzzle } = ok(data, { demote: false });
+        expect(puzzle.metadata.description).toBe("First rule.\n\nSecond rule.\n\nThird rule.");
+        expect(puzzle.metadata.author).toBe("Some one");
+    });
+
     it("converts every clue kind", () => {
         // The sample's stored solution is not a real one: it breaks its own rules, which are kept so the test can read them.
         const { puzzle, warnings } = ok(sample(), { demote: false, sourceId: "abcd1234" });
@@ -705,7 +715,7 @@ describe("importSudokuPad", () => {
             title: "Test Puzzle",
             author: "Someone",
             source: "https://sudokupad.app/abcd1234",
-            description: "Killer cages sum to their label. White dots are consecutive, black dots have a ratio of 2.",
+            description: "Killer cages sum to their label.\nWhite dots are consecutive, black dots have a ratio of 2.",
         });
         expect(puzzle.geometry).toEqual({
             type: "composite",

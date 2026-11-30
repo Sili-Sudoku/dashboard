@@ -1914,10 +1914,13 @@ const importScl = (input: unknown, options: { sourceId?: string }): SudokuPadImp
         }),
     );
     const title = typeof meta.title === "string" && meta.title.trim() ? meta.title.trim() : "SudokuPad puzzle";
-    const text = (v: unknown, max: number): string | undefined =>
+    // The rules text keeps its line breaks (`multiline`). The author is one line.
+    const text = (v: unknown, max: number, multiline = false): string | undefined =>
         typeof v === "string" && v.trim()
-            ? v
-                  .replace(/\s*\n\s*/g, " ")
+            ? (multiline ? v : v.replace(/\s*\n\s*/g, " "))
+                  .replace(/\r\n?/g, "\n")
+                  .replace(/[^\S\n]*\n[^\S\n]*/g, "\n")
+                  .replace(/\n{3,}/g, "\n\n")
                   .trim()
                   .slice(0, max)
             : undefined;
@@ -1928,7 +1931,9 @@ const importScl = (input: unknown, options: { sourceId?: string }): SudokuPadImp
             title: title.slice(0, LIMITS.title),
             ...(text(meta.author, LIMITS.author) ? { author: text(meta.author, LIMITS.author) } : {}),
             ...(options.sourceId ? { source: `https://sudokupad.app/${options.sourceId}` } : {}),
-            ...(text(meta.rules, LIMITS.description) ? { description: text(meta.rules, LIMITS.description) } : {}),
+            ...(text(meta.rules, LIMITS.description, true)
+                ? { description: text(meta.rules, LIMITS.description, true) }
+                : {}),
             tags: ["sudoku", "variant"],
         },
         geometry,
