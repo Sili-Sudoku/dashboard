@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import Play from "@/features/play/index.tsx";
+import ImportedPuzzles from "./section.tsx";
 import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 
@@ -33,6 +34,21 @@ describe("imported puzzles stay on this device", () => {
         expect(isImportedId(a.id)).toBe(true);
         expect(listImported()).toHaveLength(1);
         expect(getImported(a.id)?.metadata.id).toBe(a.id);
+    });
+
+    it("gives each card its own box for the stretched title link, so a card cannot cover another one", () => {
+        // The title link covers its whole card with an absolutely placed overlay (.pc-link::after). Without a
+        // positioned card, the overlay of one link covers the page: every hover and click goes to the same puzzle.
+        saveImported(firstPuzzle);
+        saveImported({ ...firstPuzzle, metadata: { ...firstPuzzle.metadata, title: "Another" } });
+        const { container } = render(
+            <MemoryRouter>
+                <ImportedPuzzles />
+            </MemoryRouter>,
+        );
+        const cards = container.querySelectorAll("li.pc-imported");
+        expect(cards).toHaveLength(2);
+        cards.forEach((card) => expect(card.classList.contains("pc-stretch")).toBe(true));
     });
 
     it("keeps a puzzle whose own solution breaks its rules (a rule was misread), without the solution", () => {

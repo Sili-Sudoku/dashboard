@@ -55,7 +55,7 @@ export default function ImportedPuzzles() {
             {items.length > 0 && (
                 <ul className="puzzles-list puzzles-imported-list">
                     {items.map((p) => (
-                        <li key={p.metadata.id} className="puzzle-card pc-imported">
+                        <li key={p.metadata.id} className="puzzle-card pc-imported pc-stretch">
                             <Link to={`/i/${p.metadata.id}`} className="pc-title pc-link">
                                 {p.metadata.title}
                             </Link>

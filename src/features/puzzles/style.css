@@ -23,6 +23,8 @@
    blur), and a small press-down shift on hover (no color fade). It is the same identity, one
    page further in. */
 .puzzle-card {
+    /* The box for the stretched title link (.pc-link::after). Every card has it, so the link cannot cover the page. */
+    position: relative;
     display: block;
     padding: 1rem;
     border: 2px solid var(--chrome-ink);
@@ -180,10 +182,8 @@
     width: 40%;
 }
 
-/* The whole card opens the puzzle; the creator link stays clickable above the stretched title link. */
-.pc-stretch {
-    position: relative;
-}
+/* The whole card opens the puzzle; the creator link stays clickable above the stretched title link.
+   The card is positioned by .puzzle-card. This class only shows the focus outline of the card. */
 
 .pc-link {
     color: inherit;
@@ -235,7 +235,9 @@
     margin: 0;
 }
 
+/* Above the stretched title link, so that the button stays clickable. */
 .pc-imported .btn {
+    position: relative;
     margin-top: auto;
 }
 
