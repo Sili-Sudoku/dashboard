@@ -316,9 +316,44 @@ describe("PuzzleSession", () => {
         expect([...session.getSelection()].sort()).toEqual(["r1c2", "r2c1", "r3c3"].sort());
     });
 
+    it("selects every cell sharing the cursor cell's colour, so they can be edited together", () => {
+        for (const cell of ["r1c2", "r2c1", "r3c3"]) {
+            session.select(cell);
+            session.toggleColor(1);
+        }
+        session.select("r4c4");
+        session.toggleColor(2);
+
+        session.select("r2c1");
+        expect(session.selectSameValue()).toBe(true);
+        expect([...session.getSelection()].sort()).toEqual(["r1c2", "r2c1", "r3c3"].sort());
+    });
+
+    it("double-click selects the matching cells of a colour, with no digit highlight", () => {
+        for (const cell of ["r1c2", "r3c3"]) {
+            session.select(cell);
+            session.toggleColor(1);
+        }
+        session.select("r1c2");
+        session.highlightMatches();
+        expect([...session.getSelection()].sort()).toEqual(["r1c2", "r3c3"]);
+        expect(session.isMatchHighlighted()).toBe(false);
+    });
+
+    it("double-click on a digit selects the cells with it and highlights it", () => {
+        for (const cell of ["r1c2", "r3c3"]) {
+            session.select(cell);
+            session.input(3);
+        }
+        session.select("r1c2");
+        session.highlightMatches();
+        expect([...session.getSelection()].sort()).toEqual(["r1c2", "r3c3"]);
+        expect(session.isMatchHighlighted()).toBe(true);
+    });
+
     it("selectSameValue is a no-op when the cursor cell is empty", () => {
         session.select("r1c2");
-        session.selectSameValue();
+        expect(session.selectSameValue()).toBe(false);
         expect(session.getSelection()).toEqual(new Set(["r1c2"]));
     });
 

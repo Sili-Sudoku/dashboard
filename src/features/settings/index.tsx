@@ -60,8 +60,8 @@ export default function Settings() {
                     <div>
                         <div className="settings-row-title">Highlight matching numbers</div>
                         <div className="settings-row-desc">
-                            Double-click a cell that has a digit to tint every cell with the same digit. The tint goes
-                            away when you move to another cell.
+                            Double-click a cell to select every cell with the same digit or colour. The same digits are
+                            also tinted, until you move to another cell.
                         </div>
                     </div>
                     <input

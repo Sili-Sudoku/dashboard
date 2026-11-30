@@ -383,6 +383,25 @@ describe("<PuzzlePlayer />", () => {
         expect(container.querySelectorAll(".selection-outline")).toHaveLength(8); // two diagonal cells: 4 edges each
     });
 
+    it("a double-click on a coloured cell selects every cell with that colour, to edit them together", () => {
+        const { container } = render(<PuzzlePlayer puzzle={compiled()} />);
+        const cells = container.querySelectorAll<SVGRectElement>(".cell-bg");
+        fireEvent.click(screen.getByRole("button", { name: /^Color/ }));
+        for (const i of [1, 4, 11]) {
+            fireEvent.pointerDown(cells[i]);
+            fireEvent.click(screen.getByRole("button", { name: "Color 1" }));
+        }
+        fireEvent.pointerDown(cells[6]);
+        fireEvent.click(screen.getByRole("button", { name: "Color 2" }));
+
+        fireEvent.pointerDown(cells[4]);
+        fireEvent.doubleClick(cells[4]);
+
+        // two other cells are in the combined outline; the cursor keeps its own ring
+        expect(container.querySelectorAll(".cell-ring-cursor")).toHaveLength(1);
+        expect(container.querySelectorAll(".selection-outline")).toHaveLength(12);
+    });
+
     it("Tab/Shift+Tab step between empty cells while the board has focus, and fall through at the ends", () => {
         const { container } = render(<PuzzlePlayer puzzle={compiled()} />);
         const cursorRing = () => container.querySelector(".cell-ring-cursor") as SVGRectElement;

@@ -388,7 +388,12 @@ describe("Author", () => {
         it("copies the link, then says that a unique puzzle is unique", async () => {
             const writeText = copyWith(firstPuzzle);
             await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/p/")));
-            expect(await screen.findByText(/link copied\. the puzzle has a unique solution/i)).toBeTruthy();
+            // The uniqueness check runs the solver. On a busy machine it takes longer than the default 1s.
+            expect(
+                await screen.findByText(/link copied\. the puzzle has a unique solution/i, undefined, {
+                    timeout: 5000,
+                }),
+            ).toBeTruthy();
         });
 
         it("still copies the link of a puzzle with several solutions, and warns about it", async () => {

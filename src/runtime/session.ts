@@ -182,10 +182,13 @@ export class PuzzleSession {
         return this.matchCell !== null && this.matchCell === this.cursor;
     }
 
-    /** Asks to highlight every cell that has the cursor cell's digit, until the cursor moves. It does nothing on an empty cell. */
+    /**
+     * Double-click on the cursor cell. It selects every cell that matches it, so the player can edit them together.
+     * A cell with a digit also asks for the highlight of that digit, until the cursor moves.
+     */
     highlightMatches(): void {
-        if (!this.cursor || this.valueOf(this.cursor) === null) return;
-        this.matchCell = this.cursor;
+        if (!this.selectSameValue()) return;
+        if (this.valueOf(this.cursor!) !== null) this.matchCell = this.cursor;
         this.emit();
     }
 
@@ -300,14 +303,30 @@ export class PuzzleSession {
         this.emit();
     }
 
-    /** Selects all cells that have the same value as the cursor cell. It does nothing on an empty cell. */
-    selectSameValue(): void {
-        if (!this.cursor) return;
-        const value = this.valueOf(this.cursor);
-        if (value === null) return;
+    /**
+     * Selects every cell that matches the cursor cell. A cell with a digit matches the cells with the same digit.
+     * A cell without a digit but with colours matches the cells that have all of these colours.
+     * Cells that fog hides or the board does not show yet never match.
+     * It does nothing on any other cell. It returns whether it selected.
+     */
+    selectSameValue(): boolean {
+        const cursor = this.cursor;
+        if (!cursor) return false;
+        const value = this.valueOf(cursor);
+        const colors = this.board.get(cursor)?.colors ?? [];
+        if (value === null && colors.length === 0) return false;
+
+        const hidden = this.getHiddenCells();
         const absent = this.getAbsentCells();
-        this.selection = new Set(this.geometry.cells.filter((c) => !absent.has(c) && this.valueOf(c) === value));
+        const matches = (cell: CellId): boolean => {
+            if (hidden.has(cell) || absent.has(cell)) return false;
+            if (value !== null) return this.valueOf(cell) === value;
+            const has = this.board.get(cell)?.colors ?? [];
+            return colors.every((c) => has.includes(c));
+        };
+        this.selection = new Set([cursor, ...this.geometry.cells.filter(matches)]);
         this.emit();
+        return true;
     }
 
     /**
