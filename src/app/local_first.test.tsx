@@ -1,16 +1,19 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import AppRouter from "@/app/router.tsx";
+import { preloadPages } from "@/app/pages.ts";
 import { ToastViewport } from "@/app/toast_viewport.tsx";
 import { clearToasts } from "@/app/toast.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+
+beforeAll(preloadPages);
 
 /**
  * The local-first rule: solving, authoring, importing and `/p/<blob>` links work with no server at all.
@@ -63,6 +66,8 @@ describe("local-first: nothing needs a server", () => {
         const { container } = openApp(`/p/${encodePuzzle(miniSudoku)}`);
         await screen.findByRole("button", { name: "Puzzle actions" });
         const board = container.querySelector<SVGElement>(".play .board")!;
+        // The page focuses the board once its key handlers are on. Keys before that go nowhere.
+        await vi.waitFor(() => expect(document.activeElement).toBe(board));
 
         const solution = miniSudoku.solution as Record<string, number>;
         const given = miniSudoku.givens ?? {};

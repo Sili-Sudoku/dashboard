@@ -365,6 +365,8 @@ describe("Author", () => {
         );
         fireEvent.click(screen.getByRole("button", { name: /copy share link/i }));
         await vi.waitFor(() => expect(promptSpy).toHaveBeenCalled());
+        // The check goes on after the prompt. Wait for its verdict, so it cannot replace the toast of the next test.
+        expect(await screen.findByText(/link copied\. (the puzzle|careful|the check)/i)).toBeTruthy();
     });
 
     describe("copy share link also checks the puzzle", () => {

@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import AppRouter from "@/app/router.tsx";
+import { preloadPages } from "@/app/pages.ts";
 import { AuthProvider } from "@/app/auth_provider.tsx";
 import { ToastViewport } from "@/app/toast_viewport.tsx";
 import { clearToasts } from "@/app/toast.ts";
 import { SETTINGS_FORMAT, STATS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
 import { SOLVED_EVENT } from "@/runtime/session_types.ts";
+
+beforeAll(preloadPages);
 
 const PUB = "AAAAAAAAAAAAAAAA";
 const ann = { username: "ann", createdAt: "2026-11-01T00:00:00Z", isAdmin: false };

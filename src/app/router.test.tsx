@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import AppRouter from "@/app/router.tsx";
+import { preloadPages } from "@/app/pages.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+
+beforeAll(preloadPages);
 
 beforeEach(() => {
     // AppRouter renders useTheme(), which reads matchMedia.
@@ -99,7 +102,9 @@ describe("AppRouter — document title", () => {
     });
 
     it("shows a loader while a lazy page loads", () => {
-        at("/settings");
+        // A lazy page shows the loader only the first time that anything renders it. No other test in this file renders
+        // the history page, so it is still unloaded here, however fast the machine is.
+        at("/history");
         expect(screen.getByRole("status").textContent).toContain("Loading");
     });
 

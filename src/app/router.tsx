@@ -7,6 +7,7 @@ import Landing from "@/features/landing";
 import { AccountMenu } from "@/app/account_menu.tsx";
 import { HistorySync } from "@/features/history/history_sync.tsx";
 import { PageLoader } from "@/app/page_loader.tsx";
+import { pages } from "@/app/pages.ts";
 import { ErrorBoundary } from "@/app/error_boundary.tsx";
 import NotFound from "@/app/not_found.tsx";
 import { ToastViewport } from "@/app/toast_viewport.tsx";
@@ -17,16 +18,16 @@ import { PageActionsContext, PageHeaderContext, type PageHeader } from "@/app/pa
 // All other pages load on navigation.
 // This way, the solver/renderer of Play and the visual builder and interop code of Author
 // do not add weight to the landing page.
-const PuzzleList = lazy(() => import("@/features/puzzles"));
-const Play = lazy(() => import("@/features/play"));
-const Author = lazy(() => import("@/features/author"));
-const Settings = lazy(() => import("@/features/settings"));
-const AiDisclaimer = lazy(() => import("@/features/ai"));
-const PuzzleOwnership = lazy(() => import("@/features/ownership"));
-const AuthPage = lazy(() => import("@/features/account/auth_page.tsx"));
-const HistoryPage = lazy(() => import("@/features/history"));
-const ProfilePage = lazy(() => import("@/features/profile"));
-const AccountPage = lazy(() => import("@/features/account/account_page.tsx"));
+const PuzzleList = lazy(pages.puzzles);
+const Play = lazy(pages.play);
+const Author = lazy(pages.author);
+const Settings = lazy(pages.settings);
+const AiDisclaimer = lazy(pages.ai);
+const PuzzleOwnership = lazy(pages.ownership);
+const AuthPage = lazy(pages.auth);
+const HistoryPage = lazy(pages.history);
+const ProfilePage = lazy(pages.profile);
+const AccountPage = lazy(pages.account);
 
 // Titles for routes that do not register their own title with usePageHeader.
 // Play and Author register their own, and their title has priority.

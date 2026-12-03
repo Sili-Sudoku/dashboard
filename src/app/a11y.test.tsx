@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import axe from "axe-core";
 
 import AppRouter from "@/app/router.tsx";
+import { preloadPages } from "@/app/pages.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+
+beforeAll(preloadPages);
 
 beforeEach(() => {
     // axe measures icon ligatures on a canvas, which jsdom does not implement.

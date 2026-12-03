@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import AppRouter from "@/app/router.tsx";
+import { preloadPages } from "@/app/pages.ts";
 import { AuthProvider } from "@/app/auth_provider.tsx";
 import { ToastViewport } from "@/app/toast_viewport.tsx";
 import { clearToasts } from "@/app/toast.ts";
 import { saveToken, readTokens } from "@/features/publish/delete_tokens.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+
+beforeAll(preloadPages);
 
 const ID = "AAAAAAAAAAAAAAAA";
 const ann = { username: "ann", createdAt: "2026-11-01T00:00:00Z", isAdmin: false };
