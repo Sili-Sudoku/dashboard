@@ -1,45 +1,30 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Maximize, PartyPopper, Timer, ZoomIn, ZoomOut, Lock, Unlock } from "lucide-react";
+import { Timer } from "lucide-react";
 
 import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
 import type { CellId } from "@/runtime/geometry.ts";
 import Board, { type ZoomControls } from "@/components/board/index.tsx";
-import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 import { useMediaQuery } from "@/hooks/use_media_query.ts";
 import { usePageActionsSlot } from "@/hooks/page_header.ts";
-import { buildScene } from "@/components/board/scene.ts";
-import { createGeometry, regionKind } from "@/runtime/geometry.ts";
 
-import { describeCell, describeRegion, type ReadKind } from "@/features/player/describe_cell.ts";
-import { usePuzzleSession, type ExternalHistory } from "@/features/player/use_puzzle_session.ts";
-import NumberPad from "@/features/player/components/number-pad";
-import Controls from "@/features/player/components/controls";
-import ConstraintPanel from "@/features/player/components/constraint-panel";
-import HotkeyLegend from "@/features/player/components/hotkey-legend";
+import { describeCell } from "@/features/player/describe_cell.ts";
+import { formatElapsed } from "@/features/player/format_elapsed.ts";
+import { usePuzzleSession, type ExternalHistory } from "@/features/player/hooks/use_puzzle_session.ts";
+import { usePaintHandlers } from "@/features/player/hooks/use_paint_handlers.ts";
+import { usePlayerScene } from "@/features/player/hooks/use_player_scene.ts";
+import { useRegionReadout } from "@/features/player/hooks/use_region_readout.ts";
+import { useSidePin } from "@/features/player/hooks/use_side_pin.ts";
+import { useStackedMenuItems } from "@/features/player/hooks/use_stacked_menu_items.tsx";
+import SidePanel from "@/features/player/components/side-panel";
 import SolvedCelebration from "@/features/player/components/solved-celebration";
 
 import "./style.css";
 
-/** Sidebar geometry shared with player.css (.pp-side width and right edge), and the gap beside the grid. */
-const SIDE_WIDTH = 340;
-const SIDE_EDGE = 19;
-const SIDE_GAP = 28;
 /** At or below this width, the sidebar stacks under the board (player.css).
  *  The timer and the zoom controls then move into the menu of the pad. */
 const STACKED_QUERY = "(max-width: 820px)";
-
-/** mm:ss, then h:mm:ss after one hour. This is enough for a casual solve timer. */
-const formatElapsed = (ms: number): string => {
-    const totalSeconds = Math.floor(ms / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    const mm = hours > 0 ? String(minutes).padStart(2, "0") : String(minutes);
-    const ss = String(seconds).padStart(2, "0");
-    return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
-};
 
 interface Props {
     puzzle: CompiledPuzzle;
@@ -85,6 +70,7 @@ export default function PuzzlePlayer({
     externalHistory,
 }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
+    const boardColRef = useRef<HTMLDivElement>(null);
     const { session, check, undo, redo, canUndo, canRedo, elapsedMs, bestElapsedMs, resetTimer } = usePuzzleSession(
         puzzle,
         rootRef,
@@ -103,117 +89,18 @@ export default function PuzzlePlayer({
     useEffect(() => {
         onSelectionChange?.(session.getSelection());
         // session.revision (not session itself) is the real change signal.
-        // The scene recompute below uses the same dependency.
+        // The scene recompute uses the same dependency.
     }, [session, session.revision, onSelectionChange]);
-    const boardColRef = useRef<HTMLDivElement>(null);
-
-    // Large boards: the sidebar is position:fixed, so it never moves when the page scrolls.
-    // (A sticky sidebar first has to catch up past the header and title, and that looks like the panel moves.)
-    // Fixed needs a concrete top offset, and a hardcoded one breaks when the header or title height changes.
-    // So measure where the board starts and pin the sidebar there.
-    // "Where it starts" is the *grid* (.board-viewport), not the column: the column starts one row higher,
-    // at the zoom toolbar, and a pin there put the number pad above the puzzle.
-    // If the grid is not in the DOM yet, use the top of the column.
-    useLayoutEffect(() => {
-        const root = rootRef.current;
-        const boardCol = boardColRef.current;
-        if (!root || !boardCol) return;
-        const viewport = boardCol.querySelector(".board-viewport");
-        const sync = () => {
-            const rect = (viewport ?? boardCol).getBoundingClientRect();
-            root.style.setProperty("--pp-side-top", `${rect.top}px`);
-            // The distance from the grid bottom to the window bottom: the docked panel ends level with the grid.
-            root.style.setProperty("--pp-side-bottom", `${Math.max(0, window.innerHeight - rect.bottom)}px`);
-            // Put the sidebar a fixed gap from the right edge of the grid, not at the edge of the window.
-            // So the two look like one unit at any window width.
-            // Never go further right than the window edge allows (the stacked layout ignores it).
-            const left = Math.min(rect.right + SIDE_GAP, window.innerWidth - SIDE_WIDTH - SIDE_EDGE);
-            root.style.setProperty("--pp-side-left", `${left}px`);
-        };
-        sync();
-        window.addEventListener("resize", sync);
-        // The fit of Board resizes the grid after this first measure.
-        const observer = viewport && typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : undefined;
-        if (viewport) observer?.observe(viewport);
-        return () => {
-            window.removeEventListener("resize", sync);
-            observer?.disconnect();
-        };
-    }, []);
+    useSidePin(rootRef, boardColRef);
 
     const [settings] = useSettings();
-    // Stacked (phone, tablet) layouts have no room for a row under the grid.
-    // The timer and the zoom controls are in the "⋯" menu of the pad instead (pinch still zooms directly).
     const stacked = useMediaQuery(STACKED_QUERY);
-    // On a wide window the timer and the zoom button sit in the navbar, so the grid keeps the whole height.
+    // On a wide window the timer and the zoom button sit in the navbar. Stacked layouts: see useStackedMenuItems.
     const actionsSlot = usePageActionsSlot();
     const [zoom, setZoom] = useState<ZoomControls | null>(null);
-    const scene = useMemo(
-        () =>
-            buildScene({
-                puzzle: (() => {
-                    // Dynamic rules can show or hide objects when the board changes.
-                    const objects = session.getVisibleObjects();
-                    return previewObjects?.length
-                        ? { ...puzzle, objects: [...objects, ...previewObjects] }
-                        : objects === puzzle.objects
-                          ? puzzle
-                          : { ...puzzle, objects };
-                })(),
-                valueOf: (c) =>
-                    showSolution && puzzle.solution?.[c] !== undefined
-                        ? puzzle.solution[c]
-                        : session.displayState(c).value,
-                notesOf: (c) => session.displayState(c).notes,
-                centerNotesOf: (c) => session.displayState(c).centerNotes,
-                flaggedCells: session.getFlaggedCells(),
-                ruledOutNotes: session.getRuledOutNotes(),
-                incorrectCells: session.getIncorrectCells(),
-                isGiven: (c) => session.isGiven(c),
-                selection: session.getSelection(),
-                cursor: session.getCursor(),
-                evaluation: session.evaluation,
-                hiddenCells: session.getHiddenCells(),
-                absentCells: session.getAbsentCells(),
-                invalidConstraintIds,
-                highlightSameValue: settings.highlightSameValue && session.isMatchHighlighted(),
-                colorsOf: (c) => session.displayState(c).colors,
-                markPalette: settings.markColors,
-                pen: session.getPen(),
-            }),
-        // session.revision drives re-renders through useSyncExternalStore in the hook
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [
-            puzzle,
-            session,
-            session.revision,
-            previewObjects,
-            invalidConstraintIds,
-            showSolution,
-            settings.highlightSameValue,
-            settings.markColors,
-        ],
-    );
+    const scene = usePlayerScene(puzzle, session, { previewObjects, invalidConstraintIds, showSolution });
 
-    const onPaintStart = useCallback(
-        (cell: CellId, add: boolean) => {
-            session.select(cell, add ? "toggle" : "replace");
-        },
-        [session],
-    );
-
-    const onPaintMove = useCallback(
-        (cell: CellId) => {
-            session.select(cell, "add");
-        },
-        [session],
-    );
-
-    // Stable functions, because the board skips a cell whose props did not change.
-    const onPaintEnd = useCallback(() => onSelectionEnd?.(), [onSelectionEnd]);
-    const onCellDoubleClick = useCallback(() => session.highlightMatches(), [session]);
-
-    const evaluation = session.evaluation;
+    const { onPaintStart, onPaintMove, onPaintEnd, onCellDoubleClick } = usePaintHandlers(session, onSelectionEnd);
 
     const hintId = useId();
     const cursorCell = scene.cells.find((c) => c.ring === "cursor");
@@ -221,59 +108,8 @@ export default function PuzzlePlayer({
     const cursorAnnouncement = cursorCell
         ? describeCell(cursorCell) + (selectedCount > 1 ? `. ${selectedCount} cells selected` : "")
         : "";
-
-    // R, C, B and G read aloud the row, column and box of the cursor, and the givens of the whole board.
-    // This is the screen-reader overview (there is no per-cell DOM to browse).
-    // An alternating zero-width suffix makes the same key pressed twice announce again.
-    const [readout, setReadout] = useState("");
-    useEffect(() => {
-        const root = rootRef.current;
-        if (!root) return;
-        const geometry = createGeometry(puzzle.geometry);
-        const kinds: Record<string, ReadKind> = { r: "row", c: "col", b: "box", g: "givens" };
-        const onKeyDown = (e: KeyboardEvent) => {
-            const kind = kinds[e.key.toLowerCase()];
-            const target = e.target as HTMLElement | null;
-            if (!kind || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-            if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable))
-                return;
-            const cursor = scene.cells.find((c) => c.ring === "cursor")?.cell;
-            const selector = cursor
-                ? geometry.regionSelectors.find(
-                      (s) => regionKind(s) === kind && geometry.resolveRegion(s)?.includes(cursor),
-                  )
-                : undefined;
-            const region = selector ? { selector, cells: geometry.resolveRegion(selector) ?? [] } : undefined;
-            const text = describeRegion(kind, scene.cells, region);
-            setReadout((prev) => (prev === text ? `${text}\u200b` : text));
-        };
-        root.addEventListener("keydown", onKeyDown);
-        return () => root.removeEventListener("keydown", onKeyDown);
-    }, [puzzle.geometry, scene.cells]);
-
-    const stackedMenuItems: MenuItem[] = stacked
-        ? [
-              {
-                  label: formatElapsed(elapsedMs),
-                  icon: <Timer size={16} />,
-                  info: true,
-                  onSelect: () => undefined,
-              },
-              ...(zoom
-                  ? [
-                        { label: "Zoom in", icon: <ZoomIn size={16} />, onSelect: zoom.zoomIn },
-                        { label: "Zoom out", icon: <ZoomOut size={16} />, onSelect: zoom.zoomOut },
-                        { label: "Fit to screen", icon: <Maximize size={16} />, onSelect: zoom.fit },
-                        {
-                            label: zoom.locked ? "Unlock zoom" : "Lock zoom",
-                            icon: zoom.locked ? <Unlock size={16} /> : <Lock size={16} />,
-                            onSelect: zoom.toggleLock,
-                        },
-                    ]
-                  : []),
-          ]
-        : [];
-
+    const readout = useRegionReadout(rootRef, puzzle, scene);
+    const stackedMenuItems = useStackedMenuItems(stacked, elapsedMs, zoom);
     return (
         <div className="puzzle-player" ref={rootRef} data-dock={settings.dockControlsBottom ? "bottom" : "top"}>
             <div className="pp-board-col" ref={boardColRef}>
@@ -321,54 +157,23 @@ export default function PuzzlePlayer({
                 )}
             </div>
 
-            <aside className="pp-side">
-                {/* The board is an SVG without per-cell DOM.
-                    A screen reader learns the cursor position and the cell content from this region. */}
-                <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-                    {cursorAnnouncement}
-                </div>
-                <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
-                    {readout}
-                </div>
-                {evaluation.complete && (
-                    <div className="pp-complete" role="status">
-                        <PartyPopper size={18} /> Solved!
-                    </div>
-                )}
-
-                <section className="pp-group pp-solve" aria-label="Solving controls">
-                    <NumberPad
-                        values={puzzle.domain}
-                        palette={settings.markColors}
-                        mode={session.inputMode}
-                        onInput={(v) => session.input(v)}
-                        onErase={() => session.erase()}
-                        onModeChange={(m) => session.setInputMode(m)}
-                    />
-
-                    <Controls
-                        canUndo={canUndo}
-                        canRedo={canRedo}
-                        onUndo={undo}
-                        onRedo={redo}
-                        onReset={() => {
-                            session.reset();
-                            resetTimer();
-                        }}
-                        onCheck={puzzle.solution ? check : undefined}
-                        extraItems={stackedMenuItems}
-                    />
-                </section>
-
-                <section className="pp-group pp-reference" aria-label="Reference">
-                    <ConstraintPanel
-                        evaluation={evaluation}
-                        description={puzzle.metadata.description}
-                        selection={session.getSelection()}
-                    />
-                    <HotkeyLegend />
-                </section>
-            </aside>
+            <SidePanel
+                puzzle={puzzle}
+                session={session}
+                announcement={cursorAnnouncement}
+                readout={readout}
+                palette={settings.markColors}
+                canUndo={canUndo}
+                canRedo={canRedo}
+                onUndo={undo}
+                onRedo={redo}
+                onReset={() => {
+                    session.reset();
+                    resetTimer();
+                }}
+                onCheck={puzzle.solution ? check : undefined}
+                extraItems={stackedMenuItems}
+            />
         </div>
     );
 }
