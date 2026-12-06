@@ -107,8 +107,8 @@ notes, undo/redo    satisfied /          (polyline, circle, cage,
 - `src/definitions/` holds the variant packages (`sudoku`, `thermometer`,
   `killer`, `arrow`). Each one is a pure function `(params, ctx) => { constraints, objects }`.
   The caller passes the registry **into** `compilePuzzle`. The runtime never imports it.
-- `src/renderer/` has `scene.ts` (pure function: geometry to drawable shapes) and `Board.tsx`.
-- `src/player/` is the React layer: `usePuzzleSession`, the number pad, the
+- `src/components/board/` has `scene.ts` (pure function: geometry to drawable shapes) and `board/index.tsx`.
+- `src/features/player/` is the React layer: `usePuzzleSession`, the number pad, the
   controls, and the constraint panel.
 - `src/puzzles/` is the dev registry. `mini_sudoku.ts` uses only primitives. It
   shows that the runtime does not depend on definitions.

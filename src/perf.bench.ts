@@ -8,8 +8,8 @@ import { compilePuzzle } from "@/runtime/compile.ts";
 import { definitions } from "@/definitions/index.ts";
 import { PuzzleSession } from "@/runtime/session.ts";
 import { largeDemo } from "@/puzzles/large_demo.ts";
-import { buildScene } from "@/renderer/scene.ts";
-import { cellInViewport, expandViewport } from "@/renderer/virtualize.ts";
+import { buildScene } from "@/components/board/scene.ts";
+import { cellInViewport, expandViewport } from "@/components/board/virtualize.ts";
 
 const compiled = () => {
     const result = compilePuzzle(largeDemo, definitions);

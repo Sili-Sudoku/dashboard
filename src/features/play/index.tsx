@@ -8,7 +8,7 @@ import { Braces, Copy, ExternalLink, MessageSquare, Share2, User, X } from "luci
 import { solve } from "@/runtime/solver.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
-import PuzzlePlayer from "@/player/puzzle-player/index.tsx";
+import PuzzlePlayer from "@/features/player/index.tsx";
 import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
@@ -186,18 +186,20 @@ export default function Play({ imported = false }: { imported?: boolean }) {
                     <section className="play-json">
                         <div className="pj-bar">
                             <div className="pj-tabs">
-                                <button
-                                    className={`btn btn-sm ${jsonView === "artifact" ? "active" : ""}`}
+                                <Button
+                                    size="sm"
+                                    active={jsonView === "artifact"}
                                     onClick={() => setJsonView("artifact")}
                                 >
                                     Artifact (authored)
-                                </button>
-                                <button
-                                    className={`btn btn-sm ${jsonView === "compiled" ? "active" : ""}`}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    active={jsonView === "compiled"}
                                     onClick={() => setJsonView("compiled")}
                                 >
                                     Compiled (primitives that the runtime reads)
-                                </button>
+                                </Button>
                             </div>
                             <div className="pj-bar-right">
                                 <Button

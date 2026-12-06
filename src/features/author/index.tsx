@@ -10,7 +10,7 @@ import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import { solve, type SolveResult } from "@/runtime/solver.ts";
 import { definitions } from "@/definitions/index.ts";
 import { demoMixed, listAllPuzzles } from "@/puzzles/index.ts";
-import PuzzlePlayer from "@/player/puzzle-player/index.tsx";
+import PuzzlePlayer from "@/features/player/index.tsx";
 import VisualBuilder from "@/features/author/visual-builder/index.tsx";
 import DimInput from "@/features/author/dim_input.tsx";
 import ImportDialog from "@/features/author/import_dialog.tsx";
@@ -408,16 +408,18 @@ export default function Author() {
                 </span>
             )}
             {!testing && "compiled" in result && result.compiled?.solution && (
-                <button
+                <Button
                     type="button"
-                    className={`btn btn-sm btn-ghost ${showSolution ? "active" : ""}`}
+                    size="sm"
+                    variant="ghost"
+                    active={showSolution}
                     aria-pressed={showSolution}
                     aria-label="Show solution"
                     onClick={() => setShowSolution(!showSolution)}
                 >
                     {showSolution ? <EyeOff size={15} /> : <Eye size={15} />}
                     <span className="author-bar-text">Show solution</span>
-                </button>
+                </Button>
             )}
         </div>
     );

@@ -1,6 +1,6 @@
 import { definitions } from "@/definitions/index.ts";
 import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
-import { THUMBNAIL_PALETTE, renderThumbnailSvg } from "@/renderer/thumbnail.ts";
+import { THUMBNAIL_PALETTE, renderThumbnailSvg } from "@/components/board/thumbnail.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 
 /** Keeps every `var(--token)` as it is, so the drawing follows the theme of the page (the PNG thumbnail does not). */

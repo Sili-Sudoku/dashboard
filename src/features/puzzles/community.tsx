@@ -90,22 +90,24 @@ export default function CommunityPuzzles() {
 
             {status === "signed-in" && (
                 <div className="puzzles-tabs" role="group" aria-label="Which puzzles">
-                    <button
+                    <Button
                         type="button"
-                        className={`btn btn-sm ${feed ? "" : "active"}`}
+                        size="sm"
+                        active={!feed}
                         aria-pressed={!feed}
                         onClick={() => setQuery({ ...query, feed: false })}
                     >
                         Everyone
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
-                        className={`btn btn-sm ${feed ? "active" : ""}`}
+                        size="sm"
+                        active={feed}
                         aria-pressed={feed}
                         onClick={() => setQuery({ ...query, feed: true })}
                     >
                         Following
-                    </button>
+                    </Button>
                 </div>
             )}
 

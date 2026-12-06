@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Import rules of the refactor spec (section 3.1), enforced by a test.
 // Report mode (Phase 0): the test prints each violation and does not fail. Phase 6 sets MODE to "fail".
 // The layer of a file comes from its folder. The target folders (`engine/`, `components/ui/`, ...) and the
-// folders of today (`runtime/`, `renderer/`, `player/`, ...) both map to a layer, so the count is real before any move.
+// folders of today (`runtime/`, `interop/`, ...) both map to a layer, so the count is real before any move.
 const MODE = "report" as "report" | "fail";
 
 const SRC = resolve(import.meta.dirname);
@@ -38,9 +38,8 @@ const layerOf = (rel: string): { layer: Layer; feature?: string } => {
     if (top === "services") return { layer: "services" };
     if (top === "hooks") return { layer: "hooks" };
     if (top === "components" && second === "ui") return { layer: "ui" };
-    if (top === "renderer" || (top === "components" && second === "board")) return { layer: "board" };
+    if (top === "components" && second === "board") return { layer: "board" };
     if (top === "features") return { layer: "feature", feature: second };
-    if (top === "player") return { layer: "feature", feature: "player" };
     if (top === "layouts") return { layer: "layouts" };
     if (top === "app" || rel === "main.tsx") return { layer: "app" };
     return { layer: "other" };
