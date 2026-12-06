@@ -82,7 +82,7 @@ name. Free text on the site (titles, comments, bios, names) is shown as plain te
 
 No variant is built into the engine. It knows only generic primitives: cells, regions, values, sums, ordering,
 counting, logic, and adjacency. A thermometer is a five-line definition that compiles to
-`["strictIncreasing", ["cells", [...]]]` plus a few visual objects. Delete `src/definitions/` and the runtime still
+`["strictIncreasing", ["cells", [...]]]` plus a few visual objects. Delete `src/engine/definitions/` and the runtime still
 works, and puzzles written with primitive constraints still load, evaluate, render, and play.
 
 ```
@@ -102,17 +102,17 @@ notes, undo/redo    satisfied /          (polyline, circle, cage,
                     incomplete
 ```
 
-- `src/runtime/` is the engine. It is pure TypeScript and has no React import.
+- `src/engine/runtime/` is the engine. It is pure TypeScript and has no React import.
   Most tests are here.
-- `src/definitions/` holds the variant packages (`sudoku`, `thermometer`,
+- `src/engine/definitions/` holds the variant packages (`sudoku`, `thermometer`,
   `killer`, `arrow`). Each one is a pure function `(params, ctx) => { constraints, objects }`.
   The caller passes the registry **into** `compilePuzzle`. The runtime never imports it.
 - `src/components/board/` has `scene.ts` (pure function: geometry to drawable shapes) and `board/index.tsx`.
 - `src/features/player/` is the React layer: `usePuzzleSession`, the number pad, the
   controls, and the constraint panel.
-- `src/puzzles/` is the dev registry. `mini_sudoku.ts` uses only primitives. It
+- `src/engine/puzzles/` is the dev registry. `mini_sudoku.ts` uses only primitives. It
   shows that the runtime does not depend on definitions.
-- `src/authoring/` has `PuzzleBuilder`. A hosted editor can use this fluent API.
+- `src/engine/authoring/` has `PuzzleBuilder`. A hosted editor can use this fluent API.
 
 ## Docs
 

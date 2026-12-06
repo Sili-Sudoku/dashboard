@@ -8,10 +8,10 @@ its version. It can be stored in a database row, a file, or a URL.
 
 The `version` field is the version of the format that wrote the puzzle. A shared link or a saved file keeps it.
 The app reads every older version: when the format changes, a migration function turns version N into version N+1
-(`src/runtime/migrations.ts`), so an old link still opens. A puzzle with a newer version than the app reads is
+(`src/engine/runtime/migrations.ts`), so an old link still opens. A puzzle with a newer version than the app reads is
 refused with a message to update the app.
 
-`src/runtime/fixtures/v<N>/` holds real puzzles and links of each version. A test opens every one of them.
+`src/engine/runtime/fixtures/v<N>/` holds real puzzles and links of each version. A test opens every one of them.
 Never edit or delete a fixture. A change of the format must keep the old fixtures loading.
 
 ## Top-level shape
@@ -243,7 +243,7 @@ know about it:
 two, not both. Anything else is a compile error. So an imported puzzle cannot
 make the page load an arbitrary URL scheme.
 
-The built-in definitions are in `src/definitions/`. Use one of them before you write a rule by hand.
+The built-in definitions are in `src/engine/definitions/`. Use one of them before you write a rule by hand.
 Each row shows the fields that the reference takes. `cells` is a list of cell ids, `cell` is one cell id.
 
 | `use`                                     | Fields                                                              |
@@ -265,7 +265,7 @@ Each row shows the fields that the reference takes. `cells` is a list of cell id
 
 ## Interop
 
-`src/interop/fpuzzles.ts` imports and exports the
+`src/engine/interop/fpuzzles.ts` imports and exports the
 [f-puzzles](https://www.f-puzzles.com/) JSON format. SudokuPad, Logic Mines,
 and Crack The Cuber also use this format. The functions are `importFPuzzles` and
 `exportFPuzzles`. Each returns `{ ..., warnings }` or an `Error`. The coverage is
@@ -308,7 +308,7 @@ does the reverse. The f-puzzles export button on the Author page opens its
 result in a new tab. The result is a loadable `https://f-puzzles.com/?load=...`
 URL, not raw JSON. A user can load that URL back into the source app.
 
-`src/interop/sudokumaker.ts` does the same for the
+`src/engine/interop/sudokumaker.ts` does the same for the
 [SudokuMaker](https://sudokumaker.app/) JSON format. The functions are
 `importSudokuMaker` and `exportSudokuMaker`. They cover the same common types
 and use the same `{ ..., warnings }` contract. The SudokuMaker import and export

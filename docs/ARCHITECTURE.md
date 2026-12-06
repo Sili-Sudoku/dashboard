@@ -6,7 +6,7 @@ necessary.** Every decision below supports this thesis.
 
 ## 1. The engine has no variant vocabulary
 
-`src/runtime/operators.ts` is the *entire* vocabulary of the engine. It has:
+`src/engine/runtime/operators.ts` is the *entire* vocabulary of the engine. It has:
 
 - grouping: `cells`, `value`, `values`
 - arithmetic: `sum`, `+`, `-`, `*`
@@ -18,7 +18,7 @@ necessary.** Every decision below supports this thesis.
 A new variant never adds an operator.
 
 There is no `ThermometerConstraint` class and no `variant === "thermo"` branch.
-Search for the variant names outside `src/definitions/` and `src/puzzles/`. You
+Search for the variant names outside `src/engine/definitions/` and `src/engine/puzzles/`. You
 find only the labels in the constraint panel.
 
 ## 2. Constraints are data (a tiny Lisp), not a language
@@ -49,9 +49,9 @@ cannot prove. This keeps "show me my errors" honest.
 ## 4. Definitions are injected, not imported
 
 `compilePuzzle(def, registry)` takes the definition registry as an argument. The
-runtime has **no build-time dependency** on `src/definitions/`. This has two results:
+runtime has **no build-time dependency** on `src/engine/definitions/`. This has two results:
 
-- `src/puzzles/mini_sudoku.ts` uses only raw primitives. It compiles with
+- `src/engine/puzzles/mini_sudoku.ts` uses only raw primitives. It compiles with
   `compilePuzzle(def, {})`. The acceptance criterion is "delete the three
   example definitions and the runtime does not change". This criterion is a
   passing test, not only a claim.
@@ -74,7 +74,7 @@ no new code. The compiler turns `enable` and `disable` into constraints
 `Geometry` exposes cells, centres, corners, adjacency, region selectors, cursor
 stepping, and bounds. `GridGeometry` implements it. `CompositeGeometry` also
 implements it. It joins several independently tiled grids in one shared
-coordinate space. The Samurai puzzle in `src/puzzles/samurai.ts` runs on it. The
+coordinate space. The Samurai puzzle in `src/engine/puzzles/samurai.ts` runs on it. The
 evaluator, session, renderer, and `sudoku` definition do not change. Nothing
 assumes a size of 9, a square, or even a grid:
 
@@ -110,14 +110,14 @@ So the whole interaction model has unit tests that do not need React. A
 different client (native, canvas, or another framework) can reuse it unchanged.
 
 Everything in `localStorage` (progress, pen, stats, settings) is saved as `{ "v": 1, "data": ... }`
-(`src/runtime/saved.ts`). To change the shape of one of them, raise its `version` and add a migration
+(`src/engine/runtime/saved.ts`). To change the shape of one of them, raise its `version` and add a migration
 for the old version. A save without `v` is version 0, the first release. A save of a newer app is
 ignored, not guessed.
 
 ## 7. The database is not canonical
 
 The `PuzzleDefinition` artifact is canonical. `/p/<blob>` carries a whole puzzle
-and needs no server. The dev "registry" (`src/puzzles/index.ts`) is a `Record`.
+and needs no server. The dev "registry" (`src/engine/puzzles/index.ts`) is a `Record`.
 It is a deliberate stand-in for a future content service. To use a real service,
 change one function in `src/features/play/` to fetch the puzzle.
 
@@ -151,7 +151,7 @@ later. Nothing here makes any of them harder to add *architecturally*.
 
 ## Test strategy
 
-The tests focus on `src/runtime/` and `src/definitions/`. They cover:
+The tests focus on `src/engine/runtime/` and `src/engine/definitions/`. They cover:
 
 - operators: each primitive, including the three-valued edge cases
 - compile: expansion, injection, validation, and error paths

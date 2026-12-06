@@ -2,7 +2,7 @@
 
 What each site's format keeps when you import or export. The rule: **an importer or exporter never drops a rule
 silently.** Anything it cannot use produces a warning that the Author page shows. A test checks this
-(`src/interop/fidelity.test.ts`).
+(`src/engine/interop/fidelity.test.ts`).
 
 "f-puzzles" also covers SudokuPad, which reads and writes the same JSON. Penpa+ is not supported.
 
@@ -50,4 +50,4 @@ Other cases that get a warning:
 
 ## Not done
 
-A large corpus of real exported puzzles. Add real files under `src/interop/` as tests when you have them.
+A large corpus of real exported puzzles. Add real files under `src/engine/interop/` as tests when you have them.

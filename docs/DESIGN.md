@@ -68,7 +68,7 @@ A state never depends on color alone, so the UI works with red-green and other
 color blindness. A broken cell has a hatch over its tint. A constraint row has
 an icon and a word ("broken", "pending", "all satisfied"). A toast has an icon.
 The mark colors were chosen to stay apart under protan, deutan and tritan
-simulation (`src/runtime/mark_colors.ts`). When you add a new state, give it a
+simulation (`src/engine/runtime/mark_colors.ts`). When you add a new state, give it a
 shape or a word too.
 
 ## Do not
