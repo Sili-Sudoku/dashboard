@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
+import lzString from "lz-string";
 
-// Shared by the phone and feedback specs.
+// Shared by the phone, feedback and baseline specs.
 
 export const CONTROLS = "button, a[href], input, select, textarea, [role=button], [role=tab], [role=menuitem], summary";
 
@@ -41,3 +42,28 @@ export const inspect = (page: Page): Promise<Found> =>
         }
         return { covered, small };
     }, CONTROLS);
+
+const SOLUTION = "123456456123231564564231312645645312";
+
+/** A small valid SudokuPad puzzle (6x6) with the given title, in the compact format. */
+export const scl = (title: string): string => {
+    const boxes: string[] = [];
+    for (let br = 0; br < 3; br++) {
+        for (let bc = 0; bc < 2; bc++) {
+            const cells: string[] = [];
+            for (let r = 2 * br; r < 2 * br + 2; r++)
+                for (let c = 3 * bc; c < 3 * bc + 3; c++) cells.push(`[${r},${c}]`);
+            boxes.push(`[${cells.join(",")}]`);
+        }
+    }
+    const rows = Array.from({ length: 6 }, () => "[,,,,,]").join(",");
+    const compact = `{id:'e2e_${title}',ca:[{v:'title: ${title}'},{v:'solution: ${SOLUTION}'}],ce:[${rows}],re:[${boxes.join(",")}]}`;
+    return `scl${lzString.compressToBase64(compact)}`;
+};
+
+/** Paste the text into the import dialog and submit it. A phone test taps. A desktop test clicks. */
+export const importFromSudokuPad = async (page: Page, pasted: string, how: "tap" | "click" = "tap") => {
+    await page.getByRole("button", { name: "Import from SudokuPad" })[how]();
+    await page.getByRole("dialog").locator("textarea").fill(pasted);
+    await page.getByRole("dialog").getByRole("button", { name: "Import", exact: true })[how]();
+};

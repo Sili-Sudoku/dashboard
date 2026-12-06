@@ -1,7 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import lzString from "lz-string";
-
-import { inspect } from "./controls.ts";
+import { importFromSudokuPad, inspect, scl } from "./controls.ts";
 
 // After an action that changes data, the user must see what happened and where the result is.
 //  - The message names the result, for example the title of the imported puzzle.
@@ -11,30 +9,6 @@ import { inspect } from "./controls.ts";
 // Only actions that work without the API are covered here: sign in, publish and delete on the server are not.
 
 test.use({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-
-const SOLUTION = "123456456123231564564231312645645312";
-
-/** A small valid SudokuPad puzzle (6x6) with the given title, in the compact format. */
-const scl = (title: string): string => {
-    const boxes: string[] = [];
-    for (let br = 0; br < 3; br++) {
-        for (let bc = 0; bc < 2; bc++) {
-            const cells: string[] = [];
-            for (let r = 2 * br; r < 2 * br + 2; r++)
-                for (let c = 3 * bc; c < 3 * bc + 3; c++) cells.push(`[${r},${c}]`);
-            boxes.push(`[${cells.join(",")}]`);
-        }
-    }
-    const rows = Array.from({ length: 6 }, () => "[,,,,,]").join(",");
-    const compact = `{id:'e2e_${title}',ca:[{v:'title: ${title}'},{v:'solution: ${SOLUTION}'}],ce:[${rows}],re:[${boxes.join(",")}]}`;
-    return `scl${lzString.compressToBase64(compact)}`;
-};
-
-const importFromSudokuPad = async (page: Page, pasted: string) => {
-    await page.getByRole("button", { name: "Import from SudokuPad" }).tap();
-    await page.getByRole("dialog").locator("textarea").fill(pasted);
-    await page.getByRole("dialog").getByRole("button", { name: "Import", exact: true }).tap();
-};
 
 /** The visible toasts: the message, and the time it stays in ms (the timer bar has the same duration). */
 const toasts = (page: Page) =>
