@@ -1,7 +1,7 @@
 # Where does a new control go?
 
 Read this **before** you write a `<button>`. Pick the bucket. Put the control in
-the container for that bucket. Build it with `.btn` (`src/style.css`). If no
+the container for that bucket. Build it with `.btn` (`src/components/ui/button/style.css`). If no
 bucket fits, this is a design question. Raise it. Do not add the control to the
 nearest container.
 

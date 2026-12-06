@@ -5,7 +5,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-ro
 
 import Landing from "@/features/landing";
 import { AccountMenu } from "@/layouts/site/account_menu.tsx";
-import { HistorySync } from "@/features/history/history_sync.tsx";
+import { HistorySync } from "@/features/history/history_sync.ts";
 import { PageLoader } from "@/components/ui/page-loader/index.tsx";
 import { pages } from "@/app/pages.ts";
 import { ErrorBoundary } from "@/components/ui/error-boundary/index.tsx";
@@ -14,6 +14,7 @@ import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { useTheme } from "@/hooks/use_theme.ts";
 import { PageActionsContext, PageHeaderContext, type PageHeader } from "@/hooks/page_header.ts";
 import Button from "@/components/ui/button/index.tsx";
+import "@/layouts/site/style.css";
 
 // Landing stays in the main bundle. It is the first page most visitors see.
 // All other pages load on navigation.

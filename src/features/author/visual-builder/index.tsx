@@ -13,9 +13,9 @@ import {
 import { describeExpr } from "@/authoring/rule_tree.ts";
 import { isDefinitionRef, type PuzzleDefinition, type PuzzleRule } from "@/runtime/puzzle.ts";
 import { drawsObjects } from "@/authoring/style_override.ts";
-import StyleEditor from "@/features/author/StyleEditor.tsx";
-import DynamicRuleEditor from "@/features/author/DynamicRuleEditor.tsx";
-import RuleEditor from "@/features/author/RuleEditor.tsx";
+import StyleEditor from "@/features/author/style-editor/index.tsx";
+import DynamicRuleEditor from "@/features/author/dynamic-rule-editor/index.tsx";
+import RuleEditor from "@/features/author/rule-editor/index.tsx";
 import {
     DYNAMIC_TOOL,
     FOG_TOOL,

@@ -1,16 +1,7 @@
-import { useSyncExternalStore } from "react";
 import { registerSW } from "virtual:pwa-register";
 
+import { setInstallEvent, type InstallPromptEvent } from "@/hooks/use_install.ts";
 import { toast } from "@/components/ui/toast/toast.ts";
-
-/** The deferred install prompt of the browser (Chromium only; not in lib.dom). */
-interface InstallPromptEvent extends Event {
-    prompt(): Promise<void>;
-}
-
-let installEvent: InstallPromptEvent | null = null;
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
 
 /** Call once at startup. It registers the service worker and connects the toasts and the install prompt. */
 export const initPwa = (): void => {
@@ -23,22 +14,9 @@ export const initPwa = (): void => {
     window.addEventListener("online", () => toast("Back online.", { key: "net", kind: "success" }));
     window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
-        installEvent = e as InstallPromptEvent;
-        emit();
+        setInstallEvent(e as InstallPromptEvent);
     });
     window.addEventListener("appinstalled", () => {
-        installEvent = null;
-        emit();
+        setInstallEvent(null);
     });
-};
-
-const subscribe = (l: () => void) => {
-    listeners.add(l);
-    return () => listeners.delete(l);
-};
-
-/** Returns an install function, or null when the browser does not offer to install the app. */
-export const useInstall = (): (() => void) | null => {
-    const event = useSyncExternalStore(subscribe, () => installEvent);
-    return event ? () => void event.prompt() : null;
 };

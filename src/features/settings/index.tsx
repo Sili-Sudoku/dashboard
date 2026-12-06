@@ -1,5 +1,5 @@
 import { FEEDBACK_EMAIL, FEEDBACK_HREF } from "@/helpers/feedback.ts";
-import { useInstall } from "@/app/pwa.ts";
+import { useInstall } from "@/hooks/use_install.ts";
 import { PALETTES, usePalette } from "@/hooks/use_palette.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
 import { DEFAULT_MARK_COLORS } from "@/runtime/mark_colors.ts";

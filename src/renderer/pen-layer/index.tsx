@@ -1,6 +1,6 @@
 import { parseSegmentKey, type PenPoint } from "@/runtime/pen.ts";
 import type { Scene } from "@/renderer/scene.ts";
-import ShapeNode from "@/renderer/ShapeNode.tsx";
+import ShapeNode from "@/renderer/shape-node/index.tsx";
 
 interface Props {
     scene: Scene;

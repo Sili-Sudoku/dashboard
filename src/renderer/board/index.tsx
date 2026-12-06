@@ -3,15 +3,15 @@ import { createPortal } from "react-dom";
 
 import type { CellId } from "@/runtime/geometry.ts";
 import type { CellShape, Scene } from "@/renderer/scene.ts";
-import ShapeNode from "@/renderer/ShapeNode.tsx";
-import ValuesLayer from "@/renderer/ValuesLayer.tsx";
-import PenLayer from "@/renderer/PenLayer.tsx";
-import ZoomFooter from "@/renderer/ZoomFooter.tsx";
+import ShapeNode from "@/renderer/shape-node/index.tsx";
+import ValuesLayer from "@/renderer/values-layer/index.tsx";
+import PenLayer from "@/renderer/pen-layer/index.tsx";
+import ZoomFooter from "@/renderer/zoom-footer/index.tsx";
 import { useBoardView, type ZoomControls } from "@/renderer/use_board_view.ts";
 import { useCellPainting } from "@/renderer/use_cell_painting.ts";
 import { usePenInput, type PenInput } from "@/renderer/use_pen_input.ts";
 
-import "./board.css";
+import "./style.css";
 
 export type { PenInput, ZoomControls };
 

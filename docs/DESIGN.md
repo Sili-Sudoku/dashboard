@@ -11,7 +11,7 @@ library. It combines two named ideas:
 - **Neobrutalism for interactive elements.** Borders are solid 2px ink. Shadows
   are flat and offset, not blurred. On hover, an element moves a little to
   look pressed, instead of fading its color. There are no gradients. `.btn`
-  (`src/style.css`) is the one button primitive. Landing page CTAs are plain
+  (`src/components/ui/button/style.css`) is the one button primitive. Landing page CTAs are plain
   `.btn` or `.btn-primary`. `.lp-btn` only makes them larger. Panels (`.pp-solve`,
   the constraint and shortcut boxes, toasts) use the same 2px ink border.
 - **A paper-and-ink palette with serif display type.** We chose it by hand so
@@ -23,7 +23,7 @@ library. It combines two named ideas:
 
 ## Tokens
 
-All tokens are in `src/style.css`, under `:root[data-theme="light"|"dark"]`.
+All tokens are in `src/styles/tokens.css`, under `:root[data-theme="light"|"dark"]`.
 
 - **Surfaces and text:** `--bg` (paper), `--surface` (lighter cream, for the
   board, panels, and inputs), `--surface-alt` (hover and headers), `--ink`,
@@ -87,6 +87,6 @@ Coffee & cream is the default and sets no attribute. Slate, Sage and Plum keep t
 another hue for the paper, the ink and the brand blue. Classic is a plain look with system fonts.
 A palette sets neutral and brand tokens only. The state colors keep their red, green and amber,
 because those hues carry meaning. To add a palette, add one block for light and one for dark in
-`src/style.css`, add it to `PALETTES`, and add it to the list in the script of `index.html`
+`src/styles/tokens.css`, add it to `PALETTES`, and add it to the list in the script of `index.html`
 (a test checks that the two lists match). Use tokens in new CSS, not hex values, so that every
 palette reaches the new surface.

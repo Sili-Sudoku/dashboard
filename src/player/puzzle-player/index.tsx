@@ -5,7 +5,7 @@ import { Maximize, PartyPopper, Timer, ZoomIn, ZoomOut, Lock, Unlock } from "luc
 import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
 import type { CellId } from "@/runtime/geometry.ts";
-import Board, { type ZoomControls } from "@/renderer/Board.tsx";
+import Board, { type ZoomControls } from "@/renderer/board/index.tsx";
 import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 import { useMediaQuery } from "@/hooks/use_media_query.ts";
 import { usePageActionsSlot } from "@/hooks/page_header.ts";
@@ -20,7 +20,7 @@ import ConstraintPanel from "@/player/components/constraint-panel";
 import HotkeyLegend from "@/player/components/hotkey-legend";
 import SolvedCelebration from "@/player/components/solved-celebration";
 
-import "./player.css";
+import "./style.css";
 
 /** Sidebar geometry shared with player.css (.pp-side width and right edge), and the gap beside the grid. */
 const SIDE_WIDTH = 340;

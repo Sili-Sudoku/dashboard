@@ -4,7 +4,7 @@ import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import { readOverride, withOverride } from "@/authoring/style_override.ts";
 import { PATTERNS, type PatternName } from "@/runtime/puzzle.ts";
 
-import "./style_editor.css";
+import "./style.css";
 import Button from "@/components/ui/button/index.tsx";
 
 /** A neutral green as the start value. The colour input needs a real value to show after "Set colour" is pressed. */

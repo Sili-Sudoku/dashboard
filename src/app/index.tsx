@@ -1,7 +1,8 @@
 import AppRouter from "@/app/router.tsx";
 import Providers from "@/app/providers.tsx";
 
-import "@/style.css";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
 
 export default function App() {
     return (

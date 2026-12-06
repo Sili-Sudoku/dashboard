@@ -1,0 +1,135 @@
+/* The one shared button primitive. The default look is the neutral secondary. Combine it
+ * with a variant (.btn-primary), a shape (.btn-icon), or a size (.btn-sm). A selected or
+ * toggled-on state is .active or, preferably, aria-pressed="true". Then the visual state cannot
+ * differ from the announced state. Colors use --btn-*, so a re-theme changes only these
+ * in one place. It reuses the global :focus-visible ring above. */
+.btn {
+    --btn-bg: var(--raised);
+    --btn-bg-hover: var(--raised-hover);
+    --btn-fg: var(--ink);
+    --btn-border: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    /* 2rem minimum, so even .btn-sm is a usable touch target. */
+    min-height: 2rem;
+    min-width: 2rem;
+    touch-action: manipulation;
+    /* The "stamp" look from the landing page: solid ink border, flat offset shadow (no blur),
+       and a small press (no color fade). */
+    border: 2px solid var(--btn-border);
+    border-radius: var(--radius-sm);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: 2px 2px 0 var(--stamp-shadow);
+    cursor: pointer;
+    transition:
+        transform 0.1s ease,
+        box-shadow 0.1s ease,
+        background-color 0.1s ease;
+}
+
+/* A link that looks like a button has no underline. */
+a.btn {
+    text-decoration: none;
+}
+
+/* Icons keep their size when a crowded row squeezes the button text. */
+.btn svg {
+    flex: none;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--btn-bg-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--stamp-shadow);
+}
+
+.btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 0 0 0 var(--stamp-shadow);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none;
+    }
+    .btn:hover:not(:disabled),
+    .btn:active:not(:disabled) {
+        transform: none;
+    }
+}
+
+.btn-primary,
+.btn.active,
+.btn[aria-pressed="true"] {
+    --btn-bg: var(--ink);
+    --btn-bg-hover: var(--ink-soft);
+    --btn-fg: var(--bg);
+    --btn-border: var(--ink);
+}
+
+.btn-ghost {
+    --btn-bg: transparent;
+    --btn-bg-hover: var(--surface-alt);
+    --btn-border: transparent;
+}
+/* Ghost = quiet: no stamp shadow, no lift. */
+.btn-ghost,
+.btn-ghost:hover:not(:disabled),
+.btn-ghost:active:not(:disabled) {
+    box-shadow: none;
+    transform: none;
+}
+
+/* Flat = quiet: a thin line, not the heavy border and offset shadow of the stamp. For dense
+   clusters of frequent, low-stakes controls (number pad, undo/redo, disclosure toggles). Twenty
+   stamps there would all draw equal attention. The one primary action in a group keeps the full
+   stamp. A pressed or active flat button still fills with ink (same rule as .btn above). */
+.btn-flat {
+    --btn-border: var(--line);
+    border-width: 1px;
+    box-shadow: none;
+}
+.btn-flat:hover:not(:disabled),
+.btn-flat:active:not(:disabled) {
+    box-shadow: none;
+    transform: none;
+}
+
+.btn-sm {
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.78rem;
+    border-radius: var(--radius-sm);
+}
+
+.btn-icon {
+    padding: var(--space-2);
+}
+
+/* Buttons look like the default buttons of the browser: grey face, thin grey border, no shadow, no lift. */
+:root[data-palette="classic"] .btn {
+    --btn-border: #767676;
+    border-width: 1px;
+    border-radius: 3px;
+    box-shadow: none;
+    font-weight: 400;
+}
+:root[data-palette="classic"] .btn:hover:not(:disabled),
+:root[data-palette="classic"] .btn:active:not(:disabled) {
+    --btn-border: #4f4f4f;
+    transform: none;
+    box-shadow: none;
+}

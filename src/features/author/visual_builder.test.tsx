@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useMemo, useState } from "react";
 
-import PuzzlePlayer from "@/player/PuzzlePlayer.tsx";
-import VisualBuilder from "@/features/author/VisualBuilder.tsx";
+import PuzzlePlayer from "@/player/puzzle-player/index.tsx";
+import VisualBuilder from "@/features/author/visual-builder/index.tsx";
 import { useVisualBuilder } from "@/features/author/use_visual_builder.ts";
 import { AUTHORING_SCHEMAS } from "@/authoring/schema.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";

@@ -1,3 +1,5 @@
+import "./style.css";
+
 import type { ComponentProps } from "react";
 
 interface Props extends ComponentProps<"button"> {

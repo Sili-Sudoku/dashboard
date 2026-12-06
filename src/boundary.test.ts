@@ -46,16 +46,18 @@ const layerOf = (rel: string): { layer: Layer; feature?: string } => {
     return { layer: "other" };
 };
 
-// What a layer must not import. A layer that is not here (app) may import everything.
-const FORBIDDEN: Partial<Record<Layer, Layer[]>> = {
-    engine: ["app", "ui", "board", "feature", "services", "hooks", "layouts"],
-    model: ["engine", "helpers", "services", "hooks", "ui", "board", "feature", "layouts", "app"],
-    helpers: ["ui", "board", "feature", "services", "hooks", "layouts", "app", "engine"],
-    services: ["ui", "board", "feature", "hooks", "layouts", "app", "engine"],
-    hooks: ["ui", "board", "feature", "layouts", "app"],
-    ui: ["services", "feature", "engine", "layouts", "app", "board"],
-    board: ["services", "feature", "layouts", "app"],
-    layouts: ["feature", "services", "app"],
+// What a layer may import (spec 3.1, column "May import"). A layer imports itself. Anything else is a violation.
+// "other" (the files of src/ outside every layer, like styles/base.css) is open to all. The app layer may import everything.
+const ALLOWED: Partial<Record<Layer, Layer[]>> = {
+    engine: ["engine"],
+    model: ["model"],
+    helpers: ["helpers", "model"],
+    services: ["services", "model", "helpers"],
+    hooks: ["hooks", "model", "helpers", "services", "engine"],
+    ui: ["ui", "hooks", "helpers", "model"],
+    board: ["board", "ui", "hooks", "helpers", "model", "engine"],
+    feature: ["feature", "ui", "board", "hooks", "services", "model", "helpers", "engine"],
+    layouts: ["layouts", "ui", "board", "hooks", "model", "helpers"],
 };
 const FORBIDDEN_PACKAGES: Partial<Record<Layer, string[]>> = {
     engine: ["react", "react-dom"],
@@ -94,7 +96,7 @@ const violations = (): string[] => {
                 continue;
             }
             const to = layerOf(local);
-            if (FORBIDDEN[from.layer]?.includes(to.layer))
+            if (to.layer !== "other" && ALLOWED[from.layer] && !ALLOWED[from.layer]!.includes(to.layer))
                 found.push(`${rel}: ${from.layer} imports ${to.layer} (${spec})`);
             if (from.layer === "feature" && to.layer === "feature" && from.feature !== to.feature) {
                 const allowed = FEATURE_ALLOW_LIST.some(([a, b]) => a === from.feature && b === to.feature);

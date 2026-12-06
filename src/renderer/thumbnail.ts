@@ -17,10 +17,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { evaluate } from "@/runtime/evaluate.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
 import { buildScene } from "@/renderer/scene.ts";
-import ShapeNode from "@/renderer/ShapeNode.tsx";
+import ShapeNode from "@/renderer/shape-node/index.tsx";
 
 /**
- * Copies the light theme in style.css.
+ * Copies the light theme in styles/tokens.css.
  * thumbnail.test.ts fails if a constraint graphic uses a token that is not here.
  */
 export const THUMBNAIL_PALETTE: Readonly<Record<string, string>> = {

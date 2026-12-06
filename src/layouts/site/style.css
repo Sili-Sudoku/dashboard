@@ -1,0 +1,309 @@
+/* The shell is exactly the window height and scrolls inside itself (never the document), with the
+   scrollbar gutter always reserved. Every page then has the same width, so the header does not
+   shift sideways between pages. On a board page the definite height is also what lets the board
+   size its SVG correctly (height:100% on an ancestor with indefinite height falls back to the
+   aspect ratio of the SVG). The always-reserved gutter also stops a loop on board pages: the scrollbar appearing narrows the box, the ResizeObserver-driven fit in Board.tsx
+   shrinks the board, the scrollbar vanishes, and the box widens again. The sticky toolbar in
+   board.css keeps the controls visible in a very short window. */
+.app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+/* Shell chrome uses the same warm "ink & paper" identity as the landing page, not the
+   cool blue-indigo --surface/--ink tokens. It is a thin strip with no puzzle-state meaning to
+   conflict with, so it was safe to change first. */
+.app-header {
+    display: flex;
+    /* Icon buttons (View JSON/Share/settings/theme) join the row. They share no text baseline, so
+       baseline alignment put each at its bottom margin edge and the row looked misaligned.
+       Centering the whole row fits. */
+    align-items: center;
+    gap: 1rem;
+    /* One compact size on every page, so the header never changes size while navigating. The board
+       gets as much vertical room as possible. */
+    padding: 0.4rem 1.4rem;
+    border-bottom: 1px solid var(--chrome-ink);
+    background: var(--chrome-paper);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+}
+
+/* The wordmark and the text next to it share one text baseline. The row is centered for the buttons. A
+   smaller font centered next to a larger one would sit visibly off. So this group aligns by baseline
+   inside, and the row centers the group as a whole. */
+.app-header-title {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.app-header .logo {
+    white-space: nowrap;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--chrome-ink);
+}
+
+.app-header .tagline {
+    /* One line, cut with an ellipsis: wrapping would make the header taller on a narrow window. */
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--chrome-ink-soft);
+    font-size: 0.8rem;
+    font-family: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;
+    letter-spacing: 0.02em;
+}
+
+/* Registered page title of Play/Author (see app/page_header.ts). It replaces the tagline on
+ * routes that have one. min-width:0 lets it shrink and ellipsize in the flex row of the header.
+ * Without it, a long puzzle title makes the row wider than the window. The description (if any)
+ * is only the native title-attribute tooltip. It adds no layout. */
+.app-header-page {
+    min-width: 0;
+    display: inline-flex;
+    align-items: baseline;
+    color: var(--chrome-ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+}
+
+.app-header-sep {
+    margin-right: 0.5rem;
+    color: var(--chrome-ink-soft);
+    font-weight: 400;
+}
+
+.app-header-byline {
+    margin-left: 0.5rem;
+    color: var(--chrome-ink-soft);
+    font-weight: 400;
+    font-size: 0.82rem;
+}
+
+/* A byline with a link behind it (the source of a puzzle): underlined like a link, a button underneath. */
+.app-header-byline-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.app-header-byline-link:hover {
+    color: var(--brand);
+}
+
+/* The View JSON/Share buttons of Play portal in here (app/page_header.ts). They do not render
+ * their own row above the board. margin-left:auto (not the margin of nav, which is removed
+ * below) puts this and nav flush together at the end of the row. Two auto margins on the same
+ * side split the leftover space and leave a gap between them. This is empty when no page
+ * registers an actions slot (Home, or a page that needs none). */
+.app-header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+/* A thin rule sets the controls of the page (timer, zoom, menu) apart from the links of the site. */
+.app-header-actions:not(:empty)::after {
+    content: "";
+    width: 1px;
+    height: 1.4rem;
+    margin-left: 0.4rem;
+    background: var(--chrome-line);
+}
+
+/* Narrow viewports: the logo, title, actions, and nav cannot shrink more. They wrap onto a
+   second line. They do not overflow or clip past the screen edge. */
+@media (max-width: 600px) {
+    /* The tagline goes first: it pushed the nav onto a second row. */
+    .app-header .tagline {
+        display: none;
+    }
+    .app-header {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+    .app-header-actions {
+        margin-left: 0;
+    }
+    .app-header-actions::after {
+        display: none;
+    }
+    /* Wrapped: the wordmark is on its own row. On a full-width second row, the page links are at
+       the left and the settings/theme icons are at the right. */
+    .app-header nav {
+        flex: 1 1 100%;
+        gap: 0.9rem;
+    }
+    .app-header nav a:not(.btn) + .btn.btn {
+        margin-left: auto;
+    }
+}
+
+/* Board routes need more than "do not wrap". The brand wordmark, byline, and
+   full-text buttons wrapped onto up to 4 stacked rows. They used ~40% of the phone viewport
+   height before any puzzle content showed. On a solving screen the puzzle title matters. The
+   wordmark and byline do not. So this rule removes them and uses icon-only actions and nav.
+   Everything then fits on one compact row. The cutoff is 600px, the same as the general wrap
+   rule above. A narrower cutoff left a 480-600px gap. That gap used the general rule, which
+   wraps the full-text View JSON/Share buttons onto one or two rows of their own. They do not
+   overlap, but the header has needless rows. The compact layout below avoids those rows when a
+   board-route rule is active. */
+@media (max-width: 600px) {
+    .app-header {
+        flex-wrap: nowrap;
+        padding: 0.4rem 0.6rem;
+        gap: 0.5rem;
+    }
+    .app-header .logo,
+    .app-header .app-header-sep,
+    .app-header-byline {
+        display: none;
+    }
+    .app-header-title {
+        flex: 1 1 0;
+    }
+    .app-header-page {
+        display: block;
+        flex: 1 1 0;
+        font-size: 0.82rem;
+    }
+    .app-header-actions {
+        gap: 0.25rem;
+    }
+    .app-header nav {
+        gap: 0.35rem;
+    }
+    .app-header nav a:not(.btn) {
+        font-size: 0.78rem;
+    }
+}
+
+.app-header nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Header controls are quiet. The stamped, shadowed look is for actions on a page, not for chrome
+   that is always on screen. Links are plain serif text. They gain an ink underline for the
+   current page. Icon buttons have no border. They show a paper-tint square only on hover/focus
+   or for the current page. */
+.app-header nav a:not(.btn) {
+    padding: 0.3rem 0.1rem;
+    border-bottom: 2px solid transparent;
+    color: var(--chrome-ink-soft);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.app-header nav a:not(.btn):hover {
+    color: var(--chrome-ink);
+}
+
+.app-header nav a:not(.btn)[aria-current="page"] {
+    color: var(--chrome-ink);
+    border-bottom-color: var(--chrome-ink);
+}
+
+.app-header .btn {
+    --btn-bg: transparent;
+    --btn-bg-hover: var(--surface-alt);
+    --btn-border: transparent;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    box-shadow: none;
+    color: var(--chrome-ink);
+}
+.app-header .btn:hover:not(:disabled),
+.app-header .btn:active:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+}
+/* NavLink also adds a plain `active` class to the link of the current page. .btn would read that
+   class as its inverted "selected" look. The header marks the current page with a tint instead. */
+.app-header .btn.active,
+.app-header .btn[aria-current="page"],
+.app-header .btn[aria-expanded="true"] {
+    --btn-bg: var(--surface-alt);
+    --btn-fg: var(--chrome-ink);
+    --btn-border: transparent;
+}
+
+/* Space between the text links and the icon buttons after them. */
+.app-header nav a:not(.btn) + .btn {
+    margin-left: 0.4rem;
+}
+
+.app-main {
+    flex: 1;
+    padding: 1.4rem;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+}
+/* Pages with a puzzle board: the window is the bounding box, not a centered 1100px
+   column. Remove the cap and margin. This completes the flex-fill chain (continued in
+   play/style.css, player.css, board.css). The board gets all the height below the header, not a
+   fixed vh slice. Home never renders a board, so it keeps the centered column above. Author also
+   removes the cap, so its editor+preview grid can use the full window width, not a 1100px
+   column. It uses the same .app-main--board route-driven class as .app--board above. */
+.app-main.app-main--board {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Landing (/) has its own full-bleed sections (features/landing/style.css). Remove the centered
+   column and padding. The hero, manifesto, and closer bands then run edge-to-edge and manage
+   their own spacing. */
+.app-main.app-main--landing {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+button {
+    font: inherit;
+}
+
+/* Touch screens: header controls get the full 44px target. Mouse layouts keep the compact bar. */
+@media (pointer: coarse) {
+    .app-header .btn,
+    .app-header nav a:not(.btn) {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .app-header nav a:not(.btn) {
+        padding-inline: 0.25rem;
+    }
+    .app-header nav a:not(.btn) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+:root[data-palette="classic"] body,
+:root[data-palette="classic"] .app-header {
+    font-family: "Times New Roman", Times, serif;
+}

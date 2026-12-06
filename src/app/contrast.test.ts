@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 /**
  * Text and interactive colors must stay readable in every palette and theme (WCAG AA).
  * jsdom has no layout or cascade, so axe cannot check contrast (see a11y.test.tsx).
- * This test reads the tokens in style.css directly instead.
+ * This test reads the tokens in styles/tokens.css directly instead.
  */
-const css = readFileSync(new URL("../style.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
 
 const PALETTES = ["coffee", "slate", "sage", "plum", "classic"];
 const THEMES = ["light", "dark"];

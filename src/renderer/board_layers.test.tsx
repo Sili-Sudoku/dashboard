@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
-import Board from "@/renderer/Board.tsx";
+import Board from "@/renderer/board/index.tsx";
 import type { CellShape, Scene } from "@/renderer/scene.ts";
 
 // jsdom has no PointerEvent, so fireEvent.pointerX would drop the button and modifier keys.
