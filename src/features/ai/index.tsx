@@ -3,7 +3,7 @@ import "@/components/ui/doc-page/style.css";
 /** Same text as the "AI disclaimer" section of the README. Keep the two in step. */
 export default function AiDisclaimer() {
     return (
-        <div className="ai-page">
+        <div className="doc-page">
             <h1>AI disclaimer</h1>
             <p>
                 Neither this project nor I am against AI development or AI tooling. What matters at the end of the day

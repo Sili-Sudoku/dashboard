@@ -3,7 +3,7 @@ import "@/components/ui/doc-page/style.css";
 /** Same text as the "Puzzle ownership" section of the README. Keep the two in step. */
 export default function PuzzleOwnership() {
     return (
-        <div className="ai-page">
+        <div className="doc-page">
             <h1>Puzzle ownership</h1>
             <p>Last updated 5 November 2026.</p>
             <h2>You own your puzzles</h2>
