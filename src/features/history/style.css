@@ -11,16 +11,3 @@
 .history-page p {
     margin: 0;
 }
-
-.history-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.history-table th,
-.history-table td {
-    padding: var(--space-2);
-    border-bottom: 1px solid var(--line);
-    text-align: left;
-    overflow-wrap: anywhere;
-}
