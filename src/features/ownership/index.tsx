@@ -1,4 +1,4 @@
-import "@/features/ai/style.css";
+import "@/components/ui/doc-page/style.css";
 
 /** Same text as the "Puzzle ownership" section of the README. Keep the two in step. */
 export default function PuzzleOwnership() {

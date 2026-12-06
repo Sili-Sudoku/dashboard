@@ -1,4 +1,4 @@
-import "./style.css";
+import "@/components/ui/doc-page/style.css";
 
 /** Same text as the "AI disclaimer" section of the README. Keep the two in step. */
 export default function AiDisclaimer() {
