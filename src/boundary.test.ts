@@ -18,12 +18,40 @@ const FEATURE_ALLOW_LIST: readonly [string, string, string][] = [
     [
         "author",
         "player",
-        "The author tool tests a puzzle with the play surface. Import through features/player/index.tsx.",
+        "The author tool tests a puzzle with the play surface. Import through features/player/index.ts",
+    ],
+    ["play", "player", "The play page is a thin page around the play surface. Import through features/player/index.ts"],
+    [
+        "author",
+        "imported",
+        "The author tool opens the import dialog of imported puzzles. Import through features/imported/index.ts.",
+    ],
+    [
+        "author",
+        "publish",
+        "The author tool publishes the puzzle that the user builds. Import through features/publish/index.ts.",
     ],
     [
         "play",
-        "player",
-        "The play page is a thin page around the play surface. Import through features/player/index.tsx.",
+        "imported",
+        "The play page opens a puzzle from the local library. Import through features/imported/index.ts.",
+    ],
+    [
+        "play",
+        "publish",
+        "The play page deletes the puzzles that the user published. Import through features/publish/index.ts.",
+    ],
+    ["play", "feedback", "The play page shows the ratings and comments. Import through features/feedback/index.tsx."],
+    [
+        "account",
+        "publish",
+        "The account page lists and claims the delete tokens of published puzzles. Import through features/publish/index.ts.",
+    ],
+    ["puzzles", "imported", "The puzzle list shows the imported puzzles. Import through features/imported/index.ts"],
+    [
+        "profile",
+        "puzzles",
+        "The profile page reuses the puzzle cards and the browse hook. Import through features/puzzles/index.ts.",
     ],
 ];
 
