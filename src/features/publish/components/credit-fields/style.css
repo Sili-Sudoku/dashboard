@@ -1,0 +1,29 @@
+.publish-field small {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+}
+
+.publish-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.publish-field label {
+    font-weight: 600;
+}
+
+.publish-field input {
+    font: inherit;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.publish-field input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}

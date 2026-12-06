@@ -1,0 +1,21 @@
+.publish-error {
+    padding: var(--space-2);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+}
+
+/* Errors start with a word, so they do not depend on color. */
+.publish-error::before {
+    content: "Problem: ";
+    font-weight: 700;
+}
+
+div.publish-error::before {
+    content: none;
+}
+
+.publish-error ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.2rem;
+}

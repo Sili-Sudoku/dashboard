@@ -18,74 +18,12 @@
     margin: 0;
 }
 
-.publish-note,
-.publish-licence,
-.publish-field small {
+.publish-note {
     color: var(--ink-soft);
     font-size: 0.9rem;
 }
 
-.publish-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.publish-field label {
-    font-weight: 600;
-}
-
-.publish-field input {
-    font: inherit;
-    min-height: 2rem;
-    padding: 0.25rem 0.5rem;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--ink);
-}
-
-.publish-field input:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-}
-
 .publish-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.publish-link,
-.publish-token code {
-    overflow-wrap: anywhere;
-}
-
-.publish-token,
-.publish-error {
-    padding: var(--space-2);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-sm);
-    background: var(--surface-alt);
-}
-
-/* Errors start with a word, so they do not depend on color. */
-.publish-error::before {
-    content: "Problem: ";
-    font-weight: 700;
-}
-
-div.publish-error::before {
-    content: none;
-}
-
-.publish-error ul {
-    margin: 0.25rem 0 0;
-    padding-left: 1.2rem;
-}
-
-.publish-check {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

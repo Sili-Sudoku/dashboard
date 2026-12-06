@@ -1,0 +1,11 @@
+.publish-link,
+.publish-token code {
+    overflow-wrap: anywhere;
+}
+
+.publish-token {
+    padding: var(--space-2);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+}
