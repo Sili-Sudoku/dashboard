@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { toast } from "@/app/toast.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import {
     encodeFPuzzlesShareLink,

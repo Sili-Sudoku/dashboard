@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { Check, CircleAlert, X } from "lucide-react";
 
-import { dismissToast, getToasts, pauseToast, resumeToast, subscribe } from "@/app/toast.ts";
+import { dismissToast, getToasts, pauseToast, resumeToast, subscribe } from "@/components/ui/toast/toast.ts";
 
-import "./toast.css";
+import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 /** Mounted once in the app shell. Renders the toasts that `toast()` queues. */
 export function ToastViewport() {
@@ -28,14 +29,17 @@ export function ToastViewport() {
                     {t.kind === "error" && <CircleAlert size={16} className="toast-icon" aria-hidden="true" />}
                     {t.kind === "success" && <Check size={16} className="toast-icon" aria-hidden="true" />}
                     <span className="toast-message">{t.message}</span>
-                    <button
+                    <Button
+                        variant="ghost"
+                        icon
+                        size="sm"
                         type="button"
-                        className="btn btn-ghost btn-icon btn-sm"
+
                         aria-label="Dismiss"
                         onClick={() => dismissToast(t.id)}
                     >
                         <X size={14} />
-                    </button>
+                    </Button>
                     {/* The countdown drains over the toast's lifetime.
                         CSS pauses it with the timer above while the toast has hover or focus. */}
                     <span className="toast-timer" style={{ animationDuration: `${t.duration}ms` }} aria-hidden="true" />

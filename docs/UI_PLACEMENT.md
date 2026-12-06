@@ -64,7 +64,7 @@ bucket. Do not start a new top-level item.
 - Text on a `--brand` fill uses `--on-brand`, not `#fff`. White text fails
   contrast in the dark theme.
 - Feedback to an action that the user just did (check result, import/export
-  outcome) is a `toast()` from `src/app/toast.ts`. A toast floats and never
+  outcome) is a `toast()` from `src/components/ui/toast/toast.ts`. A toast floats and never
   moves the layout. Feedback about the *current state* (a JSON parse error,
   "Solved!", a missing puzzle) stays inline until its cause is fixed.
 

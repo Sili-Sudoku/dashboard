@@ -1,4 +1,4 @@
-import "./page_loader.css";
+import "./style.css";
 
 /** Suspense fallback while a lazy page loads. It stays invisible for the first moments (CSS delay), so a fast load shows no flash. */
 export function PageLoader() {

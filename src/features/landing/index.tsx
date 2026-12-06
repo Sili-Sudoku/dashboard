@@ -1,4 +1,4 @@
-import { FEEDBACK_EMAIL, FEEDBACK_HREF, SOURCE_HREF } from "@/app/feedback.ts";
+import { FEEDBACK_EMAIL, FEEDBACK_HREF, SOURCE_HREF } from "@/helpers/feedback.ts";
 import { Link } from "react-router-dom";
 
 import HeroSheet from "./hero_sheet.tsx";

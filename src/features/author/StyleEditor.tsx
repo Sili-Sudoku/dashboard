@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 
-import { OverflowMenu } from "@/app/overflow_menu.tsx";
+import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import { readOverride, withOverride } from "@/authoring/style_override.ts";
 import { PATTERNS, type PatternName } from "@/runtime/puzzle.ts";
 
 import "./style_editor.css";
+import Button from "@/components/ui/button/index.tsx";
 
 /** A neutral green as the start value. The colour input needs a real value to show after "Set colour" is pressed. */
 const STARTING_COLOR = "#3aa76d";
@@ -49,9 +50,9 @@ export default function StyleEditor({ spec, onChange }: Props) {
             <div className="style-editor-row">
                 <span>Colour</span>
                 {color === undefined ? (
-                    <button type="button" className="btn btn-sm" onClick={() => set({ color: STARTING_COLOR })}>
+                    <Button size="sm" type="button" onClick={() => set({ color: STARTING_COLOR })}>
                         Set colour
-                    </button>
+                    </Button>
                 ) : (
                     <>
                         {/^#[0-9a-f]{6}$/i.test(color) ? (
@@ -64,9 +65,9 @@ export default function StyleEditor({ spec, onChange }: Props) {
                         ) : (
                             <code>{color}</code> // a name or var() set in the JSON: shown, not editable here
                         )}
-                        <button type="button" className="btn btn-sm" onClick={() => set({ color: undefined })}>
+                        <Button size="sm" type="button" onClick={() => set({ color: undefined })}>
                             Use default
-                        </button>
+                        </Button>
                     </>
                 )}
             </div>

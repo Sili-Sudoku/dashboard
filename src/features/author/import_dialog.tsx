@@ -1,6 +1,7 @@
-import { useFocusTrap } from "@/app/use_focus_trap.ts";
+import { useFocusTrap } from "@/hooks/use_focus_trap.ts";
 
 import "./import_dialog.css";
+import Button from "@/components/ui/button/index.tsx";
 
 export interface ImportDialogProps {
     title: string;
@@ -38,12 +39,10 @@ export default function ImportDialog({ title, placeholder, value, onChange, onCa
                     spellCheck={false}
                 />
                 <div className="author-dialog-actions">
-                    <button className="btn" onClick={onCancel}>
-                        Cancel
-                    </button>
-                    <button className="btn btn-primary" onClick={onSubmit} disabled={!value.trim()}>
+                    <Button onClick={onCancel}>Cancel</Button>
+                    <Button variant="primary" onClick={onSubmit} disabled={!value.trim()}>
                         Import
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import Play from "@/features/play/index.tsx";
-import { clearToasts, getToasts } from "@/app/toast.ts";
+import { clearToasts, getToasts } from "@/components/ui/toast/toast.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";

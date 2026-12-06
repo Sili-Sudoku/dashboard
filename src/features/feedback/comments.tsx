@@ -5,9 +5,10 @@ import { Flag, Trash2 } from "lucide-react";
 import { describeError } from "@/services/fetch.ts";
 import * as communityApi from "@/services/community.ts";
 import type { Comment } from "@/model/comment.ts";
-import { useAuth } from "@/app/auth.ts";
-import { OverflowMenu } from "@/app/overflow_menu.tsx";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
+import { toast } from "@/components/ui/toast/toast.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 const MAX = 2000;
 
@@ -85,9 +86,9 @@ export default function Comments({ id }: { id: string }) {
                         <small>
                             {text.length} / {MAX}
                         </small>
-                        <button type="submit" className="btn btn-sm" disabled={busy || text.trim() === ""}>
+                        <Button size="sm" type="submit" disabled={busy || text.trim() === ""}>
                             Post comment
-                        </button>
+                        </Button>
                     </div>
                 </form>
             ) : (
@@ -150,9 +151,9 @@ export default function Comments({ id }: { id: string }) {
                 </ul>
             )}
             {current.next && (
-                <button type="button" className="btn btn-sm" onClick={() => void more()}>
+                <Button size="sm" type="button" onClick={() => void more()}>
                     Show more comments
-                </button>
+                </Button>
             )}
         </div>
     );

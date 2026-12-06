@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 
 import { ApiError } from "@/services/fetch.ts";
 import * as puzzlesApi from "@/services/puzzles.ts";
-import { toast } from "@/app/toast.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 import { forgetToken, readTokens } from "@/features/publish/delete_tokens.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 /** Puzzles that this browser published signed out can be attached to the account. The delete token is the proof. */
 export default function ClaimSection() {
@@ -54,9 +55,9 @@ export default function ClaimSection() {
                 ))}
             </ul>
             <div className="auth-actions">
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void claim()}>
+                <Button variant="primary" type="button" disabled={busy} onClick={() => void claim()}>
                     {busy ? "Attaching…" : "Attach to my account"}
-                </button>
+                </Button>
             </div>
         </section>
     );

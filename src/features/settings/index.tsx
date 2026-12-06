@@ -1,10 +1,11 @@
-import { FEEDBACK_EMAIL, FEEDBACK_HREF } from "@/app/feedback.ts";
+import { FEEDBACK_EMAIL, FEEDBACK_HREF } from "@/helpers/feedback.ts";
 import { useInstall } from "@/app/pwa.ts";
-import { PALETTES, usePalette } from "@/app/use_palette.ts";
-import { useSettings } from "@/app/use_settings.ts";
+import { PALETTES, usePalette } from "@/hooks/use_palette.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
 import { DEFAULT_MARK_COLORS } from "@/runtime/mark_colors.ts";
 
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 export default function Settings() {
     const [settings, setSetting] = useSettings();
@@ -27,15 +28,16 @@ export default function Settings() {
                         </div>
                         <div className="settings-choice" role="group" aria-label="Style">
                             {PALETTES.map((p) => (
-                                <button
+                                <Button
+                                    size="sm"
                                     key={p.id}
                                     type="button"
-                                    className="btn btn-sm"
+
                                     aria-pressed={palette === p.id}
                                     onClick={() => setPalette(p.id)}
                                 >
                                     {p.label}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     </div>
@@ -111,13 +113,14 @@ export default function Settings() {
                                 />
                             ))}
                         </div>
-                        <button
+                        <Button
+                            size="sm"
                             type="button"
-                            className="btn btn-sm"
+
                             onClick={() => setSetting("markColors", DEFAULT_MARK_COLORS)}
                         >
                             Reset colors
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -160,9 +163,9 @@ export default function Settings() {
                                 Add this app to your device. It opens without the browser bar. It works offline.
                             </div>
                         </div>
-                        <button type="button" className="btn btn-sm" onClick={install}>
+                        <Button size="sm" type="button" onClick={install}>
                             Install
-                        </button>
+                        </Button>
                     </div>
                 )}
 

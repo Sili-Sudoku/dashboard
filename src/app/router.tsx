@@ -4,15 +4,16 @@ import { Moon, Settings as SettingsIcon, Sun } from "lucide-react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import Landing from "@/features/landing";
-import { AccountMenu } from "@/app/account_menu.tsx";
+import { AccountMenu } from "@/layouts/site/account_menu.tsx";
 import { HistorySync } from "@/features/history/history_sync.tsx";
-import { PageLoader } from "@/app/page_loader.tsx";
+import { PageLoader } from "@/components/ui/page-loader/index.tsx";
 import { pages } from "@/app/pages.ts";
-import { ErrorBoundary } from "@/app/error_boundary.tsx";
+import { ErrorBoundary } from "@/components/ui/error-boundary/index.tsx";
 import NotFound from "@/app/not_found.tsx";
-import { ToastViewport } from "@/app/toast_viewport.tsx";
-import { useTheme } from "@/app/use_theme.ts";
-import { PageActionsContext, PageHeaderContext, type PageHeader } from "@/app/page_header.ts";
+import { ToastViewport } from "@/components/ui/toast/index.tsx";
+import { useTheme } from "@/hooks/use_theme.ts";
+import { PageActionsContext, PageHeaderContext, type PageHeader } from "@/hooks/page_header.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 // Landing stays in the main bundle. It is the first page most visitors see.
 // All other pages load on navigation.
@@ -136,29 +137,31 @@ export default function AppRouter() {
                             <NavLink to="/new">Author</NavLink>
                             {/* On the settings page the gear is a way back (key "default" = no in-app history). */}
                             {pathname === "/settings" ? (
-                                <button
+                                <Button
+                                    size="sm"
                                     type="button"
-                                    className="btn btn-sm"
+
                                     aria-current="page"
                                     aria-label="Close settings"
                                     onClick={() => void (key === "default" ? navigate("/") : navigate(-1))}
                                 >
                                     <SettingsIcon size={16} />
-                                </button>
+                                </Button>
                             ) : (
                                 <NavLink to="/settings" className="btn btn-sm" aria-label="Settings">
                                     <SettingsIcon size={16} />
                                 </NavLink>
                             )}
                             <AccountMenu />
-                            <button
+                            <Button
+                                size="sm"
                                 type="button"
-                                className="btn btn-sm"
+
                                 onClick={toggleTheme}
                                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                             >
                                 {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-                            </button>
+                            </Button>
                         </nav>
                     </header>
 

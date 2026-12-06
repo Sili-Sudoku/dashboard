@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { registerSW } from "virtual:pwa-register";
 
-import { toast } from "@/app/toast.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 
 /** The deferred install prompt of the browser (Chromium only; not in lib.dom). */
 interface InstallPromptEvent extends Event {

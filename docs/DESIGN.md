@@ -82,7 +82,7 @@ shape or a word too.
 
 ## Palettes
 
-The Style setting picks a palette (`data-palette` on the root element, `src/app/use_palette.ts`).
+The Style setting picks a palette (`data-palette` on the root element, `src/hooks/use_palette.ts`).
 Coffee & cream is the default and sets no attribute. Slate, Sage and Plum keep the same look with
 another hue for the paper, the ink and the brand blue. Classic is a plain look with system fonts.
 A palette sets neutral and brand tokens only. The state colors keep their red, green and amber,

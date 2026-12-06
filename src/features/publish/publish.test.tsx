@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AuthProvider } from "@/app/auth_provider.tsx";
+import { AuthProvider } from "@/hooks/auth_provider.tsx";
 import { readTokens } from "@/features/publish/delete_tokens.ts";
 import PublishPanel from "@/features/publish/publish_panel.tsx";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";

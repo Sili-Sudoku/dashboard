@@ -9,8 +9,8 @@ import { demoMixed } from "@/puzzles/demo_mixed.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
 import { statsStorageKey, type PuzzleStats } from "@/runtime/session.ts";
 import PuzzlePlayer from "@/player/PuzzlePlayer.tsx";
-import { ToastViewport } from "@/app/toast_viewport.tsx";
-import { clearToasts } from "@/app/toast.ts";
+import { ToastViewport } from "@/components/ui/toast/index.tsx";
+import { clearToasts } from "@/components/ui/toast/toast.ts";
 import { STATS_FORMAT, decodeSaved } from "@/runtime/saved.ts";
 
 /** Key events must start inside the player, so tests dispatch from its root. */

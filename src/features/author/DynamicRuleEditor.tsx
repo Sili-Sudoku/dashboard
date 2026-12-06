@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 
-import { OverflowMenu } from "@/app/overflow_menu.tsx";
+import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 
 import type { PuzzleRule } from "@/runtime/puzzle.ts";
 import { Slot } from "@/features/author/RuleEditor.tsx";
 import type { RuleControls } from "@/features/author/use_visual_builder.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 type Effect = keyof PuzzleRule["then"];
 type Targets = Partial<Record<Effect, string[]>>;
@@ -118,19 +119,20 @@ function EffectEditor({
                     />
                 )}
                 {!CONSTRAINT_EFFECTS.includes(effect.effect) && (
-                    <button type="button" className="btn btn-sm" disabled={text.trim() === ""} onClick={commitText}>
+                    <Button size="sm" type="button" disabled={text.trim() === ""} onClick={commitText}>
                         Add
-                    </button>
+                    </Button>
                 )}
                 {isCells && (
-                    <button
+                    <Button
+                        size="sm"
                         type="button"
-                        className="btn btn-sm"
+
                         disabled={rule.selected.length === 0}
                         onClick={() => add(...rule.selected)}
                     >
                         Use selected cells
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>
@@ -199,9 +201,9 @@ export default function DynamicRuleEditor({ rule, constraintNames, onAdd }: Prop
                 />
             )}
             <div className="visual-builder-actions">
-                <button type="button" className="btn btn-sm btn-primary" disabled={!ready} onClick={add}>
+                <Button size="sm" variant="primary" type="button" disabled={!ready} onClick={add}>
                     Add dynamic rule
-                </button>
+                </Button>
             </div>
         </div>
     );

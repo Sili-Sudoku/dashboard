@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } fro
 import { isOffline } from "@/services/fetch.ts";
 import * as accountsApi from "@/services/accounts.ts";
 import type { User } from "@/model/user.ts";
-import { AuthContext, type Auth } from "@/app/auth.ts";
+import { AuthContext, type Auth } from "@/hooks/auth.ts";
 
 /**
  * A hint that this browser had a session. It is not a secret and not proof: the cookie is the proof.

@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 
 import { describeError } from "@/services/fetch.ts";
 import * as puzzlesApi from "@/services/puzzles.ts";
-import { useAuth } from "@/app/auth.ts";
-import type { MenuItem } from "@/app/overflow_menu.tsx";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
+import { toast } from "@/components/ui/toast/toast.ts";
 import { forgetToken, readTokens } from "@/features/publish/delete_tokens.ts";
 
 import type { Remote } from "./load_puzzle.ts";

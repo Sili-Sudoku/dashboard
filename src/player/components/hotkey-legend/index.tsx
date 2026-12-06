@@ -1,9 +1,10 @@
-import { useSettings } from "@/app/use_settings.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
 import { Keyboard } from "lucide-react";
 
 import { SHORTCUTS } from "./shortcuts.ts";
 
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 export default function HotkeyLegend() {
     // Collapsed by default: only the toggle button shows.
@@ -14,14 +15,16 @@ export default function HotkeyLegend() {
 
     return (
         <section className={`hotkey-legend ${open ? "hk-open" : ""}`}>
-            <button
+            <Button
+                variant="flat"
+                className="pp-toggle hk-toggle"
                 type="button"
-                className="btn btn-flat pp-toggle hk-toggle"
+
                 aria-expanded={open}
                 onClick={() => setSetting("hotkeyLegendOpen", !open)}
             >
                 <Keyboard size={15} /> {open ? "Hide shortcuts" : "Keyboard shortcuts"}
-            </button>
+            </Button>
 
             {open && (
                 <dl>

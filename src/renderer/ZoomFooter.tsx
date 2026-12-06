@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode, type Ref } from "react";
 import { Lock, Maximize, Unlock, ZoomIn, ZoomOut } from "lucide-react";
+import Button from "@/components/ui/button/index.tsx";
 
 /** The slider has this many positions. It is spaced by ratio, not evenly: a step is the same share of the level. */
 const SLIDER_STEPS = 1000;
@@ -44,9 +45,11 @@ export default function ZoomFooter({
     return (
         <div className="board-footer" ref={footerRef}>
             <div className="board-footer-content">{children}</div>
-            <button
+            <Button
+                variant="flat"
+                className="board-zoom-toggle"
                 type="button"
-                className="btn btn-flat board-zoom-toggle"
+
                 aria-expanded={open}
                 aria-controls={zoomPanelId}
                 aria-label={`${percent}% zoom controls`}
@@ -54,7 +57,7 @@ export default function ZoomFooter({
             >
                 {locked ? <Lock size={16} /> : <ZoomIn size={16} />}
                 <span className="board-zoom-toggle-level">{percent}%</span>
-            </button>
+            </Button>
             <div
                 className="board-zoom-toolbar"
                 id={zoomPanelId}
@@ -75,15 +78,16 @@ export default function ZoomFooter({
                 >
                     {locked ? <Lock size={16} /> : <Unlock size={16} />}
                 </button>
-                <button
+                <Button
+                    size="sm"
                     type="button"
-                    className="btn btn-sm"
+
                     onClick={onZoomOut}
                     aria-label="Zoom out"
                     disabled={locked}
                 >
                     <ZoomOut size={16} />
-                </button>
+                </Button>
                 <input
                     type="range"
                     className="board-zoom-slider"
@@ -96,19 +100,20 @@ export default function ZoomFooter({
                     disabled={locked}
                 />
                 <span className="board-zoom-level">{percent}%</span>
-                <button type="button" className="btn btn-sm" onClick={onZoomIn} aria-label="Zoom in" disabled={locked}>
+                <Button size="sm" type="button" onClick={onZoomIn} aria-label="Zoom in" disabled={locked}>
                     <ZoomIn size={16} />
-                </button>
-                <button
+                </Button>
+                <Button
+                    size="sm"
                     type="button"
-                    className="btn btn-sm"
+
                     onClick={onFit}
                     aria-label="Fit whole board to screen"
                     title="Fit whole board to screen"
                     disabled={locked}
                 >
                     <Maximize size={16} />
-                </button>
+                </Button>
             </div>
         </div>
     );

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 import type { Problem } from "./load_puzzle.ts";
 
-import "@/app/error_boundary.css";
+import "@/components/ui/error-boundary/style.css";
 
 const TEXT: Record<Problem, { title: string; body: string }> = {
     invalid: {

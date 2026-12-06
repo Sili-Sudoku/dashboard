@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { useAuth } from "@/app/auth.ts";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 import { solve, type SolveResult } from "@/runtime/solver.ts";
 import { parseSourceUrl } from "@/runtime/source_link.ts";
@@ -11,6 +11,8 @@ import { definitions } from "@/definitions/index.ts";
 
 import { usePublish } from "./use_publish.ts";
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
+import Field from "@/components/ui/field/index.tsx";
 
 const CHECK_TEXT: Record<SolveResult["status"], string> = {
     unique: "Unique solution. Solvers can rely on it.",
@@ -81,9 +83,9 @@ export default function PublishPanel({ definition }: Props) {
                 )}
                 <div className="publish-row">
                     <code className="publish-link">{link}</code>
-                    <button type="button" className="btn btn-sm" onClick={() => void copy(link, "Link")}>
+                    <Button size="sm" type="button" onClick={() => void copy(link, "Link")}>
                         Copy link
-                    </button>
+                    </Button>
                     <Link to={`/p/${state.id}`} className="btn btn-sm">
                         Open
                     </Link>
@@ -96,22 +98,23 @@ export default function PublishPanel({ definition }: Props) {
                         </p>
                         <div className="publish-row">
                             <code>{state.deleteToken}</code>
-                            <button
+                            <Button
+                                size="sm"
                                 type="button"
-                                className="btn btn-sm"
+
                                 onClick={() => void copy(state.deleteToken ?? "", "Token")}
                             >
                                 Copy token
-                            </button>
+                            </Button>
                         </div>
                         <p>
                             <Link to="/signup">Create an account</Link> to keep your puzzles under your name.
                         </p>
                     </div>
                 )}
-                <button type="button" className="btn btn-sm" onClick={reset}>
+                <Button size="sm" type="button" onClick={reset}>
                     Publish another change
-                </button>
+                </Button>
             </section>
         );
     }
@@ -124,9 +127,9 @@ export default function PublishPanel({ definition }: Props) {
             </p>
 
             <div className="publish-check">
-                <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void runCheck()}>
+                <Button size="sm" type="button" disabled={busy} onClick={() => void runCheck()}>
                     {checking ? "Checking…" : "Check uniqueness"}
-                </button>
+                </Button>
                 {check && (
                     <p role="status" data-result={check}>
                         {CHECK_TEXT[check]}
@@ -134,8 +137,7 @@ export default function PublishPanel({ definition }: Props) {
                 )}
             </div>
 
-            <div className="publish-field">
-                <label htmlFor="publish-author">Author credit</label>
+            <Field id="publish-author" label="Author credit" className="publish-field">
                 <input
                     id="publish-author"
                     value={author}
@@ -143,9 +145,8 @@ export default function PublishPanel({ definition }: Props) {
                     onChange={(e) => setAuthor(e.target.value)}
                     placeholder={signedIn ? user.username : "Your name, or the maker's name"}
                 />
-            </div>
-            <div className="publish-field">
-                <label htmlFor="publish-source">Source link (optional)</label>
+            </Field>
+            <Field id="publish-source" label="Source link (optional)" className="publish-field">
                 <input
                     id="publish-source"
                     value={source}
@@ -159,7 +160,7 @@ export default function PublishPanel({ definition }: Props) {
                 <small id="publish-source-hint">
                     {sourceBad ? "Use a link that starts with https://." : "Where the puzzle came from. Shown as text."}
                 </small>
-            </div>
+            </Field>
 
             <p className="publish-licence">
                 You keep your rights to the puzzle. By publishing it you let the site show it and pass it on to other
@@ -196,14 +197,15 @@ export default function PublishPanel({ definition }: Props) {
             {state.step === "pending" && <p role="status">Stored. The server is checking the puzzle…</p>}
 
             <div className="publish-row">
-                <button
+                <Button
+                    variant="primary"
                     type="button"
-                    className="btn btn-primary"
+
                     disabled={busy || sourceBad || check === "none"}
                     onClick={() => void publish(withCredit())}
                 >
                     {state.step === "sending" || state.step === "pending" ? "Publishing…" : "Publish"}
-                </button>
+                </Button>
             </div>
         </section>
     );

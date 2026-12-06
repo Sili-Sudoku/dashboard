@@ -7,8 +7,8 @@ import Author from "@/features/author/index.tsx";
 import { demoMixed } from "@/puzzles/index.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
 import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
-import { ToastViewport } from "@/app/toast_viewport.tsx";
-import { clearToasts } from "@/app/toast.ts";
+import { ToastViewport } from "@/components/ui/toast/index.tsx";
+import { clearToasts } from "@/components/ui/toast/toast.ts";
 
 // Most tests here work in the JSON box. A new visitor sees the Visual tab (see the test of the default below).
 beforeEach(() => {

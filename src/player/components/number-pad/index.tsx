@@ -5,6 +5,7 @@ import { BACKGROUND_MARK_INDEX, resolveMarkColor } from "@/runtime/mark_colors.t
 import type { InputMode } from "@/runtime/session.ts";
 
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 interface Props {
     values: readonly number[];
@@ -102,9 +103,9 @@ export default function NumberPad({ values, palette, mode, onInput, onErase, onM
             </div>
             <div className="pad-actions">
                 {mode !== "pen" && key(0, " pad-key-zero")}
-                <button className="btn btn-flat pad-key wide pad-erase" onClick={onErase}>
+                <Button variant="flat" className="pad-key wide pad-erase" onClick={onErase}>
                     <Eraser size={16} /> {mode === "pen" ? "Clear pen" : "Erase"}
-                </button>
+                </Button>
             </div>
         </div>
     );

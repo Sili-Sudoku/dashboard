@@ -2,14 +2,16 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import * as accountsApi from "@/services/accounts.ts";
-import { useAuth } from "@/app/auth.ts";
-import { usePageHeader } from "@/app/page_header.ts";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { usePageHeader } from "@/hooks/page_header.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 
 import BioSection from "./bio_section.tsx";
 import ClaimSection from "./claim_section.tsx";
 import { messageFor } from "./messages.ts";
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
+import Field from "@/components/ui/field/index.tsx";
 
 export default function AccountPage() {
     const { status, user, forget } = useAuth();
@@ -69,25 +71,26 @@ export default function AccountPage() {
             </p>
             <form className="auth-form" onSubmit={(e) => void remove(e)} noValidate>
                 <div className="auth-choice" role="group" aria-label="Your published puzzles">
-                    <button
+                    <Button
+                        size="sm"
                         type="button"
-                        className="btn btn-sm"
+
                         aria-pressed={choice === "keep"}
                         onClick={() => setChoice("keep")}
                     >
                         Keep them, without my name
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        size="sm"
                         type="button"
-                        className="btn btn-sm"
+
                         aria-pressed={choice === "delete"}
                         onClick={() => setChoice("delete")}
                     >
                         Delete them too
-                    </button>
+                    </Button>
                 </div>
-                <div className="auth-field">
-                    <label htmlFor="auth-password">Password</label>
+                <Field id="auth-password" label="Password" className="auth-field">
                     <input
                         id="auth-password"
                         type="password"
@@ -96,16 +99,16 @@ export default function AccountPage() {
                         autoComplete="current-password"
                         required
                     />
-                </div>
+                </Field>
                 {error && (
                     <p className="auth-error" role="alert">
                         {error}
                     </p>
                 )}
                 <div className="auth-actions">
-                    <button type="submit" className="btn" disabled={busy || !choice || !password}>
+                    <Button type="submit" disabled={busy || !choice || !password}>
                         Delete my account
-                    </button>
+                    </Button>
                 </div>
             </form>
         </div>

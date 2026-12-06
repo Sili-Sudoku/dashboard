@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Import rules of the refactor spec (section 3.1), enforced by a test.
 // Report mode (Phase 0): the test prints each violation and does not fail. Phase 6 sets MODE to "fail".
 // The layer of a file comes from its folder. The target folders (`engine/`, `components/ui/`, ...) and the
-// folders of today (`runtime/`, `renderer/`, `app/toast*`, ...) both map to a layer, so the count is real before any move.
+// folders of today (`runtime/`, `renderer/`, `player/`, ...) both map to a layer, so the count is real before any move.
 const MODE = "report" as "report" | "fail";
 
 const SRC = resolve(import.meta.dirname);
@@ -28,8 +28,6 @@ const FEATURE_ALLOW_LIST: readonly [string, string, string][] = [
 ];
 
 const TODAY_ENGINE = ["runtime", "definitions", "interop", "authoring", "puzzles"];
-const TODAY_UI = /^app\/(toast|confirm_dialog|overflow_menu|page_loader|error_boundary)/;
-const TODAY_HOOKS = /^app\/use_(focus_trap|media_query|theme|palette|settings)/;
 
 /** The layer and (for a feature) the feature name of a path inside src/, like "features/play/index.tsx". */
 const layerOf = (rel: string): { layer: Layer; feature?: string } => {
@@ -38,8 +36,8 @@ const layerOf = (rel: string): { layer: Layer; feature?: string } => {
     if (top === "model") return { layer: "model" };
     if (top === "helpers") return { layer: "helpers" };
     if (top === "services") return { layer: "services" };
-    if (top === "hooks" || TODAY_HOOKS.test(rel)) return { layer: "hooks" };
-    if (TODAY_UI.test(rel) || (top === "components" && second === "ui")) return { layer: "ui" };
+    if (top === "hooks") return { layer: "hooks" };
+    if (top === "components" && second === "ui") return { layer: "ui" };
     if (top === "renderer" || (top === "components" && second === "board")) return { layer: "board" };
     if (top === "features") return { layer: "feature", feature: second };
     if (top === "player") return { layer: "feature", feature: "player" };

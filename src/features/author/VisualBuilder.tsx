@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Palette, X } from "lucide-react";
 
-import { OverflowMenu, type MenuItem } from "@/app/overflow_menu.tsx";
+import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 
 import {
     AUTHORING_SCHEMAS,
@@ -23,6 +23,7 @@ import {
     isGlobalPlaced,
     type VisualBuilderState,
 } from "@/features/author/use_visual_builder.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 interface Props {
     def: PuzzleDefinition | undefined;
@@ -156,9 +157,11 @@ export default function VisualBuilder({ def, state }: Props) {
                                 const placed = !!schema && isGlobalPlaced(def, schema);
                                 return (
                                     <div key={tool.name} className="visual-builder-tool">
-                                        <button
+                                        <Button
+                                            size="sm"
+                                            className="visual-builder-chip"
                                             type="button"
-                                            className="btn btn-sm visual-builder-chip"
+
                                             aria-pressed={
                                                 isFog(tool)
                                                     ? fog.active
@@ -179,7 +182,7 @@ export default function VisualBuilder({ def, state }: Props) {
                                             {/* "Whole grid" is already the section heading. A tick shows a placed rule. */}
                                             {placed && "✓ "}
                                             {tool.label.replace(/ \(global\)$/, "")}
-                                        </button>
+                                        </Button>
                                         {(pinned.has(tool.name) || used.has(tool.name)) && (
                                             <button
                                                 type="button"
@@ -224,14 +227,15 @@ export default function VisualBuilder({ def, state }: Props) {
                                 Fog shows cells when they are solved. The puzzle needs a solution first.
                             </p>
                             <div className="visual-builder-actions">
-                                <button
+                                <Button
+                                    size="sm"
                                     type="button"
-                                    className="btn btn-sm"
+
                                     disabled={fog.finding}
                                     onClick={() => void fog.findSolution()}
                                 >
                                     {fog.finding ? "Solving…" : "Find solution"}
-                                </button>
+                                </Button>
                             </div>
                         </>
                     )}
@@ -246,17 +250,18 @@ export default function VisualBuilder({ def, state }: Props) {
                         </label>
                     )}
                     <div className="visual-builder-actions">
-                        <button
+                        <Button
+                            size="sm"
                             type="button"
-                            className="btn btn-sm"
+
                             disabled={fog.hidden.length === 0}
                             onClick={fog.clear}
                         >
                             Clear fog
-                        </button>
-                        <button type="button" className="btn btn-sm" onClick={cancelPlacing}>
+                        </Button>
+                        <Button size="sm" type="button" onClick={cancelPlacing}>
                             Done
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
@@ -360,18 +365,20 @@ export default function VisualBuilder({ def, state }: Props) {
                         {/* A drag on the board places the constraint by itself. The Add button
                             exists only for schemas that also need typed input (the sum of xv, and so on). */}
                         {activeSchema.fields.some((f) => f.kind === "number" || f.kind === "numberList") && (
-                            <button
+                            <Button
+                                size="sm"
+                                variant="primary"
                                 type="button"
-                                className="btn btn-sm btn-primary"
+
                                 onClick={addConstraint}
                                 disabled={!isSchemaComplete(activeSchema, fieldValues)}
                             >
                                 Add {activeSchema.label}
-                            </button>
+                            </Button>
                         )}
-                        <button type="button" className="btn btn-sm" onClick={cancelPlacing}>
+                        <Button size="sm" type="button" onClick={cancelPlacing}>
                             Done
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}

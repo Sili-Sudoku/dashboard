@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { OverflowMenu } from "@/app/overflow_menu.tsx";
+import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 
 afterEach(cleanup);
 

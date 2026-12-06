@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
 import themeInit from "../../public/theme-init.js?raw";
-import { PALETTES, usePalette } from "@/app/use_palette.ts";
+import { PALETTES, usePalette } from "@/hooks/use_palette.ts";
 
 describe("usePalette", () => {
     beforeEach(() => {

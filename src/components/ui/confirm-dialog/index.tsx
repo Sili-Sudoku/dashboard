@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { useFocusTrap } from "@/app/use_focus_trap.ts";
+import { useFocusTrap } from "@/hooks/use_focus_trap.ts";
 
-import "./confirm_dialog.css";
+import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 interface Props {
     title: string;
@@ -45,12 +46,12 @@ export default function ConfirmDialog({
                 <h3>{title}</h3>
                 <div className="confirm-body">{children}</div>
                 <div className="confirm-actions">
-                    <button type="button" className="btn" onClick={onCancel}>
+                    <Button type="button" onClick={onCancel}>
                         {cancelLabel}
-                    </button>
-                    <button type="button" className="btn btn-primary" onClick={onConfirm}>
+                    </Button>
+                    <Button variant="primary" type="button" onClick={onConfirm}>
                         {confirmLabel}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

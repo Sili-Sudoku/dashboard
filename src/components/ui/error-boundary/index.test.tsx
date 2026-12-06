@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { ErrorBoundary } from "@/app/error_boundary.tsx";
+import { ErrorBoundary } from "@/components/ui/error-boundary/index.tsx";
 
 afterEach(cleanup);
 

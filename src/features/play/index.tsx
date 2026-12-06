@@ -1,4 +1,4 @@
-import ConfirmDialog from "@/app/confirm_dialog.tsx";
+import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
 import { parseSourceUrl, sourceHost } from "@/runtime/source_link.ts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,16 +9,17 @@ import { solve } from "@/runtime/solver.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
 import PuzzlePlayer from "@/player/PuzzlePlayer.tsx";
-import { OverflowMenu } from "@/app/overflow_menu.tsx";
-import { toast } from "@/app/toast.ts";
-import { useSettings } from "@/app/use_settings.ts";
-import { usePageHeader, usePageActionsSlot } from "@/app/page_header.ts";
+import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
+import { toast } from "@/components/ui/toast/toast.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
+import { usePageHeader, usePageActionsSlot } from "@/hooks/page_header.ts";
 
 import Feedback from "@/features/feedback/index.tsx";
 import { useResolvedPuzzle } from "./load_puzzle.ts";
 import { useRemoteItems } from "./remote_items.tsx";
 import Unavailable from "./unavailable.tsx";
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 type JsonView = "off" | "artifact" | "compiled";
 
@@ -199,21 +200,23 @@ export default function Play({ imported = false }: { imported?: boolean }) {
                                 </button>
                             </div>
                             <div className="pj-bar-right">
-                                <button
-                                    className="btn btn-sm"
+                                <Button
+                                    size="sm"
+
                                     onClick={() => void copyText(jsonText, setCopied)}
                                     title="Copy JSON"
                                 >
                                     <Copy size={14} /> {copied ? "Copied" : "Copy"}
-                                </button>
-                                <button
-                                    className="btn btn-sm"
+                                </Button>
+                                <Button
+                                    size="sm"
+
                                     onClick={() => setJsonView("off")}
                                     title="Close"
                                     aria-label="Close"
                                 >
                                     <X size={14} />
-                                </button>
+                                </Button>
                             </div>
                         </div>
                         <p className="pj-note">

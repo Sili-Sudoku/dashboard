@@ -2,8 +2,10 @@ import { useState, type FormEvent } from "react";
 
 import { describeError } from "@/services/fetch.ts";
 import * as accountsApi from "@/services/accounts.ts";
-import { useAuth } from "@/app/auth.ts";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
+import Button from "@/components/ui/button/index.tsx";
+import Field from "@/components/ui/field/index.tsx";
 
 const MAX = 500;
 
@@ -34,17 +36,16 @@ export default function BioSection() {
     return (
         <form className="auth-form" onSubmit={save}>
             <h2>Public bio</h2>
-            <div className="auth-field">
-                <label htmlFor="bio">About you (plain text, shown on your profile)</label>
+            <Field id="bio" label="About you (plain text, shown on your profile)" className="auth-field">
                 <textarea id="bio" value={bio} maxLength={MAX} rows={4} onChange={(e) => setBio(e.target.value)} />
                 <small>
                     {bio.length} / {MAX}
                 </small>
-            </div>
+            </Field>
             <div className="auth-actions">
-                <button type="submit" className="btn btn-sm" disabled={busy || bio.trim() === user.bio}>
+                <Button size="sm" type="submit" disabled={busy || bio.trim() === user.bio}>
                     Save bio
-                </button>
+                </Button>
             </div>
         </form>
     );

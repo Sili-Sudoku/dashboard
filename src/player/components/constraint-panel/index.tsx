@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, CircleDashed } from "lucide-react";
 
-import { useSettings } from "@/app/use_settings.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
 import { definitions } from "@/definitions/index.ts";
 import type { CellId } from "@/runtime/geometry.ts";
 import type { ConstraintEvaluation, EvaluationResult } from "@/runtime/evaluate.ts";

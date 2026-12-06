@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, MoreHorizontal } from "lucide-react";
 
-import "./overflow_menu.css";
+import "./style.css";
 
 export interface MenuItem {
     label: string;

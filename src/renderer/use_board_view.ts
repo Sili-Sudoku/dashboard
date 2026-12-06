@@ -8,7 +8,7 @@ import {
     type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { useSettings } from "@/app/use_settings.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
 import type { Scene } from "@/renderer/scene.ts";
 import { cullToViewport } from "@/renderer/board_math.ts";
 import {

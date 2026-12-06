@@ -1,5 +1,5 @@
 // Sets data-theme and data-palette before the first paint (see index.html).
-// The React side is src/app/use_theme.ts and src/app/use_palette.ts.
+// The React side is src/hooks/use_theme.ts and src/hooks/use_palette.ts.
 (function () {
     try {
         var stored = localStorage.getItem("cpr:theme");
@@ -10,7 +10,7 @@
                   ? "dark"
                   : "light";
         document.documentElement.setAttribute("data-theme", theme);
-        // Keep this list in step with PALETTES in src/app/use_palette.ts (a test checks it).
+        // Keep this list in step with PALETTES in src/hooks/use_palette.ts (a test checks it).
         var palette = localStorage.getItem("cpr:palette");
         if (/^(slate|sage|plum|classic)$/.test(palette)) {
             document.documentElement.setAttribute("data-palette", palette);

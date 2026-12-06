@@ -4,14 +4,15 @@ import { Link, useParams } from "react-router-dom";
 import { ApiError, describeError, isOffline } from "@/services/fetch.ts";
 import * as communityApi from "@/services/community.ts";
 import type { Profile } from "@/model/profile.ts";
-import { useAuth } from "@/app/auth.ts";
-import { usePageHeader } from "@/app/page_header.ts";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { usePageHeader } from "@/hooks/page_header.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 import { SummaryCard } from "@/features/puzzles/community.tsx";
 import { useBrowse } from "@/features/puzzles/use_browse.ts";
 
 import "@/features/puzzles/style.css";
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 type Loaded = { name: string; profile?: Profile; problem?: "notfound" | "offline" | "error"; message?: string };
 
@@ -114,15 +115,16 @@ export default function ProfilePage() {
                         <Link to="/account">Edit your bio</Link>
                     </p>
                 ) : status === "signed-in" ? (
-                    <button
+                    <Button
+                        size="sm"
                         type="button"
-                        className="btn btn-sm"
+
                         disabled={busy}
                         aria-pressed={profile.followed}
                         onClick={toggle}
                     >
                         {profile.followed ? "Following" : "Follow"}
-                    </button>
+                    </Button>
                 ) : (
                     <p>
                         <Link to="/login" state={{ from: `/u/${profile.username}` }}>
@@ -149,14 +151,14 @@ export default function ProfilePage() {
                             ))}
                         </div>
                         {browse.hasMore && (
-                            <button
+                            <Button
                                 type="button"
-                                className="btn"
+
                                 disabled={browse.loadingMore}
                                 onClick={browse.loadMore}
                             >
                                 {browse.loadingMore ? "Loading…" : "Show more"}
-                            </button>
+                            </Button>
                         )}
                     </>
                 )}

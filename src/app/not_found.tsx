@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import "./error_boundary.css";
+import "@/components/ui/error-boundary/style.css";
 
 /** Catch-all route. It uses the layout of the error page (error_boundary.css). */
 export default function NotFound() {

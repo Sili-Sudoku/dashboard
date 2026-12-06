@@ -1,8 +1,8 @@
 import { Eye, EyeOff, Redo2, TriangleAlert, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { toast } from "@/app/toast.ts";
-import { useSettings, type EditorMode } from "@/app/use_settings.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
+import { useSettings, type EditorMode } from "@/hooks/use_settings.ts";
 import { compilePuzzle, solutionViolations } from "@/runtime/compile.ts";
 import { GridGeometry, describeGeometry } from "@/runtime/geometry.ts";
 import { parsePuzzle, encodePuzzle } from "@/runtime/serialization.ts";
@@ -18,12 +18,13 @@ import PublishPanel from "@/features/publish/publish_panel.tsx";
 import { useAuthorInterop } from "@/features/author/use_author_interop.ts";
 import { useVisualBuilder } from "@/features/author/use_visual_builder.ts";
 import type { CellId } from "@/runtime/geometry.ts";
-import { OverflowMenu, type MenuItem } from "@/app/overflow_menu.tsx";
-import { usePageHeader } from "@/app/page_header.ts";
+import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
+import { usePageHeader } from "@/hooks/page_header.ts";
 import sudokuMakerIcon from "./sudokumaker-icon.png";
 import sudokuPadIcon from "./sudokupad-icon.png";
 
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 const FPuzzlesIcon = () => (
     <span className="author-icon author-icon-f" aria-hidden="true">
@@ -367,24 +368,28 @@ export default function Author() {
             </span>
             {!testing && (
                 <span className="author-preview-history">
-                    <button
+                    <Button
+                        variant="flat"
+                        icon
                         type="button"
-                        className="btn btn-flat btn-icon"
+
                         aria-label="Undo puzzle edit"
                         disabled={history.past.length === 0}
                         onClick={undo}
                     >
                         <Undo2 size={16} />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="flat"
+                        icon
                         type="button"
-                        className="btn btn-flat btn-icon"
+
                         aria-label="Redo puzzle edit"
                         disabled={history.future.length === 0}
                         onClick={redo}
                     >
                         <Redo2 size={16} />
-                    </button>
+                    </Button>
                 </span>
             )}
             {!testing && invalidConstraintIds.size > 0 && (
@@ -513,24 +518,26 @@ export default function Author() {
                     {liveError && <pre className="author-error">{liveError}</pre>}
                     <div className="author-actions">
                         {"compiled" in result && result.compiled && (
-                            <button className="btn btn-primary" onClick={() => void runSolve()} disabled={solving}>
+                            <Button variant="primary" onClick={() => void runSolve()} disabled={solving}>
                                 {solving ? "Checking…" : "Check uniqueness"}
-                            </button>
+                            </Button>
                         )}
                         {shareLink && (
-                            <button className="btn btn-sm btn-ghost" onClick={() => void copyShareLink()}>
+                            <Button size="sm" variant="ghost" onClick={() => void copyShareLink()}>
                                 Copy share link
-                            </button>
+                            </Button>
                         )}
                         {canExport && (
-                            <button
+                            <Button
+                                size="sm"
+                                variant="ghost"
                                 type="button"
-                                className="btn btn-sm btn-ghost"
+
                                 aria-expanded={publishOpen}
                                 onClick={() => setPublishOpen(!publishOpen)}
                             >
                                 Publish…
-                            </button>
+                            </Button>
                         )}
                         <OverflowMenu label="Import / Export" text="Import / Export" quiet up items={interopItems} />
                     </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { toast } from "@/app/toast.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 import { solve } from "@/runtime/solver.ts";
 

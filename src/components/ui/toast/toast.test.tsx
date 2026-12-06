@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { clearToasts, toast } from "@/app/toast.ts";
-import { ToastViewport } from "@/app/toast_viewport.tsx";
+import { clearToasts, toast } from "@/components/ui/toast/toast.ts";
+import { ToastViewport } from "@/components/ui/toast/index.tsx";
 
 afterEach(() => {
     cleanup();

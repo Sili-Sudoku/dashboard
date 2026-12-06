@@ -5,8 +5,8 @@ import { Star } from "lucide-react";
 import { describeError } from "@/services/fetch.ts";
 import * as communityApi from "@/services/community.ts";
 import type { RatingSummary, SolveStats } from "@/model/rating.ts";
-import { useAuth } from "@/app/auth.ts";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 
 interface Loaded {
     id: string;

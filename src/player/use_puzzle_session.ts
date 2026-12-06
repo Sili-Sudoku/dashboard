@@ -7,8 +7,8 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { getSettings } from "@/app/use_settings.ts";
-import { dismissToastByKey, toast } from "@/app/toast.ts";
+import { getSettings } from "@/hooks/use_settings.ts";
+import { dismissToastByKey, toast } from "@/components/ui/toast/toast.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
 import type { Direction } from "@/runtime/geometry.ts";
 import { sanitizePen } from "@/runtime/pen.ts";

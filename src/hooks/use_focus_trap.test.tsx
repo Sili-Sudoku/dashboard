@@ -3,7 +3,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { useFocusTrap } from "@/app/use_focus_trap.ts";
+import { useFocusTrap } from "@/hooks/use_focus_trap.ts";
 
 afterEach(cleanup);
 

@@ -1,7 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import "./error_boundary.css";
+import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 interface Props {
     children: ReactNode;
@@ -36,9 +37,9 @@ export class ErrorBoundary extends Component<Props, State> {
                 <h1>Something went wrong</h1>
                 <p className="error-page-message">{error.message || "An unexpected error occurred."}</p>
                 <div className="error-page-actions">
-                    <button type="button" className="btn" onClick={() => this.setState({ error: null })}>
+                    <Button type="button" onClick={() => this.setState({ error: null })}>
                         Try again
-                    </button>
+                    </Button>
                     <Link to="/puzzles" className="btn">
                         Browse puzzles
                     </Link>

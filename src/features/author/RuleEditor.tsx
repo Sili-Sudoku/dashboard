@@ -1,12 +1,13 @@
 import { X } from "lucide-react";
 
-import { OverflowMenu, type MenuItem } from "@/app/overflow_menu.tsx";
+import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 
 import { OPERATOR_SIGNATURES, signatureOf, type SlotSpec } from "@/authoring/operators.ts";
 import { addArg, argSpec, bindsEachAt, getAt, leafFor, newOp, removeArg, type Path } from "@/authoring/rule_tree.ts";
 import type { RuleControls } from "@/features/author/use_visual_builder.ts";
 
 import "./rule_editor.css";
+import Button from "@/components/ui/button/index.tsx";
 
 /** The operators that a slot of this kind can hold, in groups for the picker. */
 const choicesFor = (spec: SlotSpec) => {
@@ -158,13 +159,14 @@ export function Slot({ rule, path, spec }: SlotProps) {
                         })}
                     </ul>
                     {sig.rest && (
-                        <button
+                        <Button
+                            size="sm"
                             type="button"
-                            className="btn btn-sm"
+
                             onClick={() => rule.replace(addArg(rule.tree, path))}
                         >
                             Add another {sig.rest.label.toLowerCase()}
-                        </button>
+                        </Button>
                     )}
                 </div>
             );
@@ -191,9 +193,9 @@ export default function RuleEditor({ rule }: { rule: RuleControls }) {
             </label>
             <Slot rule={rule} path={[]} spec={{ label: "Rule", kind: "bool" }} />
             <div className="visual-builder-actions">
-                <button type="button" className="btn btn-sm btn-primary" disabled={!rule.complete} onClick={rule.add}>
+                <Button size="sm" variant="primary" type="button" disabled={!rule.complete} onClick={rule.add}>
                     Add rule
-                </button>
+                </Button>
             </div>
         </div>
     );

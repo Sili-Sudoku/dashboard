@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import ConfirmDialog from "@/app/confirm_dialog.tsx";
-import { toast } from "@/app/toast.ts";
+import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
+import { toast } from "@/components/ui/toast/toast.ts";
 import ImportDialog from "@/features/author/import_dialog.tsx";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 
 import { importSudokuPadLocal } from "./import_sudokupad.ts";
 import { listImported, removeImported, saveImported } from "./library.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 /** The SudokuPad imports of this browser, and the way to add one. They are private to this device (see library.ts). */
 export default function ImportedPuzzles() {
@@ -46,9 +47,7 @@ export default function ImportedPuzzles() {
         <section className="puzzles-imported" aria-label="Your SudokuPad puzzles">
             <h2>Your SudokuPad puzzles</h2>
             <p>Stays in this browser. Not shared, published or sent to a server.</p>
-            <button className="btn" onClick={() => setImporting(true)}>
-                Import from SudokuPad
-            </button>
+            <Button onClick={() => setImporting(true)}>Import from SudokuPad</Button>
             {items.length > 0 && (
                 <ul className="puzzles-list puzzles-imported-list">
                     {items.map((p) => (
@@ -57,9 +56,9 @@ export default function ImportedPuzzles() {
                                 {p.metadata.title}
                             </Link>
                             {p.metadata.author && <p className="pc-desc">by {p.metadata.author}</p>}
-                            <button className="btn btn-sm" onClick={() => setRemoving(p)}>
+                            <Button size="sm" onClick={() => setRemoving(p)}>
                                 Remove
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>

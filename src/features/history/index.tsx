@@ -4,14 +4,15 @@ import { Link, Navigate } from "react-router-dom";
 import { describeError, isOffline } from "@/services/fetch.ts";
 import * as historyApi from "@/services/history.ts";
 import type { HistoryEntry } from "@/model/history.ts";
-import { useAuth } from "@/app/auth.ts";
-import ConfirmDialog from "@/app/confirm_dialog.tsx";
-import { usePageHeader } from "@/app/page_header.ts";
-import { toast } from "@/app/toast.ts";
-import { useSettings } from "@/app/use_settings.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
+import { usePageHeader } from "@/hooks/page_header.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
 
 import { SYNCED_EVENT } from "./sync.ts";
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 type State =
     | { status: "loading" }
@@ -119,9 +120,9 @@ export default function HistoryPage() {
             </p>
             {!settings.syncHistory && (
                 <p>
-                    <button type="button" className="btn btn-sm" onClick={() => setSetting("syncHistory", true)}>
+                    <Button size="sm" type="button" onClick={() => setSetting("syncHistory", true)}>
                         Turn on sync
-                    </button>
+                    </Button>
                 </p>
             )}
 
@@ -159,14 +160,14 @@ export default function HistoryPage() {
                         </tbody>
                     </table>
                     {state.next && (
-                        <button type="button" className="btn btn-sm" onClick={more}>
+                        <Button size="sm" type="button" onClick={more}>
                             Show more
-                        </button>
+                        </Button>
                     )}
                     <p>
-                        <button type="button" className="btn btn-sm" onClick={() => setAsking(true)}>
+                        <Button size="sm" type="button" onClick={() => setAsking(true)}>
                             Delete my synced history
-                        </button>
+                        </Button>
                     </p>
                 </>
             )}

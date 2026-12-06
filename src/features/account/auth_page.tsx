@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { useAuth } from "@/app/auth.ts";
-import { usePageHeader } from "@/app/page_header.ts";
-import { toast } from "@/app/toast.ts";
+import { useAuth } from "@/hooks/auth.ts";
+import { usePageHeader } from "@/hooks/page_header.ts";
+import { toast } from "@/components/ui/toast/toast.ts";
 import { readTokens } from "@/features/publish/delete_tokens.ts";
 
 import { messageFor } from "./messages.ts";
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
+import Field from "@/components/ui/field/index.tsx";
 
 /** Sign in and sign up share one page layout. Signing in is optional: the whole app works without it. */
 export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
@@ -59,8 +61,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                 publish puzzles under your name, rate, comment, follow creators and keep your solve history.
             </p>
             <form className="auth-form" onSubmit={(e) => void submit(e)} noValidate>
-                <div className="auth-field">
-                    <label htmlFor="auth-username">Username</label>
+                <Field id="auth-username" label="Username" className="auth-field">
                     <input
                         id="auth-username"
                         aria-describedby={signup ? "auth-username-hint" : undefined}
@@ -77,9 +78,8 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                             3 to 24 letters, digits or underscores. This is your public name.
                         </small>
                     )}
-                </div>
-                <div className="auth-field">
-                    <label htmlFor="auth-password">Password</label>
+                </Field>
+                <Field id="auth-password" label="Password" className="auth-field">
                     <input
                         id="auth-password"
                         aria-describedby={signup ? "auth-password-hint" : undefined}
@@ -95,10 +95,9 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                             At least 10 characters. There is no password reset yet, so keep it safe.
                         </small>
                     )}
-                </div>
+                </Field>
                 {signup && (
-                    <div className="auth-field">
-                        <label htmlFor="auth-email">Email (optional)</label>
+                    <Field id="auth-email" label="Email (optional)" className="auth-field">
                         <input
                             id="auth-email"
                             aria-describedby="auth-email-hint"
@@ -109,7 +108,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                             maxLength={254}
                         />
                         <small id="auth-email-hint">Not checked and not used for anything yet.</small>
-                    </div>
+                    </Field>
                 )}
                 {error && (
                     <p className="auth-error" role="alert">
@@ -117,9 +116,9 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                     </p>
                 )}
                 <div className="auth-actions">
-                    <button type="submit" className="btn btn-primary" disabled={busy}>
+                    <Button variant="primary" type="submit" disabled={busy}>
                         {signup ? "Create account" : "Sign in"}
-                    </button>
+                    </Button>
                     {signup ? (
                         <Link to="/login" state={{ from }} className="btn">
                             I have an account

@@ -1,9 +1,10 @@
 import { useInRouterContext, Link } from "react-router-dom";
 import { PartyPopper } from "lucide-react";
 
-import { useFocusTrap } from "@/app/use_focus_trap.ts";
+import { useFocusTrap } from "@/hooks/use_focus_trap.ts";
 
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 interface Props {
     /** The solve time, already formatted. */
@@ -74,9 +75,7 @@ export default function SolvedCelebration({ time, best, newBest, onClose }: Prop
                         {newBest ? "A new best time!" : best !== undefined ? `Best time ${best}` : null}
                     </p>
                     <div className="solved-actions">
-                        <button className="btn" onClick={onClose}>
-                            Keep looking
-                        </button>
+                        <Button onClick={onClose}>Keep looking</Button>
                         {inRouter && (
                             <Link to="/puzzles" className="btn btn-primary">
                                 More puzzles

@@ -1,8 +1,9 @@
 import { RotateCcw, Undo2, Redo2, BadgeCheck } from "lucide-react";
 
-import { OverflowMenu, type MenuItem } from "@/app/overflow_menu.tsx";
+import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 
 import "./style.css";
+import Button from "@/components/ui/button/index.tsx";
 
 interface Props {
     canUndo: boolean;
@@ -21,14 +22,13 @@ interface Props {
 export default function Controls({ canUndo, canRedo, onUndo, onRedo, onReset, onCheck, extraItems = [] }: Props) {
     return (
         <div className="controls">
-            <button className="btn btn-flat" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+            <Button variant="flat" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl+Z)">
                 <Undo2 size={16} /> Undo
-            </button>
-            <button className="btn btn-flat" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+            </Button>
+            <Button variant="flat" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
                 <Redo2 size={16} /> Redo
-            </button>
-            <button
-                className="btn"
+            </Button>
+            <Button
                 onClick={onCheck}
                 disabled={!onCheck}
                 title={
@@ -38,7 +38,7 @@ export default function Controls({ canUndo, canRedo, onUndo, onRedo, onReset, on
                 }
             >
                 <BadgeCheck size={16} /> Check
-            </button>
+            </Button>
             <OverflowMenu
                 label="More actions"
                 flat

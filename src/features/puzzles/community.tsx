@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 
 import type { PuzzleSummary } from "@/model/puzzle.ts";
-import { useAuth } from "@/app/auth.ts";
-import { OverflowMenu } from "@/app/overflow_menu.tsx";
+import { useAuth } from "@/hooks/auth.ts";
+import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import { definitions } from "@/definitions/index.ts";
 
 import { useBrowse, type BrowseQuery } from "./use_browse.ts";
+import Button from "@/components/ui/button/index.tsx";
 
 const DIFFICULTIES = ["trivial", "easy", "medium", "hard", "expert"];
 const VARIANTS = Object.keys(definitions).sort();
@@ -120,9 +121,9 @@ export default function CommunityPuzzles() {
                         <span>Tag</span>
                         <input value={tagText} maxLength={50} onChange={(e) => setTagText(e.target.value)} />
                     </label>
-                    <button type="submit" className="btn btn-sm">
+                    <Button size="sm" type="submit">
                         Filter
-                    </button>
+                    </Button>
                     <OverflowMenu
                         label="Filter by variant"
                         text={query.variant ? `Variant: ${query.variant}` : "Variant"}
@@ -157,16 +158,18 @@ export default function CommunityPuzzles() {
                         ]}
                     />
                     {filtered && (
-                        <button
+                        <Button
+                            size="sm"
+                            variant="ghost"
                             type="button"
-                            className="btn btn-sm btn-ghost"
+
                             onClick={() => {
                                 setQuery({ ...NONE, sort: query.sort });
                                 setTagText("");
                             }}
                         >
                             Clear filters
-                        </button>
+                        </Button>
                     )}
                 </form>
             )}
@@ -176,18 +179,18 @@ export default function CommunityPuzzles() {
             {browse?.status === "offline" && (
                 <p className="puzzles-notice puzzles-notice--quiet" role="status">
                     Community puzzles are not available right now.{" "}
-                    <button type="button" className="btn btn-sm btn-ghost" disabled={loading} onClick={fetched.retry}>
+                    <Button size="sm" variant="ghost" type="button" disabled={loading} onClick={fetched.retry}>
                         {loading ? "Trying…" : "Try again"}
-                    </button>
+                    </Button>
                 </p>
             )}
 
             {browse?.status === "error" && (
                 <p className="puzzles-notice" role="alert">
                     The server could not list puzzles: {browse.message}{" "}
-                    <button type="button" className="btn btn-sm" disabled={loading} onClick={fetched.retry}>
+                    <Button size="sm" type="button" disabled={loading} onClick={fetched.retry}>
                         {loading ? "Trying…" : "Try again"}
-                    </button>
+                    </Button>
                 </p>
             )}
 
@@ -211,14 +214,14 @@ export default function CommunityPuzzles() {
                     </div>
                     {browse.hasMore && (
                         <div className="puzzles-more">
-                            <button
+                            <Button
                                 type="button"
-                                className="btn"
+
                                 disabled={browse.loadingMore}
                                 onClick={fetched.loadMore}
                             >
                                 {browse.loadingMore ? "Loading…" : "Show more"}
-                            </button>
+                            </Button>
                             {browse.loadMoreFailed && <span role="alert"> Could not load more. Try again.</span>}
                         </div>
                     )}

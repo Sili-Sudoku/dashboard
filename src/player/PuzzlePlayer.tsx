@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import { Maximize, PartyPopper, Timer, ZoomIn, ZoomOut, Lock, Unlock } from "lucide-react";
 
 import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
-import { useSettings } from "@/app/use_settings.ts";
+import { useSettings } from "@/hooks/use_settings.ts";
 import type { CellId } from "@/runtime/geometry.ts";
 import Board, { type ZoomControls } from "@/renderer/Board.tsx";
-import type { MenuItem } from "@/app/overflow_menu.tsx";
-import { useMediaQuery } from "@/app/use_media_query.ts";
-import { usePageActionsSlot } from "@/app/page_header.ts";
+import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
+import { useMediaQuery } from "@/hooks/use_media_query.ts";
+import { usePageActionsSlot } from "@/hooks/page_header.ts";
 import { buildScene } from "@/renderer/scene.ts";
 import { createGeometry, regionKind } from "@/runtime/geometry.ts";
 

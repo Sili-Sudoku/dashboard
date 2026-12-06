@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AuthProvider } from "@/app/auth_provider.tsx";
-import { ToastViewport } from "@/app/toast_viewport.tsx";
-import { clearToasts } from "@/app/toast.ts";
+import { AuthProvider } from "@/hooks/auth_provider.tsx";
+import { ToastViewport } from "@/components/ui/toast/index.tsx";
+import { clearToasts } from "@/components/ui/toast/toast.ts";
 import Feedback from "./index.tsx";
 
 const ID = "AAAAAAAAAAAAAAAA";

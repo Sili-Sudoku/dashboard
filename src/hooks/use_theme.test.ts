@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
-import { useTheme } from "@/app/use_theme.ts";
+import { useTheme } from "@/hooks/use_theme.ts";
 
 const mockMatchMedia = (matches: boolean) => {
     const listeners = new Set<() => void>();
