@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import type { Problem } from "./load_puzzle.ts";
+import type { Problem } from "@/features/play/hooks/use_resolved_puzzle.ts";
 
 import "@/components/ui/error-boundary/style.css";
 

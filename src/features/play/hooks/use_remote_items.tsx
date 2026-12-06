@@ -8,7 +8,7 @@ import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
 import { forgetToken, readTokens } from "@/services/delete_tokens.ts";
 
-import type { Remote } from "./load_puzzle.ts";
+import type { Remote } from "@/features/play/hooks/use_resolved_puzzle.ts";
 
 /** Menu items for a puzzle that lives on the server: report it, and delete it if it is yours. */
 export function useRemoteItems(remote: Remote | undefined): MenuItem[] {

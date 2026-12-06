@@ -1,27 +1,23 @@
 import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
 import { parseSourceUrl, sourceHost } from "@/runtime/source_link.ts";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
-import { Braces, Copy, ExternalLink, MessageSquare, Share2, User, X } from "lucide-react";
 
-import { solve } from "@/runtime/solver.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
 import PuzzlePlayer from "@/features/player/index.tsx";
-import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
 import { usePageHeader, usePageActionsSlot } from "@/hooks/page_header.ts";
 
 import Feedback from "@/features/feedback/index.tsx";
-import { useResolvedPuzzle } from "./load_puzzle.ts";
-import { useRemoteItems } from "./remote_items.tsx";
-import Unavailable from "./unavailable.tsx";
+import { useResolvedPuzzle } from "./hooks/use_resolved_puzzle.ts";
+import { useFoundSolution } from "./hooks/use_found_solution.ts";
+import { useRemoteItems } from "./hooks/use_remote_items.tsx";
+import JsonPanel, { type JsonView } from "./components/json-panel/index.tsx";
+import PuzzleActions from "./components/puzzle-actions/index.tsx";
+import Unavailable from "./components/unavailable/index.tsx";
 import "./style.css";
-import Button from "@/components/ui/button/index.tsx";
-
-type JsonView = "off" | "artifact" | "compiled";
 
 /** `imported`: a SudokuPad import (route `/i/:ref`). It is private to this browser, so there is no share link and no
  *  JSON view, and nothing of it goes to the server. */
@@ -31,28 +27,7 @@ export default function Play({ imported = false }: { imported?: boolean }) {
     const [settings, setSetting] = useSettings();
     const resolved = useResolvedPuzzle(ref, imported);
     const { definition, remote } = resolved;
-    const [found, setFound] = useState<{ source: CompiledPuzzle; solution: NonNullable<CompiledPuzzle["solution"]> }>();
-
-    // A shared or imported puzzle may carry no solution, and Check needs one. Look for it here, and use it only
-    // when it is the single solution, as "correct" would mean nothing otherwise.
-    const unsolved = resolved.compiled && !resolved.compiled.solution ? resolved.compiled : undefined;
-    useEffect(() => {
-        if (!unsolved) return;
-        let stale = false;
-        void solve(unsolved).then((r) => {
-            if (!stale && r.status === "unique" && r.solution) setFound({ source: unsolved, solution: r.solution });
-        });
-        return () => {
-            stale = true;
-        };
-    }, [unsolved]);
-    const compiled = useMemo(
-        () =>
-            found && found.source === resolved.compiled
-                ? { ...found.source, solution: found.solution }
-                : resolved.compiled,
-        [found, resolved.compiled],
-    );
+    const compiled = useFoundSolution(resolved.compiled);
     const [copied, setCopied] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const [jsonView, setJsonView] = useState<JsonView>("off");
@@ -117,44 +92,20 @@ export default function Play({ imported = false }: { imported?: boolean }) {
 
     const jsonText = jsonView === "compiled" ? JSON.stringify(compiled, null, 2) : JSON.stringify(definition, null, 2);
 
-    // Nothing here is part of solving, so the header has one menu, not two buttons.
     const actions = (
-        <OverflowMenu
-            label="Puzzle actions"
-            items={[
-                ...(imported
-                    ? []
-                    : [{ label: "Share link", icon: <Share2 size={16} />, onSelect: () => void share() }]),
-                ...(source
-                    ? [
-                          {
-                              label: `Original puzzle (${sourceHost(source.href)})`,
-                              icon: <ExternalLink size={16} />,
-                              onSelect: askToLeave,
-                          },
-                      ]
-                    : []),
-                ...(imported
-                    ? []
-                    : [
-                          {
-                              label: jsonView === "off" ? "View JSON" : "Hide JSON",
-                              icon: <Braces size={16} />,
-                              onSelect: () => setJsonView((v) => (v === "off" ? "artifact" : "off")),
-                          },
-                      ]),
-                ...(owner ? [{ label: `Creator: ${owner}`, icon: <User size={16} />, onSelect: openProfile }] : []),
-                ...(remote
-                    ? [
-                          {
-                              label: feedbackFor === remote.id ? "Hide ratings and comments" : "Ratings and comments",
-                              icon: <MessageSquare size={16} />,
-                              onSelect: () => setFeedbackFor((v) => (v === remote.id ? undefined : remote.id)),
-                          },
-                      ]
-                    : []),
-                ...remoteItems,
-            ]}
+        <PuzzleActions
+            imported={imported}
+            sourceHref={source?.href}
+            owner={owner}
+            remote={remote}
+            jsonView={jsonView}
+            feedbackOpen={remote !== undefined && feedbackFor === remote.id}
+            extra={remoteItems}
+            onShare={() => void share()}
+            onLeave={askToLeave}
+            onToggleJson={() => setJsonView((v) => (v === "off" ? "artifact" : "off"))}
+            onOpenProfile={openProfile}
+            onToggleFeedback={() => remote && setFeedbackFor((v) => (v === remote.id ? undefined : remote.id))}
         />
     );
 
@@ -183,51 +134,13 @@ export default function Play({ imported = false }: { imported?: boolean }) {
 
             <div className="play-body">
                 {jsonView !== "off" && (
-                    <section className="play-json">
-                        <div className="pj-bar">
-                            <div className="pj-tabs">
-                                <Button
-                                    size="sm"
-                                    active={jsonView === "artifact"}
-                                    onClick={() => setJsonView("artifact")}
-                                >
-                                    Artifact (authored)
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    active={jsonView === "compiled"}
-                                    onClick={() => setJsonView("compiled")}
-                                >
-                                    Compiled (primitives that the runtime reads)
-                                </Button>
-                            </div>
-                            <div className="pj-bar-right">
-                                <Button
-                                    size="sm"
-
-                                    onClick={() => void copyText(jsonText, setCopied)}
-                                    title="Copy JSON"
-                                >
-                                    <Copy size={14} /> {copied ? "Copied" : "Copy"}
-                                </Button>
-                                <Button
-                                    size="sm"
-
-                                    onClick={() => setJsonView("off")}
-                                    title="Close"
-                                    aria-label="Close"
-                                >
-                                    <X size={14} />
-                                </Button>
-                            </div>
-                        </div>
-                        <p className="pj-note">
-                            {jsonView === "artifact"
-                                ? "The serializable puzzle definition. A URL, file, or database row holds this."
-                                : "After compile, the runtime expands definition references and resolves selectors. Each constraint is a primitive expression with a tag for its source."}
-                        </p>
-                        <pre>{jsonText}</pre>
-                    </section>
+                    <JsonPanel
+                        view={jsonView}
+                        text={jsonText}
+                        copied={copied}
+                        onView={setJsonView}
+                        onCopy={() => void copyText(jsonText, setCopied)}
+                    />
                 )}
 
                 {remote && feedbackFor === remote.id && (

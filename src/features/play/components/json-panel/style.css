@@ -1,0 +1,54 @@
+.play-json {
+    flex: 0 0 440px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+}
+
+@media (max-width: 900px) {
+    .play-json {
+        flex: 0 0 auto;
+    }
+}
+
+.pj-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.pj-tabs,
+.pj-bar-right {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.pj-note {
+    margin: 0;
+    padding: 0.5rem 0.8rem 0;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+}
+
+.play-json pre {
+    margin: 0;
+    padding: 0.8rem;
+    /* Fills the rest of the panel height and has no fixed height cap. .play-json is a side lane
+     * that stretches with the board (see .play-body above). It is not a block sized to its own
+     * content. */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    background: var(--code-bg);
+    color: var(--code-ink);
+}
