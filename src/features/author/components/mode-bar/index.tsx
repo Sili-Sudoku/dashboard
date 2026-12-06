@@ -1,5 +1,5 @@
 import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
-import { listAllPuzzles } from "@/puzzles/index.ts";
+import { listAllPuzzles } from "@/engine/puzzles/index.ts";
 import type { EditorMode } from "@/hooks/use_settings.ts";
 
 const EDITOR_TABS: { mode: EditorMode; label: string }[] = [

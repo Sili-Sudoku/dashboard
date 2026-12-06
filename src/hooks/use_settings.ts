@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { DEFAULT_MARK_COLORS, sanitizePalette } from "@/runtime/mark_colors.ts";
-import { SETTINGS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
+import { DEFAULT_MARK_COLORS, sanitizePalette } from "@/engine/runtime/mark_colors.ts";
+import { SETTINGS_FORMAT, decodeSaved, encodeSaved } from "@/engine/runtime/saved.ts";
 
 /**
  * The shared place for player preferences. It is one localStorage blob.

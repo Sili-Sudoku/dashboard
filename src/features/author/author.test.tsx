@@ -4,9 +4,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import Author from "@/features/author/index.tsx";
-import { demoMixed } from "@/puzzles/index.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
-import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
+import { demoMixed } from "@/engine/puzzles/index.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
+import { firstPuzzle } from "@/engine/puzzles/first_puzzle.ts";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { clearToasts } from "@/components/ui/toast/toast.ts";
 

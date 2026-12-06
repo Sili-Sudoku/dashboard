@@ -14,8 +14,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { evaluate } from "@/runtime/evaluate.ts";
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
+import { evaluate } from "@/engine/runtime/evaluate.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
 import { buildScene } from "@/components/board/scene.ts";
 import ShapeNode from "@/components/board/shape-node/index.tsx";
 

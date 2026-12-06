@@ -7,7 +7,7 @@
  * It also renders everything when the puzzle is small enough that no cell needs culling.
  */
 
-import type { Point } from "@/runtime/geometry.ts";
+import type { Point } from "@/engine/runtime/geometry.ts";
 import type { CellShape, Shape } from "@/components/board/scene.ts";
 
 /** A visible pixel rect in the coordinate space of `Scene` (absolute px). */

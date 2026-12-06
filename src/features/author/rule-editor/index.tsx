@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 
 import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 
-import { OPERATOR_SIGNATURES, signatureOf, type SlotSpec } from "@/authoring/operators.ts";
+import { OPERATOR_SIGNATURES, signatureOf, type SlotSpec } from "@/engine/authoring/operators.ts";
 import {
     addArg,
     argSpec,
@@ -14,7 +14,7 @@ import {
     removeArg,
     type Path,
     type RuleNode,
-} from "@/authoring/rule_tree.ts";
+} from "@/engine/authoring/rule_tree.ts";
 import type { RuleControls } from "@/features/author/hooks/use_visual_builder.ts";
 
 import "./style.css";

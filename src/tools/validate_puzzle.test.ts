@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { classicSudoku } from "@/puzzles/classic_sudoku.ts";
-import { largeDemo } from "@/puzzles/large_demo.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { classicSudoku } from "@/engine/puzzles/classic_sudoku.ts";
+import { largeDemo } from "@/engine/puzzles/large_demo.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 import { MAX_INPUT_BYTES, validatePuzzle } from "@/tools/validate_puzzle.ts";
 
 const json = (value: unknown) => JSON.stringify(value);

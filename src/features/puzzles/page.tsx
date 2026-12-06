@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import { listFixtures, listPuzzles } from "@/puzzles/index.ts";
+import { listFixtures, listPuzzles } from "@/engine/puzzles/index.ts";
 
 import ImportedPuzzles from "@/features/imported/index.ts";
 import BundledCard from "./components/bundled-card";

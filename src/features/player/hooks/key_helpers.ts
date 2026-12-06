@@ -1,4 +1,4 @@
-import type { Direction } from "@/runtime/geometry.ts";
+import type { Direction } from "@/engine/runtime/geometry.ts";
 
 export const ARROW_KEYS: Record<string, Direction> = {
     ArrowUp: "up",

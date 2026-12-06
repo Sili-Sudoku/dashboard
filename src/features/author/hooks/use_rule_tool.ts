@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import type { CellId } from "@/runtime/geometry.ts";
-import type { PuzzleDefinition, PuzzleRule } from "@/runtime/puzzle.ts";
-import { getAt, isComplete, setAt, toExpr, type Path, type RuleNode } from "@/authoring/rule_tree.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import type { PuzzleDefinition, PuzzleRule } from "@/engine/runtime/puzzle.ts";
+import { getAt, isComplete, setAt, toExpr, type Path, type RuleNode } from "@/engine/authoring/rule_tree.ts";
 
 import { DYNAMIC_TOOL, RULE_TOOL, type RuleControls } from "./visual_builder_types.ts";
 

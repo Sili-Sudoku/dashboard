@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import Button from "@/components/ui/button/index.tsx";
 import { PublishPanel } from "@/features/publish/index.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
 import type { ExportTarget, ImportFormat } from "../../hooks/use_author_interop.ts";
 import InteropMenu from "../interop-menu/index.tsx";

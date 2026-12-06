@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { definitions } from "@/definitions/index.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { listAllPuzzles } from "@/puzzles/index.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { listAllPuzzles } from "@/engine/puzzles/index.ts";
 import { renderThumbnailSvg } from "@/components/board/thumbnail.ts";
 
 const compiled = (def: Parameters<typeof compilePuzzle>[0]) => {

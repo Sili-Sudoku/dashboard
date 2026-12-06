@@ -1,4 +1,4 @@
-import { parseSegmentKey, type PenPoint } from "@/runtime/pen.ts";
+import { parseSegmentKey, type PenPoint } from "@/engine/runtime/pen.ts";
 import type { Scene } from "@/components/board/scene.ts";
 import ShapeNode from "@/components/board/shape-node/index.tsx";
 

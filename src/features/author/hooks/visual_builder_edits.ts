@@ -1,7 +1,7 @@
-import type { CellId } from "@/runtime/geometry.ts";
-import { isDefinitionRef, type PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import { isDefinitionRef, type PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 import { DYNAMIC_TOOL, FOG_TOOL, RULE_TOOL } from "./visual_builder_types.ts";
-import type { AuthoringField, AuthoringSchema, FieldValue } from "@/authoring/schema.ts";
+import type { AuthoringField, AuthoringSchema, FieldValue } from "@/engine/authoring/schema.ts";
 
 export const withoutRules = (def: PuzzleDefinition): PuzzleDefinition => {
     const copy = { ...def };

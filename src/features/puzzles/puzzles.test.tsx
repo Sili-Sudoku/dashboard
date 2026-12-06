@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import PuzzleList from "@/features/puzzles/index.ts";
-import { listFixtures, listPuzzles } from "@/puzzles/index.ts";
+import { listFixtures, listPuzzles } from "@/engine/puzzles/index.ts";
 
 afterEach(() => {
     cleanup();

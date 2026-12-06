@@ -10,12 +10,12 @@ import { ApiError, describeError, isOffline } from "@/services/fetch.ts";
 import * as puzzlesApi from "@/services/puzzles.ts";
 import { looksPublished } from "@/helpers/ids.ts";
 import type { PuzzleResponse, PuzzleSummary } from "@/model/puzzle.ts";
-import { definitions } from "@/definitions/index.ts";
+import { definitions } from "@/engine/definitions/index.ts";
 import { getImported } from "@/services/imported_library.ts";
-import { getPuzzle } from "@/puzzles/index.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import type { CompiledPuzzle, PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { decodePuzzle, parsePuzzle } from "@/runtime/serialization.ts";
+import { getPuzzle } from "@/engine/puzzles/index.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import type { CompiledPuzzle, PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
+import { decodePuzzle, parsePuzzle } from "@/engine/runtime/serialization.ts";
 
 export interface Remote {
     id: string;

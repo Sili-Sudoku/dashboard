@@ -4,11 +4,11 @@
  * from here), and nothing in the app sends them to a server. Another person, or another browser, cannot open one.
  * Publishing is not offered for them (it is only on the Author page, and an import never goes there).
  */
-import { definitions } from "@/definitions/index.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { IMPORTED_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { parsePuzzle } from "@/runtime/serialization.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { IMPORTED_FORMAT, decodeSaved, encodeSaved } from "@/engine/runtime/saved.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
+import { parsePuzzle } from "@/engine/runtime/serialization.ts";
 
 const PREFIX = "cpr:imported:";
 

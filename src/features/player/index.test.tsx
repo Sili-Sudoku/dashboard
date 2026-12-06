@@ -3,15 +3,15 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { definitions } from "@/definitions/index.ts";
-import { demoMixed } from "@/puzzles/demo_mixed.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
-import { statsStorageKey, type PuzzleStats } from "@/runtime/session.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { demoMixed } from "@/engine/puzzles/demo_mixed.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
+import { statsStorageKey, type PuzzleStats } from "@/engine/runtime/session.ts";
 import PuzzlePlayer from "@/features/player/index.tsx";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { clearToasts } from "@/components/ui/toast/toast.ts";
-import { STATS_FORMAT, decodeSaved } from "@/runtime/saved.ts";
+import { STATS_FORMAT, decodeSaved } from "@/engine/runtime/saved.ts";
 
 /** Key events must start inside the player, so tests dispatch from its root. */
 const root = () => document.querySelector(".puzzle-player")!;

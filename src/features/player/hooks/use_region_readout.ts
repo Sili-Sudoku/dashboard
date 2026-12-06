@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
-import { createGeometry, regionKind } from "@/runtime/geometry.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
+import { createGeometry, regionKind } from "@/engine/runtime/geometry.ts";
 import type { Scene } from "@/components/board/scene.ts";
 
 import { describeRegion, type ReadKind } from "../describe_cell.ts";

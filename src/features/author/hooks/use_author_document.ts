@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { parsePuzzle } from "@/runtime/serialization.ts";
-import { definitions } from "@/definitions/index.ts";
-import { demoMixed } from "@/puzzles/index.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { parsePuzzle } from "@/engine/runtime/serialization.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { demoMixed } from "@/engine/puzzles/index.ts";
 
 /** Parses and compiles the submitted text.
  *  A declared solution that conflicts with a constraint must still show to the user.

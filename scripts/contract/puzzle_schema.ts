@@ -1,5 +1,5 @@
-import { LIMITS } from "../../src/runtime/serialization.ts";
-import { PUZZLE_FORMAT_VERSION } from "../../src/runtime/puzzle.ts";
+import { LIMITS } from "../../src/engine/runtime/serialization.ts";
+import { PUZZLE_FORMAT_VERSION } from "../../src/engine/runtime/puzzle.ts";
 
 const cellId = { type: "string", pattern: "^(g\\d+/)?r\\d+c\\d+$" };
 const cellMap = { type: "object", additionalProperties: { type: "integer" }, propertyNames: cellId };

@@ -1,4 +1,9 @@
-import { isSchemaComplete, type AuthoringField, type AuthoringSchema, type FieldValue } from "@/authoring/schema.ts";
+import {
+    isSchemaComplete,
+    type AuthoringField,
+    type AuthoringSchema,
+    type FieldValue,
+} from "@/engine/authoring/schema.ts";
 import Button from "@/components/ui/button/index.tsx";
 
 /** The form of a definition that is being placed: its cell fields, its typed parameters, and the Add button. */

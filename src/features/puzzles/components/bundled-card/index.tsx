@@ -1,7 +1,7 @@
-import { describeGeometry } from "@/runtime/geometry.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { definitions } from "@/definitions/index.ts";
+import { describeGeometry } from "@/engine/runtime/geometry.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { definitions } from "@/engine/definitions/index.ts";
 import PuzzleCard from "@/components/ui/puzzle-card/index.tsx";
 
 const uniqueSources = (constraints: readonly { source: string }[]): string[] => [

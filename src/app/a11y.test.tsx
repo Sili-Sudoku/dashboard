@@ -6,7 +6,7 @@ import axe from "axe-core";
 
 import AppRouter from "@/app/router.tsx";
 import { preloadPages } from "@/app/pages.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 
 beforeAll(preloadPages);
 

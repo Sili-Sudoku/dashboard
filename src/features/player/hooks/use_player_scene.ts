@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
 import { buildScene } from "@/components/board/scene.ts";
-import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
+import type { CompiledPuzzle, VisualObject } from "@/engine/runtime/puzzle.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
 
-import type { PuzzleSession } from "@/runtime/session.ts";
+import type { PuzzleSession } from "@/engine/runtime/session.ts";
 
 /** The scene that the board draws: the puzzle, the state of the session, and the extras of the caller. */
 export const usePlayerScene = (

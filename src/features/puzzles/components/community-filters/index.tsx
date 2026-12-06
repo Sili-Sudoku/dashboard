@@ -1,6 +1,6 @@
 import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import Button from "@/components/ui/button/index.tsx";
-import { definitions } from "@/definitions/index.ts";
+import { definitions } from "@/engine/definitions/index.ts";
 import { NONE } from "../../hooks/use_community.ts";
 import type { BrowseQuery } from "../../hooks/use_browse.ts";
 

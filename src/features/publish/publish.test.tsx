@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth_provider.tsx";
 import { readTokens } from "@/services/delete_tokens.ts";
 import PublishPanel from "@/features/publish/publish_panel.tsx";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 
 const json = (status: number, body?: unknown) =>
     new Response(body === undefined ? null : JSON.stringify(body), {

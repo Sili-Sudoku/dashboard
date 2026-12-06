@@ -7,12 +7,12 @@
  * It knows "path", "circle", "line", "cage" (an outline around a cell set), and so on.
  */
 
-import type { BoardLine, CellId, Geometry, Point } from "@/runtime/geometry.ts";
-import { createGeometry } from "@/runtime/geometry.ts";
-import type { CompiledPuzzle, PatternName, PointRef, VisualObject, VisualStyle } from "@/runtime/puzzle.ts";
-import type { EvaluationResult } from "@/runtime/evaluate.ts";
-import { MARK_COLOR_COUNT, resolveMarkColor } from "@/runtime/mark_colors.ts";
-import { parsePointKey, parseSegmentKey, type PenState } from "@/runtime/pen.ts";
+import type { BoardLine, CellId, Geometry, Point } from "@/engine/runtime/geometry.ts";
+import { createGeometry } from "@/engine/runtime/geometry.ts";
+import type { CompiledPuzzle, PatternName, PointRef, VisualObject, VisualStyle } from "@/engine/runtime/puzzle.ts";
+import type { EvaluationResult } from "@/engine/runtime/evaluate.ts";
+import { MARK_COLOR_COUNT, resolveMarkColor } from "@/engine/runtime/mark_colors.ts";
+import { parsePointKey, parseSegmentKey, type PenState } from "@/engine/runtime/pen.ts";
 
 export interface SceneInput {
     puzzle: CompiledPuzzle;

@@ -1,7 +1,7 @@
-import { definitions } from "@/definitions/index.ts";
-import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { firstPuzzle } from "@/engine/puzzles/first_puzzle.ts";
 import { THUMBNAIL_PALETTE, renderThumbnailSvg } from "@/components/board/thumbnail.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
 
 /** Keeps every `var(--token)` as it is, so the drawing follows the theme of the page (the PNG thumbnail does not). */
 const LIVE_PALETTE = Object.fromEntries(Object.keys(THUMBNAIL_PALETTE).map((name) => [name, `var(--${name})`]));

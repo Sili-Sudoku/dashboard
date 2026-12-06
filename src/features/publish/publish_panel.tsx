@@ -1,4 +1,4 @@
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
 import Published from "./components/published";
 import PublishFormView from "./components/publish-form";

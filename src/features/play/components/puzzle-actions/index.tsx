@@ -1,7 +1,7 @@
 import { Braces, ExternalLink, MessageSquare, Share2, User } from "lucide-react";
 
 import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
-import { sourceHost } from "@/runtime/source_link.ts";
+import { sourceHost } from "@/engine/runtime/source_link.ts";
 import type { Remote } from "@/features/play/hooks/use_resolved_puzzle.ts";
 
 import type { JsonView } from "../json-panel/index.tsx";

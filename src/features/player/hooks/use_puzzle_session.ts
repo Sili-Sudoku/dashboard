@@ -9,8 +9,8 @@ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "r
 
 import { getSettings } from "@/hooks/use_settings.ts";
 import { dismissToastByKey, toast } from "@/components/ui/toast/toast.ts";
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
-import { PuzzleSession } from "@/runtime/session.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
+import { PuzzleSession } from "@/engine/runtime/session.ts";
 
 import { useKeyboardInput } from "./use_keyboard_input.ts";
 import { useSolveTimer } from "./use_solve_timer.ts";

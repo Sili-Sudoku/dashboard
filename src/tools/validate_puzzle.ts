@@ -2,10 +2,10 @@
  * The check behind the `validate-puzzle` command. The API runs the command as a separate process.
  * One engine decides what a valid puzzle is, so the server has no solver of its own.
  */
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { parsePuzzle } from "@/runtime/serialization.ts";
-import { solve } from "@/runtime/solver.ts";
-import { definitions } from "@/definitions/index.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { parsePuzzle } from "@/engine/runtime/serialization.ts";
+import { solve } from "@/engine/runtime/solver.ts";
+import { definitions } from "@/engine/definitions/index.ts";
 
 export interface Verdict {
     valid: boolean;

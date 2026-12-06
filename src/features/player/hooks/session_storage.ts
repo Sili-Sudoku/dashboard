@@ -1,5 +1,5 @@
-import { sanitizePen } from "@/runtime/pen.ts";
-import { PROGRESS_FORMAT, PEN_FORMAT, STATS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
+import { sanitizePen } from "@/engine/runtime/pen.ts";
+import { PROGRESS_FORMAT, PEN_FORMAT, STATS_FORMAT, decodeSaved, encodeSaved } from "@/engine/runtime/saved.ts";
 import {
     PuzzleSession,
     penStorageKey,
@@ -7,7 +7,7 @@ import {
     statsStorageKey,
     type ProgressSnapshot,
     type PuzzleStats,
-} from "@/runtime/session.ts";
+} from "@/engine/runtime/session.ts";
 
 /** The progress, the pen layer, and the stats of a puzzle in the local storage of the browser. */
 export const readProgress = (id: string): ProgressSnapshot | undefined => {

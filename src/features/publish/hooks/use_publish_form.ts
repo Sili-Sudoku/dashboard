@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 import { toast } from "@/components/ui/toast/toast.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { solve, type SolveResult } from "@/runtime/solver.ts";
-import { parseSourceUrl } from "@/runtime/source_link.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { definitions } from "@/definitions/index.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { solve, type SolveResult } from "@/engine/runtime/solver.ts";
+import { parseSourceUrl } from "@/engine/runtime/source_link.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
+import { definitions } from "@/engine/definitions/index.ts";
 
 /**
  * The credit fields and the uniqueness check of the publish step.

@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import type { CellId } from "@/runtime/geometry.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
 import type { Scene } from "@/components/board/scene.ts";
 import BoardSvg from "@/components/board/board-svg/index.tsx";
 import ZoomFooter from "@/components/board/zoom-footer/index.tsx";

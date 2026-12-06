@@ -1,10 +1,10 @@
 import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
-import { parseSourceUrl, sourceHost } from "@/runtime/source_link.ts";
+import { parseSourceUrl, sourceHost } from "@/engine/runtime/source_link.ts";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { encodePuzzle } from "@/runtime/serialization.ts";
+import { encodePuzzle } from "@/engine/runtime/serialization.ts";
 import PuzzlePlayer from "@/features/player/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
 import { useSettings } from "@/hooks/use_settings.ts";

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { miniSudoku } from "../src/puzzles/mini_sudoku.ts";
+import { miniSudoku } from "../src/engine/puzzles/mini_sudoku.ts";
 
 // What the jsdom tests cannot see: real layout, SVG, touch size and the service worker.
 

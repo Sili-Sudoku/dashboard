@@ -2,8 +2,8 @@ import { X } from "lucide-react";
 
 import Button from "@/components/ui/button/index.tsx";
 import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
-import { AUTHORING_SCHEMAS, type AuthoringSchema } from "@/authoring/schema.ts";
-import { isDefinitionRef, type PuzzleDefinition } from "@/runtime/puzzle.ts";
+import { AUTHORING_SCHEMAS, type AuthoringSchema } from "@/engine/authoring/schema.ts";
+import { isDefinitionRef, type PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 import {
     DYNAMIC_TOOL,
     FOG_TOOL,

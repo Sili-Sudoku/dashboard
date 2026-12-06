@@ -1,8 +1,8 @@
 import { PartyPopper } from "lucide-react";
 
 import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
-import type { PuzzleSession } from "@/runtime/session.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
+import type { PuzzleSession } from "@/engine/runtime/session.ts";
 
 import NumberPad from "../number-pad";
 import Controls from "../controls";

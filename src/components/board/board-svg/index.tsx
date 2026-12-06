@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import type { CellId } from "@/runtime/geometry.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
 import type { Scene } from "@/components/board/scene.ts";
 import CellOverlays from "@/components/board/cell-overlays/index.tsx";
 import CellTones from "@/components/board/cell-tones/index.tsx";

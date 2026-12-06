@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
 import { getSettings, useSettings } from "@/hooks/use_settings.ts";
-import { DEFAULT_MARK_COLORS, sanitizePalette } from "@/runtime/mark_colors.ts";
-import { SETTINGS_FORMAT, decodeSaved } from "@/runtime/saved.ts";
+import { DEFAULT_MARK_COLORS, sanitizePalette } from "@/engine/runtime/mark_colors.ts";
+import { SETTINGS_FORMAT, decodeSaved } from "@/engine/runtime/saved.ts";
 
 afterEach(() => {
     localStorage.clear();

@@ -1,8 +1,8 @@
 import { CircleDot, CornerUpLeft, Eraser, Hash, Palette, PenLine } from "lucide-react";
 
 import { cornerSlot } from "@/components/board/corner_slot.ts";
-import { BACKGROUND_MARK_INDEX, resolveMarkColor } from "@/runtime/mark_colors.ts";
-import type { InputMode } from "@/runtime/session.ts";
+import { BACKGROUND_MARK_INDEX, resolveMarkColor } from "@/engine/runtime/mark_colors.ts";
+import type { InputMode } from "@/engine/runtime/session.ts";
 
 import "./style.css";
 import Button from "@/components/ui/button/index.tsx";

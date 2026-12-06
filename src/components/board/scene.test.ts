@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createGeometry } from "@/runtime/geometry.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { evaluate, lookupFromRecord } from "@/runtime/evaluate.ts";
-import { definitions } from "@/definitions/index.ts";
-import { demoMixed } from "@/puzzles/demo_mixed.ts";
+import { createGeometry } from "@/engine/runtime/geometry.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { evaluate, lookupFromRecord } from "@/engine/runtime/evaluate.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { demoMixed } from "@/engine/puzzles/demo_mixed.ts";
 import { buildScene, cageOutline, describeObject, resolvePointRef, type SceneInput } from "@/components/board/scene.ts";
 
 const geo = createGeometry({ type: "grid", width: 9, height: 9 });

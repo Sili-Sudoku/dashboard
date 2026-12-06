@@ -1,6 +1,6 @@
 import type { MutableRefObject } from "react";
 
-import type { InputMode, PuzzleSession } from "@/runtime/session.ts";
+import type { InputMode, PuzzleSession } from "@/engine/runtime/session.ts";
 
 import type { DigitEntry } from "./digit_entry.ts";
 import { ARROW_KEYS, digitFromCode, isActivatable, isBoardFocused } from "./key_helpers.ts";

@@ -5,8 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 
 import AppRouter from "@/app/router.tsx";
 import { preloadPages } from "@/app/pages.ts";
-import { encodePuzzle } from "@/runtime/serialization.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { encodePuzzle } from "@/engine/runtime/serialization.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 
 beforeAll(preloadPages);
 

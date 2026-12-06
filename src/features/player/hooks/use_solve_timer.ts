@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { SOLVED_EVENT } from "@/runtime/session_types.ts";
-import type { PuzzleSession } from "@/runtime/session.ts";
+import { SOLVED_EVENT } from "@/engine/runtime/session_types.ts";
+import type { PuzzleSession } from "@/engine/runtime/session.ts";
 
 import { readStats, writeStats } from "./session_storage.ts";
 

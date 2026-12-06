@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import NumberPad from "@/features/player/components/number-pad";
-import { DEFAULT_MARK_COLORS } from "@/runtime/mark_colors.ts";
-import type { InputMode } from "@/runtime/session.ts";
+import { DEFAULT_MARK_COLORS } from "@/engine/runtime/mark_colors.ts";
+import type { InputMode } from "@/engine/runtime/session.ts";
 
 afterEach(cleanup);
 

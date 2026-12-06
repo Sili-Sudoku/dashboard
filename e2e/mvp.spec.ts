@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { miniSudoku } from "../src/puzzles/mini_sudoku.ts";
-import { encodePuzzle } from "../src/runtime/serialization.ts";
+import { miniSudoku } from "../src/engine/puzzles/mini_sudoku.ts";
+import { encodePuzzle } from "../src/engine/runtime/serialization.ts";
 
 // One test for each phase of the MVP, in order, and one with the API blocked. They share one API and
 // run one after the other: each phase uses what the one before made.

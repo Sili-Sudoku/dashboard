@@ -1,6 +1,6 @@
 import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from "react";
 
-import type { CellId } from "@/runtime/geometry.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
 import { cellsAreNeighbours, cellsTouchDiagonally, isNearCorner } from "@/components/board/board_math.ts";
 
 /** The pointer is close to both an x edge and a y edge of its cell. A bare DOM with no layout never is. */

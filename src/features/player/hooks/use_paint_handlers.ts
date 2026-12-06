@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import type { CellId } from "@/runtime/geometry.ts";
-import type { PuzzleSession } from "@/runtime/session.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import type { PuzzleSession } from "@/engine/runtime/session.ts";
 
 /** The handlers that the board calls for a click or a drag. They are stable functions,
  *  because the board skips a cell whose props did not change. */

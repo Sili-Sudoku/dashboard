@@ -1,7 +1,12 @@
 import { useState } from "react";
 
-import type { CellId } from "@/runtime/geometry.ts";
-import { isDefinitionRef, type ConstraintSpec, type PuzzleDefinition, type VisualObject } from "@/runtime/puzzle.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import {
+    isDefinitionRef,
+    type ConstraintSpec,
+    type PuzzleDefinition,
+    type VisualObject,
+} from "@/engine/runtime/puzzle.ts";
 
 import { useFogTool } from "./use_fog_tool.ts";
 import { usePlacingTool } from "./use_placing_tool.ts";

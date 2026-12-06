@@ -5,9 +5,9 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import Play from "@/features/play/index.tsx";
 import { clearToasts, getToasts } from "@/components/ui/toast/toast.ts";
-import { encodePuzzle } from "@/runtime/serialization.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { encodePuzzle } from "@/engine/runtime/serialization.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 
 const openMenuItem = (name: RegExp) => {
     fireEvent.click(screen.getByRole("button", { name: "Puzzle actions" }));

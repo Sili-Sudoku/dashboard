@@ -5,8 +5,8 @@
  */
 import * as historyApi from "@/services/history.ts";
 import { looksPublished } from "@/helpers/ids.ts";
-import { STATS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
-import { statsStorageKey, type PuzzleStats } from "@/runtime/session_types.ts";
+import { STATS_FORMAT, decodeSaved, encodeSaved } from "@/engine/runtime/saved.ts";
+import { statsStorageKey, type PuzzleStats } from "@/engine/runtime/session_types.ts";
 
 /** A window event after a sync run finished, so an open History page can show the new rows. */
 export const SYNCED_EVENT = "cpr:history-synced";
@@ -63,7 +63,7 @@ export const localSolves = (isKnown: (remoteId: string) => boolean): LocalSolve[
 
 /** Ids the server accepts that are not bundled puzzles: published puzzles. Bundled ids come from the registry. */
 export const loadKnown = async (): Promise<(remoteId: string) => boolean> => {
-    const { getPuzzle } = await import("@/puzzles/index.ts");
+    const { getPuzzle } = await import("@/engine/puzzles/index.ts");
     return (remoteId) => looksPublished(remoteId) || getPuzzle(remoteId) !== undefined;
 };
 

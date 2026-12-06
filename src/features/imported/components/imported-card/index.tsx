@@ -1,6 +1,6 @@
 import Button from "@/components/ui/button/index.tsx";
 import PuzzleCard from "@/components/ui/puzzle-card/index.tsx";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
 // After the card, so the rules of this variant come after the rules of the card.
 import "../../style.css";

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 import PuzzlePlayer from "@/features/player/index.tsx";
-import type { CellId } from "@/runtime/geometry.ts";
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
 
 import type { useVisualBuilder } from "../../hooks/use_visual_builder.ts";
 

@@ -9,7 +9,7 @@ vi.mock("@/services/puzzles.ts", async (original) => ({
 }));
 
 const importSudokuPad = vi.fn();
-vi.mock("@/interop/sudokupad.ts", () => ({
+vi.mock("@/engine/interop/sudokupad.ts", () => ({
     extractSudokuPadId: (s: string) => (s.startsWith("https://sudokupad.app/") ? s.slice(22) : null),
     importSudokuPad: (data: string, opts?: unknown) => importSudokuPad(data, opts),
 }));

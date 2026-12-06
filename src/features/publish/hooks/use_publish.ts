@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { describeError, isOffline } from "@/services/fetch.ts";
 import * as puzzlesApi from "@/services/puzzles.ts";
 import type { Verdict } from "@/model/puzzle.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 import { saveToken } from "@/services/delete_tokens.ts";
 
 export type PublishState =

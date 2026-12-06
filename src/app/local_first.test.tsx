@@ -9,9 +9,9 @@ import AppRouter from "@/app/router.tsx";
 import { preloadPages } from "@/app/pages.ts";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { clearToasts } from "@/components/ui/toast/toast.ts";
-import { encodePuzzle } from "@/runtime/serialization.ts";
-import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { encodePuzzle } from "@/engine/runtime/serialization.ts";
+import { firstPuzzle } from "@/engine/puzzles/first_puzzle.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 
 beforeAll(preloadPages);
 

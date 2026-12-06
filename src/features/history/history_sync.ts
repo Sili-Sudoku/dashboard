@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { useAuth } from "@/hooks/auth.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
-import { SOLVED_EVENT } from "@/runtime/session_types.ts";
+import { SOLVED_EVENT } from "@/engine/runtime/session_types.ts";
 
 import { SYNCED_EVENT, forgetSent, pull, push } from "./sync.ts";
 

@@ -1,6 +1,6 @@
 import { describeError, isOffline } from "@/services/fetch.ts";
 import { fetchSudokuPad } from "@/services/puzzles.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
 export type Imported = { puzzle: PuzzleDefinition; warnings: readonly string[] };
 
@@ -14,7 +14,7 @@ const PASTE_INSTEAD =
  * instead, so import still works offline.
  */
 export const importSudokuPadLocal = async (pasted: string): Promise<Imported | Error> => {
-    const { extractSudokuPadId, importSudokuPad } = await import("@/interop/sudokupad.ts");
+    const { extractSudokuPadId, importSudokuPad } = await import("@/engine/interop/sudokupad.ts");
     const id = extractSudokuPadId(pasted);
     if (!id) return importSudokuPad(pasted);
     try {

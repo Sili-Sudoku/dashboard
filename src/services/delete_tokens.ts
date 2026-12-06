@@ -3,7 +3,7 @@
  * Keeping it here lets the owner delete the puzzle later, or attach it to an account after signing in.
  * A token is a secret: it is never sent anywhere except in the header of a delete or claim request.
  */
-import { TOKENS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
+import { TOKENS_FORMAT, decodeSaved, encodeSaved } from "@/engine/runtime/saved.ts";
 
 const KEY = "cpr:delete-tokens";
 

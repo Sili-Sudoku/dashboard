@@ -1,6 +1,6 @@
 /** Pure helpers of the board: cell neighbour tests, viewport culling and note sizing. */
 
-import type { CellId } from "@/runtime/geometry.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
 import type { Scene } from "@/components/board/scene.ts";
 import {
     cellInViewport,

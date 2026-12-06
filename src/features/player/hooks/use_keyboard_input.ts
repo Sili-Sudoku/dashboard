@@ -1,8 +1,8 @@
 import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
-import type { InputMode, PuzzleSession } from "@/runtime/session.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
+import type { InputMode, PuzzleSession } from "@/engine/runtime/session.ts";
 
 import { createDigitEntry } from "./digit_entry.ts";
 import { handleKeyDown } from "./handle_key.ts";

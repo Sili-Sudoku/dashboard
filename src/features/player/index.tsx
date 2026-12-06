@@ -2,9 +2,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Timer } from "lucide-react";
 
-import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
+import type { CompiledPuzzle, VisualObject } from "@/engine/runtime/puzzle.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
-import type { CellId } from "@/runtime/geometry.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
 import Board, { type ZoomControls } from "@/components/board/index.tsx";
 import { useMediaQuery } from "@/hooks/use_media_query.ts";
 import { usePageActionsSlot } from "@/hooks/page_header.ts";

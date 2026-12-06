@@ -1,6 +1,6 @@
 import { memo, type PointerEvent as ReactPointerEvent } from "react";
 
-import type { CellId } from "@/runtime/geometry.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
 import type { CellShape, Scene } from "@/components/board/scene.ts";
 
 interface CellBackgroundProps {

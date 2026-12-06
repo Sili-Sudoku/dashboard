@@ -9,7 +9,7 @@ import { AuthProvider } from "@/hooks/auth_provider.tsx";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { clearToasts } from "@/components/ui/toast/toast.ts";
 import { saveToken, readTokens } from "@/services/delete_tokens.ts";
-import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
+import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 
 beforeAll(preloadPages);
 

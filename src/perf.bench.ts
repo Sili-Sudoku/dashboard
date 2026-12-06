@@ -4,10 +4,10 @@
  * optimizations should compare against these numbers and not guess. Run with `npm run bench`. */
 
 import { bench, describe } from "vitest";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { definitions } from "@/definitions/index.ts";
-import { PuzzleSession } from "@/runtime/session.ts";
-import { largeDemo } from "@/puzzles/large_demo.ts";
+import { compilePuzzle } from "@/engine/runtime/compile.ts";
+import { definitions } from "@/engine/definitions/index.ts";
+import { PuzzleSession } from "@/engine/runtime/session.ts";
+import { largeDemo } from "@/engine/puzzles/large_demo.ts";
 import { buildScene } from "@/components/board/scene.ts";
 import { cellInViewport, expandViewport } from "@/components/board/virtualize.ts";
 

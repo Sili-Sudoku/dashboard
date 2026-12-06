@@ -1,4 +1,4 @@
-import { parseGridCellId } from "@/runtime/geometry.ts";
+import { parseGridCellId } from "@/engine/runtime/geometry.ts";
 import type { CellShape } from "@/components/board/scene.ts";
 
 /**

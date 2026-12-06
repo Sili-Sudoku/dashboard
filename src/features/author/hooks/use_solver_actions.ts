@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import { toast } from "@/components/ui/toast/toast.ts";
-import { encodePuzzle } from "@/runtime/serialization.ts";
-import { solve, type SolveResult } from "@/runtime/solver.ts";
+import { encodePuzzle } from "@/engine/runtime/serialization.ts";
+import { solve, type SolveResult } from "@/engine/runtime/solver.ts";
 
 import type { Built } from "./use_author_document.ts";
 

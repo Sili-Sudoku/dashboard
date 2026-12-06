@@ -15,7 +15,7 @@ export type State =
 
 /** Bundled puzzles have no title on the server, so the app looks it up in its own list. */
 const withLocalTitles = async (items: HistoryEntry[]): Promise<Record<string, string>> => {
-    const { getPuzzle } = await import("@/puzzles/index.ts");
+    const { getPuzzle } = await import("@/engine/puzzles/index.ts");
     const titles: Record<string, string> = {};
     for (const e of items) {
         const title = e.title ?? getPuzzle(e.puzzleId)?.metadata.title;

@@ -1,15 +1,15 @@
 import { useState } from "react";
 
-import { createGeometry, type CellId } from "@/runtime/geometry.ts";
-import { isDefinitionRef, type PuzzleDefinition, type VisualObject } from "@/runtime/puzzle.ts";
-import { definitions } from "@/definitions/index.ts";
+import { createGeometry, type CellId } from "@/engine/runtime/geometry.ts";
+import { isDefinitionRef, type PuzzleDefinition, type VisualObject } from "@/engine/runtime/puzzle.ts";
+import { definitions } from "@/engine/definitions/index.ts";
 import {
     buildConstraintParams,
     cellFieldsOf,
     isSchemaComplete,
     type AuthoringSchema,
     type FieldValue,
-} from "@/authoring/schema.ts";
+} from "@/engine/authoring/schema.ts";
 
 import { applySelectionToField, isGlobalPlaced } from "./visual_builder_edits.ts";
 

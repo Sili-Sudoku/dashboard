@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { toast } from "@/components/ui/toast/toast.ts";
 import { listImported, removeImported, saveImported } from "@/services/imported_library.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
 import { importSudokuPadLocal } from "../import_sudokupad.ts";
 

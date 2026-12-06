@@ -1,5 +1,5 @@
-import { GridGeometry, describeGeometry } from "@/runtime/geometry.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import { GridGeometry, describeGeometry } from "@/engine/runtime/geometry.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
 import DimInput from "../dim-input/index.tsx";
 

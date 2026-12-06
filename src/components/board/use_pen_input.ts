@@ -1,6 +1,6 @@
 import { useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
 
-import { snapToLattice, strokeSegments, type PenPoint } from "@/runtime/pen.ts";
+import { snapToLattice, strokeSegments, type PenPoint } from "@/engine/runtime/pen.ts";
 import type { Scene } from "@/components/board/scene.ts";
 import type { ViewportRect } from "@/components/board/virtualize.ts";
 

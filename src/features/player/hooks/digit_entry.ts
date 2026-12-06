@@ -1,4 +1,4 @@
-import type { PuzzleSession } from "@/runtime/session.ts";
+import type { PuzzleSession } from "@/engine/runtime/session.ts";
 
 /** Does a *different*, longer domain value start with the digits of `prefix`?
  *  That is: can one more keypress extend `prefix` into a different, valid value? */

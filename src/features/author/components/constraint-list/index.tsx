@@ -1,9 +1,14 @@
 import { Palette, X } from "lucide-react";
 
-import { summarizeConstraint } from "@/authoring/schema.ts";
-import { describeExpr } from "@/authoring/rule_tree.ts";
-import { isDefinitionRef, type ConstraintSpec, type PuzzleDefinition, type PuzzleRule } from "@/runtime/puzzle.ts";
-import { drawsObjects } from "@/authoring/style_override.ts";
+import { summarizeConstraint } from "@/engine/authoring/schema.ts";
+import { describeExpr } from "@/engine/authoring/rule_tree.ts";
+import {
+    isDefinitionRef,
+    type ConstraintSpec,
+    type PuzzleDefinition,
+    type PuzzleRule,
+} from "@/engine/runtime/puzzle.ts";
+import { drawsObjects } from "@/engine/authoring/style_override.ts";
 import StyleEditor from "@/features/author/style-editor/index.tsx";
 
 /** One line for a dynamic rule: its name, its condition, and its effect. */

@@ -1,14 +1,14 @@
 import { useState } from "react";
 
 import { toast } from "@/components/ui/toast/toast.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 import {
     encodeFPuzzlesShareLink,
     encodeSudokuPadShareLink,
     exportFPuzzles,
     importFPuzzles,
-} from "@/interop/fpuzzles.ts";
-import { encodeSudokuMakerShareLink, exportSudokuMaker, importSudokuMaker } from "@/interop/sudokumaker.ts";
+} from "@/engine/interop/fpuzzles.ts";
+import { encodeSudokuMakerShareLink, exportSudokuMaker, importSudokuMaker } from "@/engine/interop/sudokumaker.ts";
 import type { ImportDialogProps } from "@/features/imported/index.ts";
 
 export type ImportFormat = "fpuzzles" | "sudokumaker";

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 
 import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
-import { readOverride, withOverride } from "@/authoring/style_override.ts";
-import { PATTERNS, type PatternName } from "@/runtime/puzzle.ts";
+import { readOverride, withOverride } from "@/engine/authoring/style_override.ts";
+import { PATTERNS, type PatternName } from "@/engine/runtime/puzzle.ts";
 
 import "./style.css";
 import Button from "@/components/ui/button/index.tsx";

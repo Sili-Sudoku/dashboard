@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 
 import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 
-import type { PuzzleRule } from "@/runtime/puzzle.ts";
+import type { PuzzleRule } from "@/engine/runtime/puzzle.ts";
 import { Slot } from "@/features/author/rule-editor/index.tsx";
 import type { RuleControls } from "@/features/author/hooks/use_visual_builder.ts";
 import Button from "@/components/ui/button/index.tsx";

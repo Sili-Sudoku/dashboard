@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { solve } from "@/runtime/solver.ts";
-import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
+import { solve } from "@/engine/runtime/solver.ts";
+import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
 
 /** A shared or imported puzzle may carry no solution, and Check needs one. Look for it here, and use it only
  *  when it is the single solution, as "correct" would mean nothing otherwise. */

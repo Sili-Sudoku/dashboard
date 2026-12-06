@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 
 import { useSettings, type EditorMode } from "@/hooks/use_settings.ts";
-import { solutionViolations } from "@/runtime/compile.ts";
-import type { CellId } from "@/runtime/geometry.ts";
-import { listAllPuzzles } from "@/puzzles/index.ts";
+import { solutionViolations } from "@/engine/runtime/compile.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import { listAllPuzzles } from "@/engine/puzzles/index.ts";
 import VisualBuilder from "@/features/author/visual-builder/index.tsx";
 import { ImportDialog } from "@/features/imported/index.ts";
 import { usePageHeader } from "@/hooks/page_header.ts";

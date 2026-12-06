@@ -8,8 +8,8 @@ import { preloadPages } from "@/app/pages.ts";
 import { AuthProvider } from "@/hooks/auth_provider.tsx";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { clearToasts } from "@/components/ui/toast/toast.ts";
-import { SETTINGS_FORMAT, STATS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
-import { SOLVED_EVENT } from "@/runtime/session_types.ts";
+import { SETTINGS_FORMAT, STATS_FORMAT, decodeSaved, encodeSaved } from "@/engine/runtime/saved.ts";
+import { SOLVED_EVENT } from "@/engine/runtime/session_types.ts";
 
 beforeAll(preloadPages);
 

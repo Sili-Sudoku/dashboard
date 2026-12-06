@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { isDefinitionRef, type PuzzleDefinition } from "@/runtime/puzzle.ts";
+import { isDefinitionRef, type PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 import DynamicRuleEditor from "@/features/author/dynamic-rule-editor/index.tsx";
 import RuleEditor from "@/features/author/rule-editor/index.tsx";
 import type { VisualBuilderState } from "@/features/author/hooks/use_visual_builder.ts";

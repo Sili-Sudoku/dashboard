@@ -1,4 +1,4 @@
-import type { SolveResult } from "@/runtime/solver.ts";
+import type { SolveResult } from "@/engine/runtime/solver.ts";
 import Button from "@/components/ui/button/index.tsx";
 
 import "./style.css";

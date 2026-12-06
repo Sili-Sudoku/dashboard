@@ -1,7 +1,7 @@
-import type { CellId } from "@/runtime/geometry.ts";
-import type { ConstraintSpec, PuzzleDefinition, PuzzleRule, VisualObject } from "@/runtime/puzzle.ts";
-import type { AuthoringField, AuthoringSchema, FieldValue } from "@/authoring/schema.ts";
-import type { Path, RuleNode } from "@/authoring/rule_tree.ts";
+import type { CellId } from "@/engine/runtime/geometry.ts";
+import type { ConstraintSpec, PuzzleDefinition, PuzzleRule, VisualObject } from "@/engine/runtime/puzzle.ts";
+import type { AuthoringField, AuthoringSchema, FieldValue } from "@/engine/authoring/schema.ts";
+import type { Path, RuleNode } from "@/engine/authoring/rule_tree.ts";
 
 /** The undo history of the page holds the list of pinned tools. The hook only reports changes to it. */
 export interface Toolbox {
