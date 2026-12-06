@@ -6,7 +6,7 @@ import * as puzzlesApi from "@/services/puzzles.ts";
 import { useAuth } from "@/hooks/auth.ts";
 import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
-import { forgetToken, readTokens } from "@/features/publish/index.ts";
+import { forgetToken, readTokens } from "@/services/delete_tokens.ts";
 
 import type { Remote } from "./load_puzzle.ts";
 

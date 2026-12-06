@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { ApiError } from "@/services/fetch.ts";
 import * as puzzlesApi from "@/services/puzzles.ts";
 import { toast } from "@/components/ui/toast/toast.ts";
-import { forgetToken, readTokens } from "@/features/publish/index.ts";
+import { forgetToken, readTokens } from "@/services/delete_tokens.ts";
 import Button from "@/components/ui/button/index.tsx";
 
 /** Puzzles that this browser published signed out can be attached to the account. The delete token is the proof. */

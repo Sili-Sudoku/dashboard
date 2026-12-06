@@ -8,7 +8,7 @@ import { preloadPages } from "@/app/pages.ts";
 import { AuthProvider } from "@/hooks/auth_provider.tsx";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
 import { clearToasts } from "@/components/ui/toast/toast.ts";
-import { saveToken, readTokens } from "@/features/publish/delete_tokens.ts";
+import { saveToken, readTokens } from "@/services/delete_tokens.ts";
 import { miniSudoku } from "@/puzzles/mini_sudoku.ts";
 
 beforeAll(preloadPages);

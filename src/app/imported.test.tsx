@@ -8,7 +8,7 @@ import ImportedPuzzles from "@/features/imported/section.tsx";
 import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 
-import { getImported, isImportedId, listImported, removeImported, saveImported } from "@/features/imported/library.ts";
+import { getImported, isImportedId, listImported, removeImported, saveImported } from "@/services/imported_library.ts";
 
 afterEach(() => {
     cleanup();

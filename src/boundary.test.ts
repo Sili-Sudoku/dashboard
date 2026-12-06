@@ -18,9 +18,13 @@ const FEATURE_ALLOW_LIST: readonly [string, string, string][] = [
     [
         "author",
         "player",
-        "The author tool tests a puzzle with the play surface. Import through features/player/index.ts",
+        "The author tool tests a puzzle with the play surface. Import through features/player/index.tsx",
     ],
-    ["play", "player", "The play page is a thin page around the play surface. Import through features/player/index.ts"],
+    [
+        "play",
+        "player",
+        "The play page is a thin page around the play surface. Import through features/player/index.tsx",
+    ],
     [
         "author",
         "imported",
@@ -31,22 +35,7 @@ const FEATURE_ALLOW_LIST: readonly [string, string, string][] = [
         "publish",
         "The author tool publishes the puzzle that the user builds. Import through features/publish/index.ts.",
     ],
-    [
-        "play",
-        "imported",
-        "The play page opens a puzzle from the local library. Import through features/imported/index.ts.",
-    ],
-    [
-        "play",
-        "publish",
-        "The play page deletes the puzzles that the user published. Import through features/publish/index.ts.",
-    ],
     ["play", "feedback", "The play page shows the ratings and comments. Import through features/feedback/index.tsx."],
-    [
-        "account",
-        "publish",
-        "The account page lists and claims the delete tokens of published puzzles. Import through features/publish/index.ts.",
-    ],
     ["puzzles", "imported", "The puzzle list shows the imported puzzles. Import through features/imported/index.ts"],
     [
         "profile",
@@ -73,13 +62,13 @@ const layerOf = (rel: string): { layer: Layer; feature?: string } => {
     return { layer: "other" };
 };
 
-// What a layer may import (spec 3.1, column "May import"). A layer imports itself. Anything else is a violation.
+// What a layer may import (spec 3.1; services may import engine, because the local storage uses its save format, column "May import"). A layer imports itself. Anything else is a violation.
 // "other" (the files of src/ outside every layer, like styles/base.css) is open to all. The app layer may import everything.
 const ALLOWED: Partial<Record<Layer, Layer[]>> = {
     engine: ["engine"],
     model: ["model"],
     helpers: ["helpers", "model"],
-    services: ["services", "model", "helpers"],
+    services: ["services", "model", "helpers", "engine"],
     hooks: ["hooks", "model", "helpers", "services", "engine"],
     ui: ["ui", "hooks", "helpers", "model"],
     board: ["board", "ui", "hooks", "helpers", "model", "engine"],

@@ -7,10 +7,10 @@ import ImportDialog from "./import_dialog.tsx";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 
 import { importSudokuPadLocal } from "./import_sudokupad.ts";
-import { listImported, removeImported, saveImported } from "./library.ts";
+import { listImported, removeImported, saveImported } from "@/services/imported_library.ts";
 import Button from "@/components/ui/button/index.tsx";
 
-/** The SudokuPad imports of this browser, and the way to add one. They are private to this device (see library.ts). */
+/** The SudokuPad imports of this browser, and the way to add one. They are private to this device (see services/imported_library.ts). */
 export default function ImportedPuzzles() {
     const [items, setItems] = useState<PuzzleDefinition[]>(listImported);
     const [importing, setImporting] = useState(false);
