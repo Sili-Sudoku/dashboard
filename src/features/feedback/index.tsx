@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 
-import Comments from "./comments.tsx";
-import Ratings from "./ratings.tsx";
+import Comments from "./components/comments";
+import Ratings from "./components/ratings";
 import "./style.css";
 import Button from "@/components/ui/button/index.tsx";
 

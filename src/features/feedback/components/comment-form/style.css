@@ -1,0 +1,23 @@
+.fb-form small {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+}
+
+.fb-form,
+.fb-form label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.fb-form textarea {
+    font: inherit;
+    resize: vertical;
+}
+
+.fb-form-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-content: space-between;
+}
