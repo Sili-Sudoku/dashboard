@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 
 import PuzzlePlayer from "@/features/player/index.tsx";
 import VisualBuilder from "@/features/author/visual-builder/index.tsx";
-import { useVisualBuilder } from "@/features/author/use_visual_builder.ts";
+import { useVisualBuilder } from "@/features/author/hooks/use_visual_builder.ts";
 import { AUTHORING_SCHEMAS } from "@/authoring/schema.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 import { definitions } from "@/definitions/index.ts";
