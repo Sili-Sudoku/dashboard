@@ -3,8 +3,8 @@
  * Sync copies the best time of each puzzle to the server, and brings back times from other devices.
  * The server keeps the lower time, so repeating a sync is safe.
  */
-import * as api from "@/api/client.ts";
-import { looksPublished } from "@/api/ids.ts";
+import * as historyApi from "@/services/history.ts";
+import { looksPublished } from "@/helpers/ids.ts";
 import { STATS_FORMAT, decodeSaved, encodeSaved } from "@/runtime/saved.ts";
 import { statsStorageKey, type PuzzleStats } from "@/runtime/session_types.ts";
 
@@ -94,7 +94,7 @@ export const push = async (): Promise<void> => {
     const known = await loadKnown();
     for (const s of localSolves(known)) {
         if (sent.get(s.remoteId) === s.seconds) continue;
-        await api.putHistory(s.remoteId, s.seconds, s.solvedAt);
+        await historyApi.putHistory(s.remoteId, s.seconds, s.solvedAt);
         sent.set(s.remoteId, s.seconds);
     }
 };
@@ -103,7 +103,7 @@ export const push = async (): Promise<void> => {
 export const pull = async (): Promise<void> => {
     let cursor = "";
     for (let page = 0; page < MAX_PAGES; page++) {
-        const res = await api.listHistory(cursor);
+        const res = await historyApi.listHistory(cursor);
         for (const e of res.items) {
             keepRemote(toLocalId(e.puzzleId), e);
             if (e.seconds !== null) sent.set(e.puzzleId, e.seconds);

@@ -139,7 +139,7 @@ Test a change to it against a production build (`npm run build`), not the dev se
 The MVP does not include:
 
 - anything that needs a server to solve or author. The API is optional: accounts, publishing and the community list
-  live in `src/api/client.ts` and `api/`, and the app works with the API down (`local_first.test.tsx`)
+  live in `src/services/` and `api/`, and the app works with the API down (`local_first.test.tsx`)
 - multiplayer
 - a hosted editor
 - a solver or generator

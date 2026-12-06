@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "@/api/client.ts";
+import { ApiError } from "@/services/fetch.ts";
 
 const fetchSudokuPad = vi.fn();
-vi.mock("@/api/client.ts", async (original) => ({
-    ...(await original<typeof import("@/api/client.ts")>()),
+vi.mock("@/services/puzzles.ts", async (original) => ({
+    ...(await original<typeof import("@/services/puzzles.ts")>()),
     fetchSudokuPad: (id: string) => fetchSudokuPad(id),
 }));
 

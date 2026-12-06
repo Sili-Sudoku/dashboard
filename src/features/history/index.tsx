@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 
-import * as api from "@/api/client.ts";
-import type { HistoryEntry } from "@/api/types.ts";
+import { describeError, isOffline } from "@/services/fetch.ts";
+import * as historyApi from "@/services/history.ts";
+import type { HistoryEntry } from "@/model/history.ts";
 import { useAuth } from "@/app/auth.ts";
 import ConfirmDialog from "@/app/confirm_dialog.tsx";
 import { usePageHeader } from "@/app/page_header.ts";
@@ -51,17 +52,14 @@ export default function HistoryPage() {
     useEffect(() => {
         if (!signedIn) return;
         const abort = new AbortController();
-        api.listHistory("", abort.signal)
+        historyApi
+            .listHistory("", abort.signal)
             .then(async (page) => ({ page, titles: await withLocalTitles(page.items) }))
             .then(
                 ({ page, titles }) => setState({ status: "ready", items: page.items, next: page.nextCursor, titles }),
                 (err: unknown) => {
                     if (abort.signal.aborted) return;
-                    setState(
-                        api.isOffline(err)
-                            ? { status: "offline" }
-                            : { status: "error", message: api.describeError(err) },
-                    );
+                    setState(isOffline(err) ? { status: "offline" } : { status: "error", message: describeError(err) });
                 },
             );
         return () => abort.abort();
@@ -81,7 +79,8 @@ export default function HistoryPage() {
     const more = () => {
         if (state.status !== "ready") return;
         const from = state;
-        api.listHistory(from.next)
+        historyApi
+            .listHistory(from.next)
             .then(async (page) => ({ page, titles: await withLocalTitles(page.items) }))
             .then(
                 ({ page, titles }) =>
@@ -91,13 +90,13 @@ export default function HistoryPage() {
                         next: page.nextCursor,
                         titles: { ...from.titles, ...titles },
                     }),
-                (err: unknown) => toast(api.describeError(err), { kind: "error", key: "history" }),
+                (err: unknown) => toast(describeError(err), { kind: "error", key: "history" }),
             );
     };
 
     const wipe = () => {
         setAsking(false);
-        api.deleteHistory().then(
+        historyApi.deleteHistory().then(
             () => {
                 setState({ status: "ready", items: [], next: "", titles: {} });
                 toast("Your synced history is deleted. The times on this device stay.", {
@@ -105,7 +104,7 @@ export default function HistoryPage() {
                     key: "history",
                 });
             },
-            (err: unknown) => toast(api.describeError(err), { kind: "error", key: "history" }),
+            (err: unknown) => toast(describeError(err), { kind: "error", key: "history" }),
         );
     };
 

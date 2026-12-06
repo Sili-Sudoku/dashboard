@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import * as api from "@/api/client.ts";
+import { ApiError } from "@/services/fetch.ts";
+import * as puzzlesApi from "@/services/puzzles.ts";
 import { toast } from "@/app/toast.ts";
 import { forgetToken, readTokens } from "@/features/publish/delete_tokens.ts";
 
@@ -18,12 +19,12 @@ export default function ClaimSection() {
         let failed = 0;
         for (const id of ids) {
             try {
-                await api.claimPuzzle(id, tokens[id] ?? "");
+                await puzzlesApi.claimPuzzle(id, tokens[id] ?? "");
                 attached++;
                 forgetToken(id);
             } catch (err) {
                 // Gone, or owned by someone else: the token is useless now.
-                if (err instanceof api.ApiError && (err.status === 404 || err.status === 409)) forgetToken(id);
+                if (err instanceof ApiError && (err.status === 404 || err.status === 409)) forgetToken(id);
                 else failed++;
             }
         }

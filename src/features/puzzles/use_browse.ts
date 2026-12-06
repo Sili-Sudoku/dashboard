@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import * as api from "@/api/client.ts";
-import type { PuzzleSummary } from "@/api/types.ts";
+import { describeError, isOffline } from "@/services/fetch.ts";
+import * as communityApi from "@/services/community.ts";
+import * as puzzlesApi from "@/services/puzzles.ts";
+import type { PuzzleSummary } from "@/model/puzzle.ts";
 
 export interface BrowseQuery {
     tag: string;
@@ -15,8 +17,8 @@ export interface BrowseQuery {
 
 const fetchPage = (q: BrowseQuery, cursor: string, signal?: AbortSignal) =>
     q.feed
-        ? api.getFeed(cursor, PAGE, signal)
-        : api.listPublished(
+        ? communityApi.getFeed(cursor, PAGE, signal)
+        : puzzlesApi.listPublished(
               {
                   tag: q.tag,
                   variant: q.variant,
@@ -91,9 +93,9 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
     const state = useMemo<Browse>(() => {
         let settled: Settled | undefined;
         if (page?.error !== undefined && page) {
-            settled = api.isOffline(page.error)
+            settled = isOffline(page.error)
                 ? { status: "offline" }
-                : { status: "error", message: api.describeError(page.error) };
+                : { status: "error", message: describeError(page.error) };
         } else if (page) {
             const m = more?.key === page.key ? more : undefined;
             settled = {

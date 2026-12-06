@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flag, Trash2 } from "lucide-react";
 
-import * as api from "@/api/client.ts";
-import type { Comment } from "@/api/types.ts";
+import { describeError } from "@/services/fetch.ts";
+import * as communityApi from "@/services/community.ts";
+import type { Comment } from "@/model/comment.ts";
 import { useAuth } from "@/app/auth.ts";
 import { OverflowMenu } from "@/app/overflow_menu.tsx";
 import { toast } from "@/app/toast.ts";
@@ -26,7 +27,7 @@ export default function Comments({ id }: { id: string }) {
 
     useEffect(() => {
         const abort = new AbortController();
-        api.listComments(id, "", abort.signal).then(
+        communityApi.listComments(id, "", abort.signal).then(
             (page) => setLoaded({ id, items: page.items, next: page.nextCursor }),
             () => {
                 if (!abort.signal.aborted) setLoaded({ id, items: [], next: "", failed: true });
@@ -39,16 +40,16 @@ export default function Comments({ id }: { id: string }) {
     if (!current) return <p role="status">Loading comments…</p>;
     if (current.failed) return <p>Comments are not available right now.</p>;
 
-    const fail = (err: unknown) => toast(api.describeError(err), { kind: "error", key: "comment" });
+    const fail = (err: unknown) => toast(describeError(err), { kind: "error", key: "comment" });
 
     const more = () =>
-        api
+        communityApi
             .listComments(id, current.next)
             .then((page) => setLoaded({ id, items: [...current.items, ...page.items], next: page.nextCursor }), fail);
 
     const post = () => {
         setBusy(true);
-        api.postComment(id, text).then(
+        communityApi.postComment(id, text).then(
             (comment) => {
                 setLoaded({ ...current, items: [comment, ...current.items] });
                 setText("");
@@ -62,7 +63,7 @@ export default function Comments({ id }: { id: string }) {
     };
 
     const remove = (c: Comment) =>
-        api
+        communityApi
             .deleteComment(c.id)
             .then(() => setLoaded({ ...current, items: current.items.filter((x) => x.id !== c.id) }), fail);
 
@@ -129,7 +130,7 @@ export default function Comments({ id }: { id: string }) {
                                                           icon: <Flag size={16} />,
                                                           confirm: "Really report?",
                                                           onSelect: () =>
-                                                              void api.reportComment(c.id).then(
+                                                              void communityApi.reportComment(c.id).then(
                                                                   () =>
                                                                       toast("Reported. Thank you.", {
                                                                           kind: "success",

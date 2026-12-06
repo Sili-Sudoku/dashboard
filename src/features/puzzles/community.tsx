@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 
-import type { PuzzleSummary } from "@/api/types.ts";
+import type { PuzzleSummary } from "@/model/puzzle.ts";
 import { useAuth } from "@/app/auth.ts";
 import { OverflowMenu } from "@/app/overflow_menu.tsx";
 import { definitions } from "@/definitions/index.ts";

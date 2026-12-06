@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import * as api from "@/api/client.ts";
-import type { Profile } from "@/api/types.ts";
+import { ApiError, describeError, isOffline } from "@/services/fetch.ts";
+import * as communityApi from "@/services/community.ts";
+import type { Profile } from "@/model/profile.ts";
 import { useAuth } from "@/app/auth.ts";
 import { usePageHeader } from "@/app/page_header.ts";
 import { toast } from "@/app/toast.ts";
@@ -24,13 +25,13 @@ export default function ProfilePage() {
 
     useEffect(() => {
         const abort = new AbortController();
-        api.getProfile(name, abort.signal).then(
+        communityApi.getProfile(name, abort.signal).then(
             (profile) => setLoaded({ name, profile }),
             (err: unknown) => {
                 if (abort.signal.aborted) return;
-                if (err instanceof api.ApiError && err.status === 404) setLoaded({ name, problem: "notfound" });
-                else if (api.isOffline(err)) setLoaded({ name, problem: "offline" });
-                else setLoaded({ name, problem: "error", message: api.describeError(err) });
+                if (err instanceof ApiError && err.status === 404) setLoaded({ name, problem: "notfound" });
+                else if (isOffline(err)) setLoaded({ name, problem: "offline" });
+                else setLoaded({ name, problem: "error", message: describeError(err) });
             },
         );
         return () => abort.abort();
@@ -80,7 +81,7 @@ export default function ProfilePage() {
 
     const toggle = () => {
         setBusy(true);
-        (profile.followed ? api.unfollow(profile.username) : api.follow(profile.username)).then(
+        (profile.followed ? communityApi.unfollow(profile.username) : communityApi.follow(profile.username)).then(
             () => {
                 setLoaded({
                     name,
@@ -94,7 +95,7 @@ export default function ProfilePage() {
             },
             (err: unknown) => {
                 setBusy(false);
-                toast(api.describeError(err), { kind: "error", key: "follow" });
+                toast(describeError(err), { kind: "error", key: "follow" });
             },
         );
     };

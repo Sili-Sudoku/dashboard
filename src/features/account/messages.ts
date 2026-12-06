@@ -1,4 +1,4 @@
-import { describeError } from "@/api/client.ts";
+import { describeError } from "@/services/fetch.ts";
 
 /** Texts for the error codes of the account routes. Anything else uses the server's own message. */
 const MESSAGES: Record<string, string> = {

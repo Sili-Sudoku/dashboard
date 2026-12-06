@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
-import * as api from "@/api/client.ts";
+import * as accountsApi from "@/services/accounts.ts";
 import { useAuth } from "@/app/auth.ts";
 import { usePageHeader } from "@/app/page_header.ts";
 import { toast } from "@/app/toast.ts";
@@ -32,7 +32,7 @@ export default function AccountPage() {
         setBusy(true);
         setError("");
         try {
-            await api.deleteMe(password, choice);
+            await accountsApi.deleteMe(password, choice);
             forget();
             toast("Your account is deleted.", { kind: "success", key: "auth" });
             void navigate("/", { replace: true });

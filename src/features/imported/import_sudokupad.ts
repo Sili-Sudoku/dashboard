@@ -1,4 +1,5 @@
-import { describeError, fetchSudokuPad, isOffline } from "@/api/client.ts";
+import { describeError, isOffline } from "@/services/fetch.ts";
+import { fetchSudokuPad } from "@/services/puzzles.ts";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 
 export type Imported = { puzzle: PuzzleDefinition; warnings: readonly string[] };

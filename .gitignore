@@ -24,3 +24,6 @@ playwright-report
 
 # Private puzzles (never committed or built)
 src/puzzles/private/
+
+# Screenshots of the refactor baseline (npm run baseline:record)
+e2e/__baseline__

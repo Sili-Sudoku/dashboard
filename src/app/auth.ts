@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { User } from "@/api/types.ts";
+import type { User } from "@/model/user.ts";
 
 /**
  * "checking": a page load that thinks it is signed in is asking the API.

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 
-import * as api from "@/api/client.ts";
-import type { User } from "@/api/types.ts";
+import { isOffline } from "@/services/fetch.ts";
+import * as accountsApi from "@/services/accounts.ts";
+import type { User } from "@/model/user.ts";
 import { AuthContext, type Auth } from "@/app/auth.ts";
 
 /**
@@ -35,7 +36,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     useEffect(() => {
         if (!hasHint()) return;
         let live = true;
-        api.getMe().then(
+        accountsApi.getMe().then(
             ({ user }) => {
                 if (!live) return;
                 setUser(user);
@@ -43,7 +44,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
             },
             (err: unknown) => {
                 if (!live) return;
-                if (api.isOffline(err)) setOffline(true);
+                if (isOffline(err)) setOffline(true);
                 else setHint(false); // the server says the session is over
                 setChecking(false);
             },
@@ -64,13 +65,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
             status: checking ? "checking" : user ? "signed-in" : "signed-out",
             user,
             offline,
-            signUp: async (username, password, email) => signedIn((await api.signUp(username, password, email)).user),
-            logIn: async (username, password) => signedIn((await api.logIn(username, password)).user),
+            signUp: async (username, password, email) =>
+                signedIn((await accountsApi.signUp(username, password, email)).user),
+            logIn: async (username, password) => signedIn((await accountsApi.logIn(username, password)).user),
             logOut: async () => {
                 // Forget locally first: signing out must work when the server cannot be reached.
                 setHint(false);
                 setUser(null);
-                await api.logOut().catch(() => undefined);
+                await accountsApi.logOut().catch(() => undefined);
             },
             forget: () => {
                 setHint(false);

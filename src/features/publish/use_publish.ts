@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import * as api from "@/api/client.ts";
-import type { Verdict } from "@/api/types.ts";
+import { describeError, isOffline } from "@/services/fetch.ts";
+import * as puzzlesApi from "@/services/puzzles.ts";
+import type { Verdict } from "@/model/puzzle.ts";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import { saveToken } from "@/features/publish/delete_tokens.ts";
 
@@ -40,12 +41,12 @@ export function usePublish() {
         };
         set({ step: "sending" });
         try {
-            const sent = await api.publishPuzzle(definition);
+            const sent = await puzzlesApi.publishPuzzle(definition);
             if (sent.deleteToken) saveToken(sent.id, sent.deleteToken);
             set({ step: "pending", id: sent.id });
             for (let i = 0; i < MAX_POLLS && alive.current; i++) {
                 await sleep(POLL_MS);
-                const got = await api.getPublished(sent.id);
+                const got = await puzzlesApi.getPublished(sent.id);
                 if (got.status === "published") {
                     set({
                         step: "published",
@@ -66,7 +67,7 @@ export function usePublish() {
                 message: "The check is taking long. The puzzle is stored; it will appear in Browse when it passes.",
             });
         } catch (err) {
-            set({ step: "failed", offline: api.isOffline(err), message: api.describeError(err) });
+            set({ step: "failed", offline: isOffline(err), message: describeError(err) });
         }
     }, []);
 

@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 
-import * as api from "@/api/client.ts";
-import type { RatingSummary, SolveStats } from "@/api/types.ts";
+import { describeError } from "@/services/fetch.ts";
+import * as communityApi from "@/services/community.ts";
+import type { RatingSummary, SolveStats } from "@/model/rating.ts";
 import { useAuth } from "@/app/auth.ts";
 import { toast } from "@/app/toast.ts";
 
@@ -47,7 +48,7 @@ export default function Ratings({ id, mine }: { id: string; mine: boolean }) {
 
     useEffect(() => {
         const abort = new AbortController();
-        Promise.all([api.getRatings(id, abort.signal), api.getSolveStats(id, abort.signal)]).then(
+        Promise.all([communityApi.getRatings(id, abort.signal), communityApi.getSolveStats(id, abort.signal)]).then(
             ([ratings, stats]) => setLoaded({ id, ratings, stats }),
             () => {
                 if (!abort.signal.aborted) setLoaded({ id, failed: true });
@@ -63,14 +64,14 @@ export default function Ratings({ id, mine }: { id: string; mine: boolean }) {
 
     const vote = (stars: number, difficulty: number) => {
         setSaving(true);
-        api.putRating(id, stars, difficulty).then(
+        communityApi.putRating(id, stars, difficulty).then(
             (next) => {
                 setLoaded({ id, ratings: next, stats });
                 setSaving(false);
             },
             (err: unknown) => {
                 setSaving(false);
-                toast(api.describeError(err), { kind: "error", key: "rating" });
+                toast(describeError(err), { kind: "error", key: "rating" });
             },
         );
     };

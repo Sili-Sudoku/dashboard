@@ -1,7 +1,8 @@
 import { Flag, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import * as api from "@/api/client.ts";
+import { describeError } from "@/services/fetch.ts";
+import * as puzzlesApi from "@/services/puzzles.ts";
 import { useAuth } from "@/app/auth.ts";
 import type { MenuItem } from "@/app/overflow_menu.tsx";
 import { toast } from "@/app/toast.ts";
@@ -15,7 +16,7 @@ export function useRemoteItems(remote: Remote | undefined): MenuItem[] {
     const navigate = useNavigate();
     if (!remote) return [];
 
-    const fail = (err: unknown) => toast(api.describeError(err), { kind: "error", key: "remote" });
+    const fail = (err: unknown) => toast(describeError(err), { kind: "error", key: "remote" });
     const token = readTokens()[remote.id];
 
     const items: MenuItem[] = [
@@ -29,10 +30,9 @@ export function useRemoteItems(remote: Remote | undefined): MenuItem[] {
                     void navigate("/login", { state: { from: `/p/${remote.id}` } });
                     return;
                 }
-                api.reportPuzzle(remote.id).then(
-                    () => toast("Reported. Thank you.", { kind: "success", key: "remote" }),
-                    fail,
-                );
+                puzzlesApi
+                    .reportPuzzle(remote.id)
+                    .then(() => toast("Reported. Thank you.", { kind: "success", key: "remote" }), fail);
             },
         },
     ];
@@ -42,7 +42,7 @@ export function useRemoteItems(remote: Remote | undefined): MenuItem[] {
             icon: <Trash2 size={16} />,
             confirm: "Really delete? This cannot be undone.",
             onSelect: () => {
-                api.deletePublished(remote.id, remote.mine ? undefined : token).then(() => {
+                puzzlesApi.deletePublished(remote.id, remote.mine ? undefined : token).then(() => {
                     forgetToken(remote.id);
                     toast("Puzzle deleted.", { kind: "success", key: "remote" });
                     void navigate("/puzzles");

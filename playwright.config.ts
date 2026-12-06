@@ -5,7 +5,7 @@ export default defineConfig({
     // The specs import fixtures from src/, which use the @/ alias.
     tsconfig: "./tsconfig.app.json",
     testDir: "e2e",
-    testIgnore: "mvp.spec.ts", // needs the API: npm run test:e2e:mvp
+    testIgnore: ["mvp.spec.ts", "baseline.spec.ts"], // mvp needs the API (npm run test:e2e:mvp). baseline: npm run baseline:compare
     use: { baseURL: "http://localhost:4199" },
     webServer: {
         command: "npm run build && npx vite preview --port 4199 --strictPort",

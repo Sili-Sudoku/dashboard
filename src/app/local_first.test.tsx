@@ -172,7 +172,7 @@ describe("local-first: no code in the app talks to a server", () => {
     const NETWORK_APIS = /\bfetch\s*\(|\b(XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
     /** File -> why it may. A build reaches no server. */
     const ALLOWED: Record<string, string> = {
-        "api/client.ts":
+        "services/fetch.ts":
             "the one module for the optional API (accounts, publishing, community). Nothing in solve, author or" +
             " import calls it. Pages that use it handle ApiError and keep working offline (see the test below).",
     };

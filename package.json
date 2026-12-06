@@ -18,6 +18,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:mvp": "playwright test -c playwright.mvp.config.ts",
+    "baseline:record": "playwright test -c playwright.baseline.config.ts --update-snapshots",
+    "baseline:compare": "playwright test -c playwright.baseline.config.ts",
     "coverage": "vitest run --coverage",
     "bench": "vitest bench --run",
     "build:validator": "node scripts/build_validate_puzzle.ts",

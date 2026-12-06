@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
-import * as api from "@/api/client.ts";
+import { describeError } from "@/services/fetch.ts";
+import * as accountsApi from "@/services/accounts.ts";
 import { useAuth } from "@/app/auth.ts";
 import { toast } from "@/app/toast.ts";
 
@@ -16,7 +17,7 @@ export default function BioSection() {
     const save = (e: FormEvent) => {
         e.preventDefault();
         setBusy(true);
-        api.setBio(bio).then(
+        accountsApi.setBio(bio).then(
             ({ user: next }) => {
                 update(next);
                 setBio(next.bio);
@@ -25,7 +26,7 @@ export default function BioSection() {
             },
             (err: unknown) => {
                 setBusy(false);
-                toast(api.describeError(err), { kind: "error", key: "bio" });
+                toast(describeError(err), { kind: "error", key: "bio" });
             },
         );
     };

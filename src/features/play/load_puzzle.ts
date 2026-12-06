@@ -6,9 +6,10 @@
  */
 import { useEffect, useMemo, useState } from "react";
 
-import * as api from "@/api/client.ts";
-import { looksPublished } from "@/api/ids.ts";
-import type { PuzzleResponse, PuzzleSummary } from "@/api/types.ts";
+import { ApiError, describeError, isOffline } from "@/services/fetch.ts";
+import * as puzzlesApi from "@/services/puzzles.ts";
+import { looksPublished } from "@/helpers/ids.ts";
+import type { PuzzleResponse, PuzzleSummary } from "@/model/puzzle.ts";
 import { definitions } from "@/definitions/index.ts";
 import { getImported } from "@/features/imported/library.ts";
 import { getPuzzle } from "@/puzzles/index.ts";
@@ -83,7 +84,7 @@ export function useResolvedPuzzle(ref: string | undefined, imported = false): Re
         if (!remoteRef) return;
         const abort = new AbortController();
         let timer: ReturnType<typeof setTimeout> | undefined;
-        api.getPublished(remoteRef, abort.signal).then(
+        puzzlesApi.getPublished(remoteRef, abort.signal).then(
             (res) => {
                 setFetched({ ref: remoteRef, res });
                 if (res.status === "pending") timer = setTimeout(() => setRound((n) => n + 1), POLL_MS);
@@ -103,9 +104,9 @@ export function useResolvedPuzzle(ref: string | undefined, imported = false): Re
         if (!fetched || fetched.ref !== remoteRef) return { loading: true };
         if ("err" in fetched) {
             const err = fetched.err;
-            if (api.isOffline(err)) return { problem: "offline", error: api.describeError(err) };
-            if (err instanceof api.ApiError && err.status === 404) return { problem: "notfound", error: err.message };
-            return { problem: "failed", error: api.describeError(err) };
+            if (isOffline(err)) return { problem: "offline", error: describeError(err) };
+            if (err instanceof ApiError && err.status === 404) return { problem: "notfound", error: err.message };
+            return { problem: "failed", error: describeError(err) };
         }
         return fromServer(remoteRef, fetched.res);
     }, [local, remoteRef, fetched]);

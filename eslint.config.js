@@ -25,6 +25,17 @@ export default defineConfig([
         },
     },
     {
+        // Size limits of the refactor spec (section 4). They warn until Phase 6 makes them errors.
+        // Tests and e2e files are not counted: a test file is long by design.
+        files: ["src/**/*.{ts,tsx}"],
+        ignores: ["**/*.test.{ts,tsx}"],
+        rules: {
+            "@typescript-eslint/no-explicit-any": "error",
+            "max-lines": ["warn", { max: 250, skipBlankLines: true, skipComments: true }],
+            "max-lines-per-function": ["warn", { max: 120, skipBlankLines: true, skipComments: true }],
+        },
+    },
+    {
         // Tests read untyped JSON, build code with `new Function`, and call React's `act()` (it returns a thenable
         // even for a sync callback). The type-aware rules about those give noise there, and only there.
         files: ["**/*.test.{ts,tsx}"],

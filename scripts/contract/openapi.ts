@@ -1,6 +1,6 @@
 /**
  * The single description of the HTTP API. Add a route here in the same change that adds it to the Go server.
- * `npm run contract` turns this into contract/openapi.yaml. The web client types follow it by hand (src/api/types.ts).
+ * `npm run contract` turns this into contract/openapi.yaml. The web client types follow it by hand (src/model/*.ts).
  */
 type Obj = Record<string, unknown>;
 
