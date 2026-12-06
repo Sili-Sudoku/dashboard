@@ -6,30 +6,20 @@ import type { Expr } from "@/engine/runtime/expression.ts";
 import { isRecord } from "./sudokupad_read.ts";
 import { type Pt, list, cellId, points, normalizeColor, SUM } from "./sudokupad_helpers.ts";
 import { LINE_KINDS, BETWEEN_TEXT, DOUBLE_ARROW, BETWEEN_COLOR, expandPolyline } from "./sudokupad_linegeom.ts";
-import type { Ctx11 } from "./sudokupad_scl_context.ts";
+import type { Ctx14, Ctx15 } from "./sudokupad_scl_context.ts";
 
 /** Stage 13 of the SCL import. */
-export const readOutsideArrows = (c: Ctx11) => {
+export const readOutsideArrows = (c: Ctx14) => {
     const {
-        data,
         warn,
         single,
         N,
         canvasOffset,
-        rulesText,
-        ruleKinds,
-        closeWhisperMax,
-        whisperMin,
         inGrid,
-        boxOf,
         rule,
-        lineCircles,
-        betweenEnds,
         outsideArrows,
         usedArrows,
         pendingArrows,
-        thermoBulbs,
-        arrowLines,
         solution,
         multiple,
     } = c;
@@ -62,6 +52,28 @@ export const readOutsideArrows = (c: Ctx11) => {
     for (const key of pendingArrows)
         if (!usedArrows.has(key)) warn(`an arrow outside the grid at ${key} has no clue, so it was left out`);
 
+    return {};
+};
+
+/** Stage 13b of the SCL import: lines that need the outside clues. */
+export const readOutsideLines = (c: Ctx15) => {
+    const {
+        data,
+        warn,
+        N,
+        rulesText,
+        ruleKinds,
+        closeWhisperMax,
+        whisperMin,
+        inGrid,
+        boxOf,
+        rule,
+        lineCircles,
+        betweenEnds,
+        thermoBulbs,
+        arrowLines,
+        solution,
+    } = c;
     // Lines.
     const lineContext: LineContext = { size: N, whisperMin, closeMax: closeWhisperMax, seen: new Set<string>() };
     // Duality: "Arrows (including the circles) are parity lines".

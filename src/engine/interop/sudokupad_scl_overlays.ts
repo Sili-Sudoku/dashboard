@@ -1,13 +1,19 @@
 import type { CellId } from "@/engine/runtime/geometry.ts";
 import { type Pt, num, cellId, points, normalizeColor, near } from "./sudokupad_helpers.ts";
 import { BETWEEN_TEXT, BETWEEN_COLOR } from "./sudokupad_linegeom.ts";
-import type { Ctx2, Ctx3 } from "./sudokupad_scl_context.ts";
+import type { Ctx3, Ctx4 } from "./sudokupad_scl_context.ts";
 
-/** Stage 4 of the SCL import. */
-export const readOverlays = (c: Ctx2) => {
+/** One overlay that sits on a cell border or a corner, or is a small mark: the kinds that need no other stage. */
+const readMarkOverlay = (
+    c: Ctx3,
+    o: Record<string, unknown>,
+    at: Pt,
+    w: number,
+    text: string | undefined,
+    bg: string | undefined,
+) => {
     const {
         warn,
-        rulesText,
         kropkiOk,
         ringCells,
         inGrid,
@@ -16,14 +22,93 @@ export const readOverlays = (c: Ctx2) => {
         edgeCells,
         constraints,
         objects,
-        overlays,
-        plainCircles,
-        lineCircles,
-        cellDots,
-        cornerSquares,
         cornerDots,
         dotTexts,
         quadCircles,
+        cellDots,
+        betweenEnds,
+    } = c;
+    const onLattice = Number.isInteger(at[0]) || Number.isInteger(at[1]); // on a cell border or a corner
+    if (
+        w >= 0.3 &&
+        w <= 0.4 &&
+        text === undefined &&
+        onLattice &&
+        !(kropkiOk && (bg === "#ffffff" || bg === "#000000") && !(Number.isInteger(at[0]) && Number.isInteger(at[1])))
+    ) {
+        cornerDots.add(`${at[0]},${at[1]}`); // a dot where cells meet (a sum dot, say)
+    } else if (w <= 0.1 && text !== undefined && /^[1-9A-Za-z]\d?$/.test(text)) {
+        dotTexts.push({ at, text });
+    } else if (w === 0.62) {
+        const r = Math.round(at[0]);
+        const c = Math.round(at[1]);
+        const cells = [
+            [r - 1, c - 1],
+            [r - 1, c],
+            [r, c - 1],
+            [r, c],
+        ];
+        if (!Number.isInteger(at[0]) || !Number.isInteger(at[1]) || cells.some(([a, b]) => !inGrid(a, b)))
+            warn(`a quadruple circle at ${at.join(",")} is not on a 2x2 corner of a grid`);
+        else quadCircles.push({ at, cells: cells.map(([a, b]) => cellId(a, b)), digits: [] });
+    } else if ((text === "V" || text === "X") && w < 0.5) {
+        const e = edgeCells(at[0], at[1]);
+        if (e) constraints.push({ use: "xv", cells: e, target: text === "V" ? 5 : 10 });
+        else warn(`a ${text} at ${at.join(",")} is not between two cells`);
+    } else if (kropkiOk && text === undefined && w < 0.4 && (bg === "#ffffff" || bg === "#000000")) {
+        const e = edgeCells(at[0], at[1]);
+        if (e) constraints.push({ use: bg === "#000000" ? "kropkiRatio" : "kropkiDifference", cells: e });
+        else warn(`a dot at ${at.join(",")} is not between two cells`);
+    } else if (bg === BETWEEN_COLOR && text === undefined) {
+        if (!inGrid(Math.floor(at[0]), Math.floor(at[1])))
+            warn(`a between-line circle at ${at.join(",")} is outside the grids`);
+        else {
+            const id = cellAtPoint(at[0], at[1]);
+            betweenEnds.add(id);
+            objects.push({
+                kind: "circle",
+                at: id,
+                r: 0.275,
+                style: { fill: "#dadaef", stroke: "#b9b9e6", strokeWidth: 0.02, z: 2 },
+            });
+        }
+    } else if (
+        text === undefined &&
+        w < 0.4 &&
+        bg !== undefined &&
+        inGrid(Math.floor(at[0]), Math.floor(at[1])) &&
+        !Number.isInteger(at[0]) &&
+        !Number.isInteger(at[1])
+    ) {
+        // A small circle in the middle of a cell (a "yellow circle on a line"). The text says what it means.
+        const id = cellAtPoint(at[0], at[1]);
+        cellDots.push(id);
+        objects.push({
+            kind: "circle",
+            at: id,
+            r: w / 2,
+            style: { fill: bg, stroke: "#555555", strokeWidth: 0.02, z: 3 },
+        });
+    } else if (text === undefined && ringCells.some(([r, c]) => r === Math.floor(at[0]) && c === Math.floor(at[1]))) {
+        // The outline that marks an outside cell: the cell itself is drawn by the board.
+    } else {
+        drawn(o, false);
+        warn(`an overlay of an unknown kind at ${at.join(",")} (width ${w}) was drawn without a rule`);
+    }
+};
+
+/** Stage 4 of the SCL import. */
+export const readOverlays = (c: Ctx3) => {
+    const {
+        warn,
+        rulesText,
+        inGrid,
+        cellAtPoint,
+        objects,
+        overlays,
+        plainCircles,
+        lineCircles,
+        cornerSquares,
         betweenEnds,
         takeEdgeClue,
     } = c;
@@ -60,80 +145,7 @@ export const readOverlays = (c: Ctx2) => {
             cornerSquares.add(`${at[0]},${at[1]}`); // a square where cells meet (an intersection clue, say)
             continue;
         }
-        const onLattice = Number.isInteger(at[0]) || Number.isInteger(at[1]); // on a cell border or a corner
-        if (
-            w >= 0.3 &&
-            w <= 0.4 &&
-            text === undefined &&
-            onLattice &&
-            !(
-                kropkiOk &&
-                (bg === "#ffffff" || bg === "#000000") &&
-                !(Number.isInteger(at[0]) && Number.isInteger(at[1]))
-            )
-        ) {
-            cornerDots.add(`${at[0]},${at[1]}`); // a dot where cells meet (a sum dot, say)
-        } else if (w <= 0.1 && text !== undefined && /^[1-9A-Za-z]\d?$/.test(text)) {
-            dotTexts.push({ at, text });
-        } else if (w === 0.62) {
-            const r = Math.round(at[0]);
-            const c = Math.round(at[1]);
-            const cells = [
-                [r - 1, c - 1],
-                [r - 1, c],
-                [r, c - 1],
-                [r, c],
-            ];
-            if (!Number.isInteger(at[0]) || !Number.isInteger(at[1]) || cells.some(([a, b]) => !inGrid(a, b)))
-                warn(`a quadruple circle at ${at.join(",")} is not on a 2x2 corner of a grid`);
-            else quadCircles.push({ at, cells: cells.map(([a, b]) => cellId(a, b)), digits: [] });
-        } else if ((text === "V" || text === "X") && w < 0.5) {
-            const e = edgeCells(at[0], at[1]);
-            if (e) constraints.push({ use: "xv", cells: e, target: text === "V" ? 5 : 10 });
-            else warn(`a ${text} at ${at.join(",")} is not between two cells`);
-        } else if (kropkiOk && text === undefined && w < 0.4 && (bg === "#ffffff" || bg === "#000000")) {
-            const e = edgeCells(at[0], at[1]);
-            if (e) constraints.push({ use: bg === "#000000" ? "kropkiRatio" : "kropkiDifference", cells: e });
-            else warn(`a dot at ${at.join(",")} is not between two cells`);
-        } else if (bg === BETWEEN_COLOR && text === undefined) {
-            if (!inGrid(Math.floor(at[0]), Math.floor(at[1])))
-                warn(`a between-line circle at ${at.join(",")} is outside the grids`);
-            else {
-                const id = cellAtPoint(at[0], at[1]);
-                betweenEnds.add(id);
-                objects.push({
-                    kind: "circle",
-                    at: id,
-                    r: 0.275,
-                    style: { fill: "#dadaef", stroke: "#b9b9e6", strokeWidth: 0.02, z: 2 },
-                });
-            }
-        } else if (
-            text === undefined &&
-            w < 0.4 &&
-            bg !== undefined &&
-            inGrid(Math.floor(at[0]), Math.floor(at[1])) &&
-            !Number.isInteger(at[0]) &&
-            !Number.isInteger(at[1])
-        ) {
-            // A small circle in the middle of a cell (a "yellow circle on a line"). The text says what it means.
-            const id = cellAtPoint(at[0], at[1]);
-            cellDots.push(id);
-            objects.push({
-                kind: "circle",
-                at: id,
-                r: w / 2,
-                style: { fill: bg, stroke: "#555555", strokeWidth: 0.02, z: 3 },
-            });
-        } else if (
-            text === undefined &&
-            ringCells.some(([r, c]) => r === Math.floor(at[0]) && c === Math.floor(at[1]))
-        ) {
-            // The outline that marks an outside cell: the cell itself is drawn by the board.
-        } else {
-            drawn(o, false);
-            warn(`an overlay of an unknown kind at ${at.join(",")} (width ${w}) was drawn without a rule`);
-        }
+        readMarkOverlay(c, o, at, w, text, bg);
     }
     // A number in a quadruple circle is a digit of it. A number on a bare dot where cells meet belongs to that dot.
     const sumDots: { at: Pt; text: string }[] = [];
@@ -141,7 +153,7 @@ export const readOverlays = (c: Ctx2) => {
 };
 
 /** Stage 5 of the SCL import. */
-export const declareUnderlayState = (c: Ctx3) => {
+export const declareUnderlayState = (c: Ctx4) => {
     const { warn, constraints, objects, cornerSquares, cornerDots, dotTexts, quadCircles, quadDigits, sumDots } = c;
     const intersections: { at: Pt; n: number }[] = [];
     for (const d of dotTexts) {

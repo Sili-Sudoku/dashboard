@@ -3,10 +3,10 @@ import { dotRules, type CornerDot } from "@/engine/interop/sudokupad_dots.ts";
 import type { CellId } from "@/engine/runtime/geometry.ts";
 import type { Expr } from "@/engine/runtime/expression.ts";
 import { type Pt, cellId, parseCell, V, SUM, COUNT } from "./sudokupad_helpers.ts";
-import type { Ctx9, Ctx10 } from "./sudokupad_scl_context.ts";
+import type { Ctx12, Ctx13 } from "./sudokupad_scl_context.ts";
 
 /** Stage 11 of the SCL import. */
-export const readHotCages = (c: Ctx9) => {
+export const readHotCages = (c: Ctx12) => {
     const {
         warn,
         single,
@@ -129,7 +129,7 @@ export const readHotCages = (c: Ctx9) => {
 };
 
 /** Stage 12 of the SCL import. */
-export const readDots = (c: Ctx10) => {
+export const readDots = (c: Ctx13) => {
     const {
         warn,
         single,

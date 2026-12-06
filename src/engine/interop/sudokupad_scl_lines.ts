@@ -14,10 +14,10 @@ import {
     expandPolyline,
     Skip,
 } from "./sudokupad_linegeom.ts";
-import type { Ctx12, Ctx13 } from "./sudokupad_scl_context.ts";
+import type { Ctx16, Ctx17 } from "./sudokupad_scl_context.ts";
 
 /** Stage 14 of the SCL import. */
-export const readLines = (c: Ctx12) => {
+export const readLines = (c: Ctx16) => {
     const {
         data,
         warn,
@@ -129,7 +129,7 @@ export const readLines = (c: Ctx12) => {
 };
 
 /** Stage 15 of the SCL import. */
-export const readLineRules = (c: Ctx13) => {
+export const readLineRules = (c: Ctx17) => {
     const {
         data,
         meta,
