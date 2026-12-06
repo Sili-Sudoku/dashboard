@@ -1,37 +1,11 @@
-import { describeGeometry } from "@/runtime/geometry.ts";
 import { Link } from "react-router-dom";
 
 import { listFixtures, listPuzzles } from "@/puzzles/index.ts";
-import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
-import { compilePuzzle } from "@/runtime/compile.ts";
-import { definitions } from "@/definitions/index.ts";
 
 import ImportedPuzzles from "@/features/imported/index.ts";
+import BundledCard from "./components/bundled-card";
 import CommunityPuzzles from "./components/community";
 import "./style.css";
-
-/** One card of the list. */
-function PuzzleCard({ puzzle: p }: { puzzle: PuzzleDefinition }) {
-    const compiled = compilePuzzle(p, definitions);
-    const sources = compiled instanceof Error ? [] : uniqueSources(compiled.constraints);
-    return (
-        <Link to={`/p/${p.metadata.id}`} className="puzzle-card">
-            <div className="pc-title">{p.metadata.title}</div>
-            <p className="pc-desc">{p.metadata.description}</p>
-            <div className="pc-meta">
-                <span>{describeGeometry(p.geometry)}</span>
-                <span>{p.metadata.difficulty}</span>
-            </div>
-            <div className="pc-sources">
-                {sources.map((s) => (
-                    <span key={s} className="pc-chip">
-                        {s}
-                    </span>
-                ))}
-            </div>
-        </Link>
-    );
-}
 
 export default function PuzzleList() {
     const puzzles = listPuzzles();
@@ -55,7 +29,7 @@ export default function PuzzleList() {
             <h2 className="puzzles-bundled-heading">Bundled puzzles</h2>
             <section className="puzzles-list" aria-label="Bundled puzzles">
                 {puzzles.map((p) => (
-                    <PuzzleCard key={p.metadata.id} puzzle={p} />
+                    <BundledCard key={p.metadata.id} puzzle={p} />
                 ))}
             </section>
 
@@ -65,7 +39,7 @@ export default function PuzzleList() {
                     <p>Only in development. They exist to test and measure the app.</p>
                     <div className="puzzles-list">
                         {fixtures.map((p) => (
-                            <PuzzleCard key={p.metadata.id} puzzle={p} />
+                            <BundledCard key={p.metadata.id} puzzle={p} />
                         ))}
                     </div>
                 </section>
@@ -73,7 +47,3 @@ export default function PuzzleList() {
         </div>
     );
 }
-
-const uniqueSources = (constraints: readonly { source: string }[]): string[] => [
-    ...new Set(constraints.map((c) => c.source)),
-];

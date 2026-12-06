@@ -2,6 +2,7 @@ import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
 import Button from "@/components/ui/button/index.tsx";
 
 import ImportedCard from "./components/imported-card";
+import "./style.css";
 import ImportDialog from "./import_dialog.tsx";
 import { useImported } from "./hooks/use_imported.ts";
 

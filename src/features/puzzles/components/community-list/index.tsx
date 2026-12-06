@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import Button from "@/components/ui/button/index.tsx";
+import PuzzleCard from "@/components/ui/puzzle-card/index.tsx";
 import SummaryCard from "../summary-card";
 import type { Community } from "../../hooks/use_community.ts";
 
@@ -9,7 +10,7 @@ import "./style.css";
 const Placeholders = () => (
     <div className="puzzles-list" aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="puzzle-card puzzle-card--placeholder" />
+            <PuzzleCard key={i} placeholder />
         ))}
     </div>
 );

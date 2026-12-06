@@ -1,0 +1,36 @@
+.puzzles-imported h2 {
+    margin: 1.6rem 0 0;
+    font-size: 1.2rem;
+}
+
+.puzzles-imported p {
+    max-width: 60ch;
+    margin: 0.4rem 0 var(--space-2);
+    color: var(--ink-soft);
+}
+
+.puzzles-imported-list {
+    list-style: none;
+    padding: 0;
+}
+
+.pc-imported {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+}
+
+.pc-imported .pc-desc {
+    margin: 0;
+}
+
+/* Above the stretched title link, so that the button stays clickable. */
+.pc-imported .btn {
+    position: relative;
+    margin-top: auto;
+}
+
+.pc-imported .pc-desc {
+    margin-bottom: 0.6rem;
+}

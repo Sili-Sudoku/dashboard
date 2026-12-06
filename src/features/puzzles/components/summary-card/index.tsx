@@ -1,18 +1,14 @@
 import { Link } from "react-router-dom";
 
 import type { PuzzleSummary } from "@/model/puzzle.ts";
-
-import "./style.css";
+import PuzzleCard from "@/components/ui/puzzle-card/index.tsx";
 
 /** One published puzzle: the title, the setter, the rating, and the chips. The whole card opens the puzzle. */
 export default function SummaryCard({ puzzle: p }: { puzzle: PuzzleSummary }) {
     // Every field is plain text from a stranger. React escapes it; nothing here becomes HTML.
     // The whole card opens the puzzle (the title link stretches over it). The creator link sits above that.
     return (
-        <div className="puzzle-card pc-stretch">
-            <Link to={`/p/${p.id}`} className="pc-title pc-link">
-                {p.title || "Untitled puzzle"}
-            </Link>
+        <PuzzleCard to={`/p/${p.id}`} title={p.title || "Untitled puzzle"}>
             <p className="pc-desc">
                 {p.author ? `by ${p.author}` : p.owner ? "by " : "by an unnamed setter"}
                 {!p.author && p.owner && (
@@ -51,6 +47,6 @@ export default function SummaryCard({ puzzle: p }: { puzzle: PuzzleSummary }) {
                     </span>
                 ))}
             </div>
-        </div>
+        </PuzzleCard>
     );
 }

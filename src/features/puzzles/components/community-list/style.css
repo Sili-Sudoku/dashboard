@@ -17,11 +17,6 @@
     margin-top: var(--space-3);
 }
 
-/* The placeholders have the same height as a card and are not drawn, so a fast load shows no flash. */
-.puzzle-card--placeholder {
-    visibility: hidden;
-}
-
 .puzzles-list--stale {
     opacity: 0.5;
     pointer-events: none;
