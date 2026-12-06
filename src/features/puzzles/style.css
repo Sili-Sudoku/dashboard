@@ -105,56 +105,6 @@
     font-size: 1.2rem;
 }
 
-.puzzles-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-}
-
-.puzzles-filter-tag {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.85rem;
-}
-
-.puzzles-filter-tag input {
-    font: inherit;
-    width: 9rem;
-    min-height: 2rem;
-    padding: 0.2rem 0.4rem;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--ink);
-}
-
-.puzzles-filter-tag input:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-}
-
-.puzzles-notice {
-    margin: var(--space-3) 0 0;
-    padding: var(--space-2) var(--space-3);
-    border: 2px dashed var(--line-strong);
-    border-radius: var(--radius-sm);
-    color: var(--ink-soft);
-}
-
-/* The server being away is not an error of the visitor. A quiet line, with no box. */
-.puzzles-notice--quiet {
-    padding: 0;
-    border: 0;
-    font-size: 0.9rem;
-}
-
-.puzzles-more {
-    margin-top: var(--space-3);
-}
-
 .pc-chip-tag {
     border-color: var(--line-strong);
     background: var(--surface-alt);
@@ -190,11 +140,6 @@
     overflow: hidden;
 }
 
-/* The placeholders have the same height as a card and are not drawn, so a fast load shows no flash. */
-.puzzle-card--placeholder {
-    visibility: hidden;
-}
-
 /* The whole card opens the puzzle; the creator link stays clickable above the stretched title link.
    The card is positioned by .puzzle-card. This class only shows the focus outline of the card. */
 
@@ -212,18 +157,6 @@
 .pc-stretch:focus-within {
     outline: 3px solid var(--chrome-ink);
     outline-offset: 2px;
-}
-
-.pc-owner {
-    position: relative;
-    color: inherit;
-    text-decoration: underline;
-}
-
-.puzzles-tabs {
-    display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.6rem;
 }
 
 .puzzles-imported p {
@@ -256,10 +189,4 @@
 
 .pc-imported .pc-desc {
     margin-bottom: 0.6rem;
-}
-
-.puzzles-list--stale {
-    opacity: 0.5;
-    pointer-events: none;
-    transition: opacity 0.15s;
 }

@@ -1,0 +1,30 @@
+.puzzles-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.puzzles-filter-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.85rem;
+}
+
+.puzzles-filter-tag input {
+    font: inherit;
+    width: 9rem;
+    min-height: 2rem;
+    padding: 0.2rem 0.4rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.puzzles-filter-tag input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}

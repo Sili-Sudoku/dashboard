@@ -1,0 +1,29 @@
+.puzzles-notice {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-2) var(--space-3);
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+}
+
+/* The server being away is not an error of the visitor. A quiet line, with no box. */
+.puzzles-notice--quiet {
+    padding: 0;
+    border: 0;
+    font-size: 0.9rem;
+}
+
+.puzzles-more {
+    margin-top: var(--space-3);
+}
+
+/* The placeholders have the same height as a card and are not drawn, so a fast load shows no flash. */
+.puzzle-card--placeholder {
+    visibility: hidden;
+}
+
+.puzzles-list--stale {
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}

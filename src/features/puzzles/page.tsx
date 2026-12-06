@@ -7,7 +7,7 @@ import { compilePuzzle } from "@/runtime/compile.ts";
 import { definitions } from "@/definitions/index.ts";
 
 import ImportedPuzzles from "@/features/imported/index.ts";
-import CommunityPuzzles from "./community.tsx";
+import CommunityPuzzles from "./components/community";
 import "./style.css";
 
 /** One card of the list. */
