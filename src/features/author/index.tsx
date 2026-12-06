@@ -10,7 +10,7 @@ import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import { solve, type SolveResult } from "@/runtime/solver.ts";
 import { definitions } from "@/definitions/index.ts";
 import { demoMixed, listAllPuzzles } from "@/puzzles/index.ts";
-import PuzzlePlayer from "@/features/player/index.ts";
+import PuzzlePlayer from "@/features/player/index.tsx";
 import VisualBuilder from "@/features/author/visual-builder/index.tsx";
 import DimInput from "@/features/author/dim_input.tsx";
 import { ImportDialog } from "@/features/imported/index.ts";

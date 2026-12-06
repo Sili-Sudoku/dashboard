@@ -5,7 +5,7 @@ import { Maximize, PartyPopper, Timer, ZoomIn, ZoomOut, Lock, Unlock } from "luc
 import type { CompiledPuzzle, VisualObject } from "@/runtime/puzzle.ts";
 import { useSettings } from "@/hooks/use_settings.ts";
 import type { CellId } from "@/runtime/geometry.ts";
-import Board, { type ZoomControls } from "@/components/board/board/index.tsx";
+import Board, { type ZoomControls } from "@/components/board/index.tsx";
 import type { MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 import { useMediaQuery } from "@/hooks/use_media_query.ts";
 import { usePageActionsSlot } from "@/hooks/page_header.ts";

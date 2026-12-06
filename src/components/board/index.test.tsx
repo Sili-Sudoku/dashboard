@@ -3,7 +3,7 @@ import { act } from "react";
 import { afterEach, beforeAll, beforeEach, afterAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
-import Board, { type ZoomControls } from "@/components/board/board/index.tsx";
+import Board, { type ZoomControls } from "@/components/board/index.tsx";
 import type { CellShape, Scene } from "@/components/board/scene.ts";
 import { MAX_ZOOM } from "@/components/board/virtualize.ts";
 
