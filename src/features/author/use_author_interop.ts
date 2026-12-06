@@ -9,7 +9,7 @@ import {
     importFPuzzles,
 } from "@/interop/fpuzzles.ts";
 import { encodeSudokuMakerShareLink, exportSudokuMaker, importSudokuMaker } from "@/interop/sudokumaker.ts";
-import type { ImportDialogProps } from "@/features/author/import_dialog.tsx";
+import type { ImportDialogProps } from "@/features/imported/index.ts";
 
 export type ImportFormat = "fpuzzles" | "sudokumaker";
 export type ExportTarget = "fpuzzles" | "sudokupad" | "sudokumaker";

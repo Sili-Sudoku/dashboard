@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
-import ImportDialog from "@/features/author/import_dialog.tsx";
+import ImportDialog from "./import_dialog.tsx";
 import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 
 import { importSudokuPadLocal } from "./import_sudokupad.ts";

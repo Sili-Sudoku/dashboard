@@ -8,7 +8,7 @@ import { Braces, Copy, ExternalLink, MessageSquare, Share2, User, X } from "luci
 import { solve } from "@/runtime/solver.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 import type { CompiledPuzzle } from "@/runtime/puzzle.ts";
-import PuzzlePlayer from "@/features/player/index.tsx";
+import PuzzlePlayer from "@/features/player/index.ts";
 import { OverflowMenu } from "@/components/ui/overflow-menu/index.tsx";
 import { toast } from "@/components/ui/toast/toast.ts";
 import { useSettings } from "@/hooks/use_settings.ts";

@@ -4,11 +4,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import Play from "@/features/play/index.tsx";
-import ImportedPuzzles from "./section.tsx";
+import ImportedPuzzles from "@/features/imported/section.tsx";
 import { firstPuzzle } from "@/puzzles/first_puzzle.ts";
 import { encodePuzzle } from "@/runtime/serialization.ts";
 
-import { getImported, isImportedId, listImported, removeImported, saveImported } from "./library.ts";
+import { getImported, isImportedId, listImported, removeImported, saveImported } from "@/features/imported/library.ts";
 
 afterEach(() => {
     cleanup();

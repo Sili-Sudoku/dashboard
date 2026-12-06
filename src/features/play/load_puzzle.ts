@@ -11,7 +11,7 @@ import * as puzzlesApi from "@/services/puzzles.ts";
 import { looksPublished } from "@/helpers/ids.ts";
 import type { PuzzleResponse, PuzzleSummary } from "@/model/puzzle.ts";
 import { definitions } from "@/definitions/index.ts";
-import { getImported } from "@/features/imported/library.ts";
+import { getImported } from "@/features/imported/index.ts";
 import { getPuzzle } from "@/puzzles/index.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 import type { CompiledPuzzle, PuzzleDefinition } from "@/runtime/puzzle.ts";

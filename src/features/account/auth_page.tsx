@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/auth.ts";
 import { usePageHeader } from "@/hooks/page_header.ts";
 import { toast } from "@/components/ui/toast/toast.ts";
-import { readTokens } from "@/features/publish/delete_tokens.ts";
+import { readTokens } from "@/features/publish/index.ts";
 
 import { messageFor } from "./messages.ts";
 import "./style.css";

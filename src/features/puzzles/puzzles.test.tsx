@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import PuzzleList from "@/features/puzzles/index.tsx";
+import PuzzleList from "@/features/puzzles/index.ts";
 import { listFixtures, listPuzzles } from "@/puzzles/index.ts";
 
 afterEach(() => {

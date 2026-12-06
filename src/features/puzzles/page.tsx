@@ -6,7 +6,7 @@ import type { PuzzleDefinition } from "@/runtime/puzzle.ts";
 import { compilePuzzle } from "@/runtime/compile.ts";
 import { definitions } from "@/definitions/index.ts";
 
-import ImportedPuzzles from "@/features/imported/section.tsx";
+import ImportedPuzzles from "@/features/imported/index.ts";
 import CommunityPuzzles from "./community.tsx";
 import "./style.css";
 

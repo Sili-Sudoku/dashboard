@@ -7,10 +7,8 @@ import type { Profile } from "@/model/profile.ts";
 import { useAuth } from "@/hooks/auth.ts";
 import { usePageHeader } from "@/hooks/page_header.ts";
 import { toast } from "@/components/ui/toast/toast.ts";
-import { SummaryCard } from "@/features/puzzles/community.tsx";
-import { useBrowse } from "@/features/puzzles/use_browse.ts";
+import { SummaryCard, useBrowse } from "@/features/puzzles/index.ts";
 
-import "@/features/puzzles/style.css";
 import "./style.css";
 import Button from "@/components/ui/button/index.tsx";
 
