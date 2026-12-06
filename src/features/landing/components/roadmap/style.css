@@ -1,0 +1,56 @@
+/* --- roadmap ----------------------------------------------------------- */
+
+.lp-roadmap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 3rem 4rem;
+}
+
+.lp-roadmap h2 {
+    margin: 0 0 1.2rem;
+    font-size: 1.4rem;
+}
+
+.lp-thesis p {
+    margin: 0;
+    color: var(--lp-ink-soft);
+    line-height: 1.5;
+}
+
+.lp-roadmap-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lp-roadmap-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px dashed var(--lp-line);
+    color: var(--lp-ink-soft);
+}
+
+.lp-roadmap-list li:first-child {
+    border-top: 1px dashed var(--lp-line);
+}
+
+.lp-stamp {
+    flex: 0 0 auto;
+    font-family: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.5rem;
+    border: 1.5px solid var(--lp-moss);
+    border-radius: 3px;
+    color: var(--lp-moss);
+    transform: rotate(-4deg);
+}
+
+@media (max-width: 860px) {
+    .lp-roadmap {
+        padding: 0 1.4rem 3rem;
+    }
+}

@@ -1,0 +1,40 @@
+/* --- closer ----------------------------------------------------------- */
+
+.lp-closer {
+    background: var(--lp-ink);
+    color: var(--lp-paper);
+    padding: 3.5rem 3rem;
+    text-align: center;
+}
+
+.lp-closer h2 {
+    margin: 0 0 1.4rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.lp-closer .lp-ctas {
+    justify-content: center;
+    margin-top: 0;
+}
+
+/* On the inverted band the normal button colors blend into the background, so swap them: primary
+   = filled with the page paper, secondary = outlined in it. */
+.lp-closer .btn {
+    --btn-bg: transparent;
+    --btn-bg-hover: color-mix(in srgb, var(--lp-paper) 15%, transparent);
+    --btn-fg: var(--lp-paper);
+    --btn-border: var(--lp-paper);
+    --stamp-shadow: var(--lp-ink-soft);
+}
+
+.lp-closer .btn-primary {
+    --btn-bg: var(--lp-paper);
+    --btn-bg-hover: var(--lp-paper-edge);
+    --btn-fg: var(--lp-ink);
+}
+
+@media (max-width: 860px) {
+    .lp-closer {
+        padding: 2.5rem 1.4rem;
+    }
+}

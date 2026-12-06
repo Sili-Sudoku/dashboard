@@ -1,0 +1,12 @@
+.lp-footer {
+    background: var(--lp-ink);
+    color: var(--lp-paper);
+    padding: 0 1.4rem 2.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.lp-footer a {
+    color: inherit;
+    text-decoration: underline;
+}

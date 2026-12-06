@@ -1,0 +1,115 @@
+/* --- hero ---------------------------------------------------------- */
+
+.lp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
+    gap: 3rem;
+    padding: 4.5rem 3rem 4rem;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.lp-kicker {
+    margin: 0 0 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.78rem;
+    font-family: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;
+    color: var(--lp-moss);
+}
+
+.lp-source {
+    margin: 0 0 1.4rem;
+    font-size: 0.9rem;
+    color: var(--lp-ink-soft);
+}
+
+.lp-source a {
+    color: inherit;
+    font-weight: 700;
+}
+
+.lp-hero h1 {
+    margin: 0 0 1.1rem;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    line-height: 1.05;
+}
+
+.lp-lede {
+    max-width: 44ch;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--lp-ink-soft);
+}
+
+/* --- hero art: a little stack of puzzle sheets, fanned and pinned ------ */
+
+/* The whole sheet is the link. The button sits across its bottom edge. */
+.lp-hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.lp-solve {
+    position: relative;
+    margin-top: -1rem;
+}
+
+.lp-hero-art {
+    position: relative;
+    aspect-ratio: 1;
+    justify-self: center;
+    width: 100%;
+    max-width: 320px;
+}
+
+.lp-sheet {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--lp-ink);
+    border-radius: 4px;
+}
+
+.lp-sheet-back {
+    background: var(--lp-paper-edge);
+    transform: rotate(-7deg);
+}
+
+.lp-sheet-mid {
+    background: var(--lp-paper);
+    transform: rotate(4deg);
+}
+
+.lp-sheet-front {
+    background: var(--lp-paper);
+    box-shadow: 6px 6px 0 var(--lp-pen-dark);
+    overflow: visible;
+}
+
+.lp-board-print {
+    padding: 7%;
+}
+
+.lp-board-print svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 860px) {
+    .lp-hero {
+        grid-template-columns: 1fr;
+        padding: 3rem 1.4rem 2.5rem;
+        gap: 2.5rem;
+    }
+
+    .lp-hero-art {
+        max-width: 240px;
+        margin: 0 auto;
+    }
+}
