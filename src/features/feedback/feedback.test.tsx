@@ -176,22 +176,6 @@ describe("ratings and comments", () => {
         expect(calls.find((c) => c.method === "DELETE")!.path).toBe("/api/v1/comments/7");
     });
 
-    it("reports someone else's comment", async () => {
-        signIn();
-        serve((method, path) => {
-            if (path === "/api/v1/me") return json(200, { user: ann });
-            if (method === "POST") return json(204);
-            if (path.endsWith("/ratings")) return json(200, ratings());
-            if (path.endsWith("/stats")) return json(200, { solves: 0, medianSeconds: null });
-            return json(200, { items: [comment(4, "rude")], nextCursor: "" });
-        });
-        open();
-        fireEvent.click(await screen.findByRole("button", { name: "Comment actions" }));
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Report comment" }));
-        fireEvent.click(await screen.findByRole("menuitem", { name: /really report/i }));
-        await waitFor(() => expect(calls.some((c) => c.path === "/api/v1/comments/4/report")).toBe(true));
-    });
-
     it("pages comments with a cursor", async () => {
         serve((_m, path) => {
             if (path.endsWith("/ratings")) return json(200, ratings());

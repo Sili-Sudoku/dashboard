@@ -7,14 +7,13 @@ interface Props {
     items: Comment[];
     signedIn: boolean;
     onRemove: (comment: Comment) => void;
-    onReport: (comment: Comment) => void;
 }
 
-export default function CommentList({ items, signedIn, onRemove, onReport }: Props) {
+export default function CommentList({ items, signedIn, onRemove }: Props) {
     return (
         <ul className="fb-list">
             {items.map((c) => (
-                <CommentItem key={c.id} comment={c} signedIn={signedIn} onRemove={onRemove} onReport={onReport} />
+                <CommentItem key={c.id} comment={c} signedIn={signedIn} onRemove={onRemove} />
             ))}
         </ul>
     );

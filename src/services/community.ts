@@ -22,8 +22,6 @@ export const postComment = (id: string, text: string): Promise<Comment> =>
 
 export const deleteComment = (commentId: number): Promise<void> => request("DELETE", `/v1/comments/${commentId}`);
 
-export const reportComment = (commentId: number): Promise<void> => request("POST", `/v1/comments/${commentId}/report`);
-
 export const getSolveStats = (id: string, signal?: AbortSignal): Promise<SolveStats> =>
     request("GET", puzzlePath(id, "stats"), { signal });
 

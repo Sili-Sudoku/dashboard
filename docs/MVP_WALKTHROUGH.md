@@ -40,8 +40,7 @@ cd web && npm run dev
    "Top rated", press "Show more". Open a card. The same link works in a private window.
 4. **Solve.** Click a cell, press digits. Solve it for the "Solved!" dialog.
 5. **Rate and comment.** On a published puzzle, menu "⋯", then "Ratings and comments". Give stars and felt difficulty.
-   Write a comment. Comments are plain text: `<b>x</b>` shows as typed. A comment menu offers Report (others) or
-   Delete (yours). Three reports hide a comment until an admin looks at it.
+   Write a comment. Comments are plain text: `<b>x</b>` shows as typed. Your own comment has a menu with Delete.
 6. **Solve history.** `/settings`, switch on "Sync my solve history when signed in" (it is off by default). Solve a
    puzzle. `/history` lists your times. Sign in on another browser: the same rows are there. "Delete my synced
    history" removes the server copy.
@@ -49,6 +48,8 @@ cd web && npm run dev
    `/puzzles` the "Following" tab lists the puzzles of the creators you follow. `/account` has your public bio.
 
 ## Moderation (no admin screen)
+
+Only admins moderate.
 
 ```bash
 cd api

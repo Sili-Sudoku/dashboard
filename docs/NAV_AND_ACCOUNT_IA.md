@@ -47,7 +47,7 @@ At ≤600px the trigger shows an icon only (`aria-label` = "Account menu").
 | Sign in / Sign up submit | Primary action | the form on `/login` and `/signup` |
 | Rate, difficulty | Disclosure / info | "Community" section under the player sidebar's reference group (`.pp-reference`), collapsed by default |
 | Comment form, comment list | Disclosure / info | same section |
-| Report, Delete puzzle | Solve action is wrong (they do not change the board). They are **overflow-menu items** of the play header actions | `.play-actions` overflow menu |
+| Delete puzzle | Solve action is wrong (it does not change the board). It is an **overflow-menu item** of the play header actions | `.play-actions` overflow menu |
 | Follow / Unfollow | Primary action on the profile page | profile header |
 | Creator byline | text link, not a control | puzzle card, play header byline |
 | Sync history | Setting | `/settings`, a field |

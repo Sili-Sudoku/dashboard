@@ -14,7 +14,6 @@ import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 beforeAll(preloadPages);
 
 const ID = "AAAAAAAAAAAAAAAA";
-const ann = { username: "ann", createdAt: "2026-11-01T00:00:00Z", isAdmin: false };
 
 const json = (status: number, body?: unknown) =>
     new Response(body === undefined ? null : JSON.stringify(body), {
@@ -119,32 +118,6 @@ describe("Play a puzzle from the server", () => {
         );
         open();
         expect(await screen.findByRole("heading", { name: "This puzzle could not be opened" })).toBeTruthy();
-    });
-
-    it("sends a signed-out visitor who reports to the sign-in page", async () => {
-        serve(() => json(200, published()));
-        open();
-        fireEvent.click(await menuItem(/report puzzle/i));
-        expect(await screen.findByRole("heading", { name: "Sign in" })).toBeTruthy();
-        expect(calls.some((c) => c.method === "POST")).toBe(false);
-    });
-
-    it("reports as a signed-in user after a confirm", async () => {
-        localStorage.setItem("cpr:signed-in", "1");
-        serve((method, path) => {
-            if (path === "/api/v1/me") return json(200, { user: ann });
-            if (method === "POST") return json(204);
-            return json(200, published());
-        });
-        open();
-        await waitFor(() => expect(calls.some((c) => c.path === "/api/v1/me")).toBe(true));
-        const item = await menuItem(/report puzzle/i);
-        fireEvent.click(item);
-        fireEvent.click(await screen.findByRole("menuitem", { name: /really report/i }));
-        expect((await screen.findAllByText(/reported. thank you/i)).length).toBeGreaterThan(0);
-        const post = calls.find((c) => c.method === "POST");
-        expect(post?.path).toBe(`/api/v1/puzzles/${ID}/report`);
-        expect(post?.headers["X-Requested-With"]).toBe("sudoku");
     });
 
     it("offers delete to the token holder only, and sends the token", async () => {

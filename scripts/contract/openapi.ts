@@ -303,7 +303,7 @@ export const openapi: Obj = {
         "/v1/puzzles": {
             get: {
                 operationId: "listPuzzles",
-                summary: "Published puzzles, newest first. Puzzles with 3 reports are left out until an admin reviews them.",
+                summary: "Published puzzles, newest first. Puzzles that an admin hid are left out.",
                 parameters: [
                     param("author", "query", { type: "string" }, false),
                     param("tag", "query", { type: "string" }, false),
@@ -370,15 +370,6 @@ export const openapi: Obj = {
                 },
             },
         },
-        "/v1/puzzles/{id}/report": {
-            post: {
-                operationId: "reportPuzzle",
-                summary: "Report a puzzle. One report per user. Three reports hide it from lists.",
-                ...authed,
-                parameters: [param("id", "path"), csrf],
-                responses: { 204: ok("Reported."), 401: err("Not signed in."), 404: err("Not found.") },
-            },
-        },
         "/v1/puzzles/{id}/ratings": {
             get: {
                 operationId: "getRatings",
@@ -406,7 +397,7 @@ export const openapi: Obj = {
         "/v1/puzzles/{id}/comments": {
             get: {
                 operationId: "listComments",
-                summary: "Comments, newest first. Comments with 3 reports are left out until an admin reviews them.",
+                summary: "Comments, newest first. Comments that an admin hid are left out.",
                 parameters: [
                     param("id", "path"),
                     param("limit", "query", { type: "integer", minimum: 1, maximum: 50, default: 20 }, false),
@@ -575,15 +566,6 @@ export const openapi: Obj = {
                 ...authed,
                 parameters: [param("id", "path"), csrf],
                 responses: { 204: ok("Deleted."), 401: err("Not signed in."), 403: err("Not yours."), 404: err("Not found.") },
-            },
-        },
-        "/v1/comments/{id}/report": {
-            post: {
-                operationId: "reportComment",
-                summary: "Report a comment. One report per user, not your own. Three reports hide it.",
-                ...authed,
-                parameters: [param("id", "path"), csrf],
-                responses: { 204: ok("Reported."), 401: err("Not signed in."), 403: err("Your own comment."), 404: err("Not found.") },
             },
         },
     },

@@ -1,4 +1,4 @@
-/** Published puzzles, and the SudokuPad link proxy. Publish, read, list, claim, report, delete. */
+/** Published puzzles, and the SudokuPad link proxy. Publish, read, list, claim, delete. */
 import type { PublishResult, PuzzlePage, PuzzleResponse } from "@/model/puzzle.ts";
 import { request } from "@/services/fetch.ts";
 
@@ -32,9 +32,6 @@ export const listPublished = (query: ListQuery = {}, signal?: AbortSignal): Prom
 
 export const claimPuzzle = (id: string, deleteToken: string): Promise<void> =>
     request("PUT", `/v1/puzzles/${encodeURIComponent(id)}/owner`, { headers: { "X-Delete-Token": deleteToken } });
-
-export const reportPuzzle = (id: string): Promise<void> =>
-    request("POST", `/v1/puzzles/${encodeURIComponent(id)}/report`);
 
 export const deletePublished = (id: string, deleteToken?: string): Promise<void> =>
     request("DELETE", `/v1/puzzles/${encodeURIComponent(id)}`, {

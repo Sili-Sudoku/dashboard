@@ -9,7 +9,7 @@ import CommentList from "../comment-list";
 /** Comments are plain text. They are rendered as text nodes, so markup in them shows as characters. */
 export default function Comments({ id }: { id: string }) {
     const { status, offline } = useAuth();
-    const { current, text, setText, busy, more, post, remove, report } = useComments(id);
+    const { current, text, setText, busy, more, post, remove } = useComments(id);
 
     if (!current) return <p role="status">Loading comments…</p>;
     if (current.failed) return <p>Comments are not available right now.</p>;
@@ -32,12 +32,7 @@ export default function Comments({ id }: { id: string }) {
             {current.items.length === 0 ? (
                 <p className="fb-note">No comments yet.</p>
             ) : (
-                <CommentList
-                    items={current.items}
-                    signedIn={status === "signed-in"}
-                    onRemove={remove}
-                    onReport={report}
-                />
+                <CommentList items={current.items} signedIn={status === "signed-in"} onRemove={remove} />
             )}
             {current.next && (
                 <Button size="sm" type="button" onClick={() => void more()}>

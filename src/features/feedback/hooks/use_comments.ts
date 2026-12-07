@@ -62,11 +62,5 @@ export function useComments(id: string) {
             .then(() => setLoaded({ ...current, items: current.items.filter((x) => x.id !== c.id) }), fail);
     };
 
-    const report = (c: Comment): void => {
-        void communityApi
-            .reportComment(c.id)
-            .then(() => toast("Reported. Thank you.", { kind: "success", key: "comment" }), fail);
-    };
-
-    return { current, text, setText, busy, more, post, remove, report };
+    return { current, text, setText, busy, more, post, remove };
 }
