@@ -81,13 +81,23 @@ const openOnA = async (browser: Browser) => {
 
 const build = (page: import("@playwright/test").Page) => page.evaluate(() => document.documentElement.dataset.build);
 
+/** The build while the page may reload. A read during a reload fails ("Execution context was destroyed"), so poll again. */
+const buildAfterReload = async (page: import("@playwright/test").Page) => {
+    try {
+        return await build(page);
+    } catch (error) {
+        if (error instanceof Error && /context was destroyed|navigat/i.test(error.message)) return undefined;
+        throw error;
+    }
+};
+
 // The worker takes a moment to install and take over. 20 seconds is far more than a user should wait.
 const ON_B = { timeout: 20_000 };
 
 test("an open tab moves to the new build without a reload", async ({ browser }) => {
     const { site, context, page } = await openOnA(browser);
     site.deploy("B");
-    await expect.poll(() => build(page), ON_B).toBe("B");
+    await expect.poll(() => buildAfterReload(page), ON_B).toBe("B");
     await context.close();
     site.close();
 });
@@ -96,7 +106,7 @@ test("a reload moves to the new build", async ({ browser }) => {
     const { site, context, page } = await openOnA(browser);
     site.deploy("B");
     await page.reload();
-    await expect.poll(() => build(page), ON_B).toBe("B");
+    await expect.poll(() => buildAfterReload(page), ON_B).toBe("B");
     await context.close();
     site.close();
 });
@@ -106,7 +116,7 @@ test("a new tab opens on the new build", async ({ browser }) => {
     site.deploy("B");
     const tab = await context.newPage();
     await tab.goto(site.origin + "/puzzles");
-    await expect.poll(() => build(tab), ON_B).toBe("B");
+    await expect.poll(() => buildAfterReload(tab), ON_B).toBe("B");
     await context.close();
     site.close();
 });
