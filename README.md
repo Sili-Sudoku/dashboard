@@ -107,12 +107,18 @@ notes, undo/redo    satisfied /          (polyline, circle, cage,
 - `src/engine/definitions/` holds the variant packages (`sudoku`, `thermometer`,
   `killer`, `arrow`). Each one is a pure function `(params, ctx) => { constraints, objects }`.
   The caller passes the registry **into** `compilePuzzle`. The runtime never imports it.
-- `src/components/board/` has `scene.ts` (pure function: geometry to drawable shapes) and `board/index.tsx`.
-- `src/features/player/` is the React layer: `usePuzzleSession`, the number pad, the
+- `src/components/board/` has `scene.ts` (pure function: geometry to drawable shapes) and `index.tsx` (the board).
+- `src/features/player/` is the play surface (React): `usePuzzleSession`, the number pad, the
   controls, and the constraint panel.
 - `src/engine/puzzles/` is the dev registry. `mini_sudoku.ts` uses only primitives. It
   shows that the runtime does not depend on definitions.
 - `src/engine/authoring/` has `PuzzleBuilder`. A hosted editor can use this fluent API.
+
+### Source layout
+
+The code in `src/` has layers: `app`, `layouts`, `features`, `components`, `hooks`, `services`, `model`, `helpers`,
+`engine` and `styles`. A test enforces the import rules between them. [`CLAUDE.md`](CLAUDE.md) lists the layout,
+the import rules, the naming rules and the check commands. A new contributor must read it first.
 
 ## Docs
 

@@ -16,6 +16,8 @@ Start with the one that matches what you want to do.
 
 ## Change the code
 
+- [`../CLAUDE.md`](../CLAUDE.md): the layout, the import rules, the naming rules and the check commands, in one short read.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) (last sections): the layers of `src/` and the decisions behind them.
 - [`CONVENTIONS.md`](CONVENTIONS.md): commits, comments, and the checks to run before a change or a release.
 - [`DESIGN.md`](DESIGN.md): the visual identity ("ink & paper").
 - [`UI_PLACEMENT.md`](UI_PLACEMENT.md): where a new control goes. Read it before you add a button.

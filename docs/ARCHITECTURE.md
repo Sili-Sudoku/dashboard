@@ -162,3 +162,63 @@ The tests focus on `src/engine/runtime/` and `src/engine/definitions/`. They cov
 - "definitions are not privileged": the primitives that a definition emits give the same result when written by hand
 - every built-in puzzle: the solution completes it, the givens are consistent, and the empty board is valid but incomplete
 - one jsdom smoke test that solves `mini_sudoku` through the UI
+
+## Source layout and import rules
+
+The code in `src/` has layers. A folder name gives the layer of a file. `src/boundary.test.ts` checks the rules in
+the table below. A violation fails the test. A runtime import cycle fails the test too. A type-only import and a lazy
+`import()` do not count as a cycle.
+
+| Layer | Folder | May import |
+|---|---|---|
+| engine | `engine/` | `engine/` and npm libraries. Never React. |
+| model | `model/` | `model/` |
+| helpers | `helpers/` | `model/` |
+| services | `services/` | `model/`, `helpers/`, `engine/`. Never React. |
+| hooks | `hooks/` | `model/`, `helpers/`, `services/`, `engine/` |
+| ui | `components/ui/` | `components/ui/`, `hooks/`, `helpers/`, `model/` |
+| board | `components/board/` | ui, `hooks/`, `helpers/`, `model/`, `engine/` |
+| feature | `features/<name>/` | ui, board, `hooks/`, `services/`, `model/`, `helpers/`, `engine/` |
+| layouts | `layouts/` | ui, board, `hooks/`, `helpers/`, `model/` |
+| app | `app/`, `main.tsx` | everything |
+
+Decisions that still matter:
+
+- **Engine folder.** `engine/` holds `runtime`, `definitions`, `interop`, `authoring` and `puzzles`. The Node tools in
+  `scripts/` and `src/tools/` import it. The contract generator and the validator build must give the same output.
+- **Services may import the engine.** The engine is pure and has no React. The local storage code in `services/`
+  needs the save format of `engine/runtime/saved.ts`.
+- **One feature may import another** only through the `index` file of that feature, and only when the allow list in
+  `boundary.test.ts` names the pair and gives a reason. Add a pair only when a shared part has no better layer.
+- **Pages.** A feature page composes. Data loading goes into a hook in the feature. A feature can hold several page
+  files, named `<name>_page.tsx`. `app/pages.ts` loads each page lazily.
+- **Wiring.** `app/` holds the providers, the router, the header and the route table. It also holds the tests that
+  render the whole app.
+- **`PuzzleSession`.** The class owns one plain `SessionState`. Each concern is a file of plain functions that take
+  the state as the first argument. The files do not use inheritance and have no import cycle. The dependency order is
+  in the comment at the top of `session.ts`.
+- **Big engine files.** A big importer or solver is split into stage files. A stage is a function that takes a
+  context object and returns new fields. The first file of the set is the entry point and re-exports the public names.
+- **Size rules.** A file has at most 250 lines and a function at most 120 lines (blank lines and comments do not
+  count). ESLint reports a break as an error. Test files are not counted.
+- **Names.** A hook file starts with `use_`. A file has no JSX only if its extension is `.ts`. A component sits in a
+  folder with `index.tsx` and `style.css`. See `docs/CONVENTIONS.md`.
+- **CSS.** `styles/tokens.css` holds the colour tokens. `styles/base.css` holds the global rules. Each component
+  imports its own `style.css`. A component uses `var(--token)` and not a raw colour.
+
+## Decisions from the community phases
+
+These decisions come from the MVP phases of the API. The API repo holds the rest in `api/CLAUDE.md`.
+
+- The app calls `/v1/me` on load only if a local hint says that this browser signed in. A signed-out visitor makes no
+  request. `local_first.test.tsx` checks this.
+- A sign-in session lasts 30 days. A password has 10 to 200 characters. A user name is unique when case is ignored.
+- A browse page asks the server for the community list. Offline, it shows a notice and the bundled puzzles stay.
+- The delete token of a published puzzle stays in local storage (`cpr:delete-tokens`).
+- History sync copies only the best time and its date. The browser stays the source of truth. Only bundled and published
+  ids sync. The sync runs once when it starts, then once after each solve (2 seconds later).
+- Known gap: "Delete my synced history" while sync is on is undone by the next page load. The dialog tells the user to
+  turn sync off first.
+- A rating can hold stars, a felt difficulty, or both. A user cannot rate an own puzzle. `sort=top` pages by offset.
+- A profile shows the user name, the bio, the counts and the published puzzles. It shows no email and no follower list.
+- The validator prints `"solutions": "unknown"` for a malformed puzzle or a time-out. The API rejects such a puzzle.
