@@ -2,23 +2,9 @@
 
 import { compressToBase64 } from "lz-string";
 import { GridGeometry, type CellId } from "@/engine/runtime/geometry.ts";
-import { isDefinitionRef, type PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
-import {
-    type FPuzzlesCell,
-    type FPuzzlesCellsClue,
-    type FPuzzlesLinesClue,
-    type FPuzzlesArrowClue,
-    type FPuzzlesCloneClue,
-    type FPuzzlesQuadrupleClue,
-    type FPuzzlesCellClue,
-    type FPuzzlesOutsideClue,
-    type FPuzzlesLittleKillerClue,
-    type FPuzzlesExport,
-    type ExportResult,
-    toFPuzzlesCell,
-    sandwichAnchor,
-    littleKillerAnchor,
-} from "@/engine/interop/fpuzzles_format.ts";
+import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
+import { type FPuzzlesCell, type FPuzzlesExport, type ExportResult } from "@/engine/interop/fpuzzles_format.ts";
+import { collectClues } from "@/engine/interop/fpuzzles_export_clues.ts";
 
 export const exportFPuzzles = (def: PuzzleDefinition): ExportResult | Error => {
     if (def.geometry.type !== "grid") return new Error("f-puzzles export supports only grid geometries");
@@ -65,192 +51,29 @@ export const exportFPuzzles = (def: PuzzleDefinition): ExportResult | Error => {
         grid.push(row);
     }
 
-    const cage: FPuzzlesCellsClue[] = [];
-    const thermometer: FPuzzlesLinesClue[] = [];
-    const arrow: FPuzzlesArrowClue[] = [];
-    const difference: FPuzzlesCellsClue[] = [];
-    const ratio: FPuzzlesCellsClue[] = [];
-    const odd: FPuzzlesCellClue[] = [];
-    const even: FPuzzlesCellClue[] = [];
-    const minimumClues: FPuzzlesCellClue[] = [];
-    const maximumClues: FPuzzlesCellClue[] = [];
-    const palindromeLines: FPuzzlesLinesClue[] = [];
-    const cloneClues: FPuzzlesCloneClue[] = [];
-    const quadrupleClues: FPuzzlesQuadrupleClue[] = [];
-    const xvClues: FPuzzlesCellsClue[] = [];
-    const littlekillersumClues: FPuzzlesLittleKillerClue[] = [];
-    const sandwichsumClues: FPuzzlesOutsideClue[] = [];
-    const betweenlineLines: FPuzzlesLinesClue[] = [];
-    let antiknightFlag = false;
-    let antikingFlag = false;
-    let nonconsecutiveFlag = false;
-    let disjointgroupsFlag = false;
-    const negativeKinds = new Set<"difference" | "ratio" | "xv">();
-
-    const exportCells = (cells: readonly CellId[]): string[] | undefined => {
-        const out: string[] = [];
-        for (const c of cells) {
-            const f = toFPuzzlesCell(c);
-            if (!f) return undefined;
-            out.push(f);
-        }
-        return out;
-    };
-
-    for (const spec of def.constraints) {
-        if (!isDefinitionRef(spec)) {
-            warnings.push(
-                "f-puzzles export cannot represent a hand-written primitive constraint. The exporter drops it",
-            );
-            continue;
-        }
-        const { use, ...params } = spec;
-        if (use === "sudoku") continue; // the grid and the regions above already imply it
-
-        if (use === "killer") {
-            if (params.distinct === false) {
-                const cellsParam = params.cells as CellId[];
-                const anchor = littleKillerAnchor(cellsParam);
-                if (!anchor || typeof params.sum !== "number") {
-                    warnings.push(
-                        "the exporter skipped a littlekillersum with cells that are not a straight diagonal, or with no sum",
-                    );
-                    continue;
-                }
-                littlekillersumClues.push({
-                    cell: anchor.cell,
-                    direction: anchor.direction,
-                    value: String(params.sum),
-                });
-                continue;
-            }
-            const cells = exportCells(params.cells as CellId[]);
-            if (!cells) {
-                warnings.push("the exporter skipped a killer cage with a non-grid cell id");
-                continue;
-            }
-            cage.push({ cells, ...(typeof params.sum === "number" ? { value: String(params.sum) } : {}) });
-        } else if (use === "thermometer") {
-            const cells = exportCells(params.cells as CellId[]);
-            if (!cells) {
-                warnings.push("the exporter skipped a thermometer with a non-grid cell id");
-                continue;
-            }
-            thermometer.push({ lines: [cells] });
-        } else if (use === "arrow") {
-            const bulbRaw = params.bulb;
-            const bulbCells = Array.isArray(bulbRaw)
-                ? (bulbRaw as CellId[])
-                : typeof bulbRaw === "string"
-                  ? [bulbRaw]
-                  : [];
-            const bulb = exportCells(bulbCells);
-            const shaft = exportCells(params.cells as CellId[]);
-            if (!bulb || !shaft) {
-                warnings.push("the exporter skipped an arrow with a non-grid cell id");
-                continue;
-            }
-            // The line has the bulb cell(s) as its leading entries.
-            // A real f-puzzles export does the same (see the matching comment in the importer).
-            arrow.push({ cells: bulb, lines: [[...bulb, ...shaft]] });
-        } else if (use === "kropkiDifference" || use === "kropkiRatio") {
-            const cells = exportCells(params.cells as CellId[]);
-            if (!cells) {
-                warnings.push(`the exporter skipped a ${use} with a non-grid cell id`);
-                continue;
-            }
-            const value = typeof params.value === "number" ? String(params.value) : undefined;
-            (use === "kropkiDifference" ? difference : ratio).push({ cells, ...(value ? { value } : {}) });
-        } else if (use === "odd" || use === "even") {
-            const raw =
-                typeof params.cell === "string"
-                    ? params.cell
-                    : Array.isArray(params.cells)
-                      ? (params.cells as unknown[])[0]
-                      : undefined;
-            const cell = typeof raw === "string" ? toFPuzzlesCell(raw) : undefined;
-            if (!cell) {
-                warnings.push(`the exporter skipped a ${use} marker with a non-grid cell id`);
-                continue;
-            }
-            (use === "odd" ? odd : even).push({ cell });
-        } else if (use === "minimum" || use === "maximum") {
-            const raw =
-                typeof params.cell === "string"
-                    ? params.cell
-                    : Array.isArray(params.cells)
-                      ? (params.cells as unknown[])[0]
-                      : undefined;
-            const cell = typeof raw === "string" ? toFPuzzlesCell(raw) : undefined;
-            if (!cell) {
-                warnings.push(`the exporter skipped a ${use} marker with a non-grid cell id`);
-                continue;
-            }
-            (use === "minimum" ? minimumClues : maximumClues).push({ cell });
-        } else if (use === "antiknight" || use === "antiking" || use === "nonconsecutive" || use === "disjointgroups") {
-            if (use === "antiknight") antiknightFlag = true;
-            if (use === "antiking") antikingFlag = true;
-            if (use === "nonconsecutive") nonconsecutiveFlag = true;
-            if (use === "disjointgroups") disjointgroupsFlag = true;
-        } else if (use === "palindrome") {
-            const cells = exportCells(params.cells as CellId[]);
-            if (!cells) {
-                warnings.push("the exporter skipped a palindrome with a non-grid cell id");
-                continue;
-            }
-            palindromeLines.push({ lines: [cells] });
-        } else if (use === "clone") {
-            const cells = exportCells(params.cells as CellId[]);
-            const cloneCells = exportCells(params.cloneCells as CellId[]);
-            if (!cells || !cloneCells) {
-                warnings.push("the exporter skipped a clone with a non-grid cell id");
-                continue;
-            }
-            cloneClues.push({ cells, cloneCells });
-        } else if (use === "quadruple") {
-            const cells = exportCells(params.cells as CellId[]);
-            const values = Array.isArray(params.values) ? (params.values as number[]) : undefined;
-            if (!cells || !values) {
-                warnings.push("the exporter skipped a quadruple with a non-grid cell id or no values");
-                continue;
-            }
-            quadrupleClues.push({ cells, values });
-        } else if (use === "xv") {
-            const cells = exportCells(params.cells as CellId[]);
-            const marker = params.target === 10 ? "X" : params.target === 5 ? "V" : undefined;
-            if (!cells || !marker) {
-                warnings.push(
-                    "the exporter skipped an xv marker with a non-grid cell id or a target it cannot represent",
-                );
-                continue;
-            }
-            xvClues.push({ cells, value: marker });
-        } else if (use === "sandwich") {
-            const cellsParam = params.cells as CellId[];
-            const anchor = sandwichAnchor(cellsParam, size);
-            if (!anchor || typeof params.sum !== "number") {
-                warnings.push(
-                    "the exporter skipped a sandwich with cells that are not a full row or column, or with no sum",
-                );
-                continue;
-            }
-            sandwichsumClues.push({ cell: anchor, value: String(params.sum) });
-        } else if (use === "betweenline") {
-            const cells = exportCells(params.cells as CellId[]);
-            if (!cells) {
-                warnings.push("the exporter skipped a betweenline with a non-grid cell id");
-                continue;
-            }
-            betweenlineLines.push({ lines: [cells] });
-        } else if (use === "negativeDifference" || use === "negativeRatio" || use === "negativeXV") {
-            negativeKinds.add(use === "negativeDifference" ? "difference" : use === "negativeRatio" ? "ratio" : "xv");
-        } else {
-            warnings.push(
-                `f-puzzles export cannot represent the constraint that uses definition "${use}". The exporter drops it`,
-            );
-        }
-    }
-
+    const {
+        cage,
+        thermometer,
+        arrow,
+        difference,
+        ratio,
+        odd,
+        even,
+        minimumClues,
+        maximumClues,
+        palindromeLines,
+        cloneClues,
+        quadrupleClues,
+        xvClues,
+        littlekillersumClues,
+        sandwichsumClues,
+        betweenlineLines,
+        antiknightFlag,
+        antikingFlag,
+        nonconsecutiveFlag,
+        disjointgroupsFlag,
+        negativeKinds,
+    } = collectClues(def, size, warnings);
     const data: FPuzzlesExport = {
         size,
         grid,

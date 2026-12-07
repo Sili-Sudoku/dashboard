@@ -23,6 +23,8 @@ import {
     type Val,
 } from "@/engine/runtime/expression.ts";
 
+import { kleeneAnd, kleeneOr, ternaryVal, expectArgs, orderCheck } from "@/engine/runtime/operator_logic.ts";
+
 export type OperatorFn = (args: readonly Expr[], ctx: EvalContext) => Val;
 
 export const evalExpr = (expr: Expr, ctx: EvalContext): Val => {
@@ -83,42 +85,6 @@ const asNums = (arg: Expr, ctx: EvalContext): readonly (number | null)[] => {
     if (v.t === "num") return [v.v];
     if (v.t === "unknown") return [null];
     throw new ExpressionError(`expected a numeric sequence, got ${v.t}`, arg);
-};
-
-const kleeneAnd = (values: Ternary[]): Ternary => {
-    if (values.includes(false)) return false;
-    if (values.includes("unknown")) return "unknown";
-    return true;
-};
-
-const kleeneOr = (values: Ternary[]): Ternary => {
-    if (values.includes(true)) return true;
-    if (values.includes("unknown")) return "unknown";
-    return false;
-};
-
-const ternaryVal = (t: Ternary): Val => (t === "unknown" ? unknownVal : boolVal(t));
-
-const expectArgs = (name: string, args: readonly Expr[], n: number): void => {
-    if (args.length !== n) {
-        throw new ExpressionError(`${name} expects ${n} argument(s), got ${args.length}`);
-    }
-};
-
-// --- ordering helpers ------------------------------------------------------
-
-const orderCheck = (seq: readonly (number | null)[], ok: (a: number, b: number) => boolean): Ternary => {
-    const results: Ternary[] = [];
-    for (let i = 0; i + 1 < seq.length; i++) {
-        const a = seq[i];
-        const b = seq[i + 1];
-        if (a === null || b === null) {
-            results.push("unknown");
-            continue;
-        }
-        results.push(ok(a, b));
-    }
-    return kleeneAnd(results);
 };
 
 // --- registry --------------------------------------------------------------

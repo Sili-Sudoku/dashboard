@@ -21,10 +21,12 @@
 
 import type { CellId } from "@/engine/runtime/geometry.ts";
 import { createGeometry } from "@/engine/runtime/geometry.ts";
-import { isCall, type Expr } from "@/engine/runtime/expression.ts";
-import { evaluate, evaluateIncremental, type EvaluationResult, type ValueLookup } from "@/engine/runtime/evaluate.ts";
+import { evaluate, type EvaluationResult, type ValueLookup } from "@/engine/runtime/evaluate.ts";
 import type { CompiledPuzzle } from "@/engine/runtime/puzzle.ts";
-import { buildPropagators, propagate } from "@/engine/runtime/solver_propagate.ts";
+import { buildPropagators } from "@/engine/runtime/solver_propagate.ts";
+import { classify, isSimpleAllDifferent } from "@/engine/runtime/solver_classify.ts";
+import { checkLegal, type Domains, type SearchState, type UndoLog } from "@/engine/runtime/solver_state.ts";
+import { narrowNeighbors, settle } from "@/engine/runtime/solver_domains.ts";
 
 export interface SolveOptions {
     /** Oracle-call budget. If the search exceeds it, the result is "unknown". */
@@ -45,96 +47,6 @@ export interface SolveResult {
 
 const DEFAULT_MAX_PROBES = 2_000_000;
 const DEFAULT_MAX_MS = 2_000;
-
-/**
- * True only if `expr` is exactly `[allDifferent|distinct, [cells|region|values, selector]]`.
- * The `selector` must be a bare string (a region selector such as "row:0") or a literal
- * array of cell-id strings. This means "these raw cell values are all different".
- * No value is transformed or composed.
- * The test is conservative. Any other shape goes to the generic oracle and is never classified as simple.
- * Examples are an expression nested inside `not` or `and`, and one built from `["list", ...]`,
- * arithmetic, or other operators.
- */
-const isSimpleAllDifferent = (expr: Expr): boolean => {
-    if (!isCall(expr) || expr.length !== 2) return false;
-    const [head, arg] = expr;
-    if (head !== "allDifferent" && head !== "distinct") return false;
-    if (!isCall(arg) || arg.length !== 2) return false;
-    const [argHead, sel] = arg;
-    if (argHead !== "cells" && argHead !== "region" && argHead !== "values") return false;
-    if (typeof sel === "string") return true;
-    return Array.isArray(sel) && sel.every((s) => typeof s === "string");
-};
-
-interface Classification {
-    /** For each cell, the full cell groups (including the cell) of each simple allDifferent that touches it. */
-    groupsByCell: ReadonlyMap<CellId, readonly (readonly CellId[])[]>;
-    /** Cells that at least one non-simple constraint touches. These still need the generic oracle. */
-    hasComplex: ReadonlySet<CellId>;
-    /** Each other cell that shares a constraint (simple or complex) with a cell. Forward checking uses these. */
-    neighbors: ReadonlyMap<CellId, readonly CellId[]>;
-    /** The plain allDifferent groups with as many cells as there are values: each value has to appear in each one. */
-    fullGroups: readonly (readonly CellId[])[];
-}
-
-const classify = (puzzle: CompiledPuzzle): Classification => {
-    const groupsByCell = new Map<CellId, (readonly CellId[])[]>();
-    const fullGroups: (readonly CellId[])[] = [];
-    const hasComplex = new Set<CellId>();
-    const neighborSets = new Map<CellId, Set<CellId>>();
-    for (const c of puzzle.constraints) {
-        const simple = isSimpleAllDifferent(c.expr);
-        if (simple && c.cells.length === puzzle.domain.length && new Set(c.cells).size === c.cells.length)
-            fullGroups.push(c.cells);
-        for (const cell of c.cells) {
-            if (simple) {
-                const groups = groupsByCell.get(cell);
-                if (groups) groups.push(c.cells);
-                else groupsByCell.set(cell, [c.cells]);
-            } else {
-                hasComplex.add(cell);
-            }
-            let set = neighborSets.get(cell);
-            if (!set) {
-                set = new Set();
-                neighborSets.set(cell, set);
-            }
-            for (const other of c.cells) if (other !== cell) set.add(other);
-        }
-    }
-    const neighbors = new Map<CellId, readonly CellId[]>();
-    for (const [cell, set] of neighborSets) neighbors.set(cell, [...set]);
-    return { groupsByCell, hasComplex, neighbors, fullGroups };
-};
-
-/** O(group size) direct check. Does any OTHER filled cell in a simple group of `cell` already hold `value`? */
-const cheapConflict = (
-    cell: CellId,
-    value: number,
-    board: ReadonlyMap<CellId, number>,
-    groupsByCell: Classification["groupsByCell"],
-): boolean => {
-    for (const group of groupsByCell.get(cell) ?? []) {
-        for (const other of group) {
-            if (other !== cell && board.get(other) === value) return true;
-        }
-    }
-    return false;
-};
-
-interface SearchState {
-    readonly puzzle: CompiledPuzzle;
-    readonly board: Map<CellId, number>;
-    readonly lookup: ValueLookup;
-    readonly classification: Classification;
-    readonly propagators: ReturnType<typeof buildPropagators>;
-    readonly maxProbes: number;
-    readonly deadline: number;
-    probes: number;
-    truncated: boolean;
-    lastYield: number;
-}
-
 /**
  * The longest time the search can run before it gives control back to the event loop.
  * The recursive search has no awaits of its own.
@@ -151,156 +63,6 @@ const yieldToEventLoop = (): Promise<void> => {
     if (scheduler?.yield) return scheduler.yield();
     return new Promise((resolve) => setTimeout(resolve, 0));
 };
-
-/** Each oracle call goes through here, so the budgets limit the wall-clock work. */
-const probe = (
-    state: SearchState,
-    baseline: EvaluationResult,
-    changed: readonly CellId[],
-): EvaluationResult | undefined => {
-    if (state.truncated) return undefined;
-    state.probes++;
-    if (state.probes > state.maxProbes || performance.now() > state.deadline) {
-        state.truncated = true;
-        return undefined;
-    }
-    return evaluateIncremental(state.puzzle, state.lookup, baseline, changed, { skipInfeasibilitySearch: true });
-};
-
-/**
- * Tests if `cell = value` is legal on top of the current board.
- * It does the cheap direct check first. This check is always correct for plain allDifferent groups.
- * It uses the generic oracle only if a constraint that is not a plain allDifferent touches `cell`.
- * `baseline` is the evaluation that the oracle updates incrementally, if it is necessary.
- * The returned `next` has a meaning only when `legal` is true.
- * When the solver does not use the oracle, `next` is equal to `baseline`.
- */
-const checkLegal = (
-    state: SearchState,
-    cell: CellId,
-    value: number,
-    baseline: EvaluationResult,
-): { legal: boolean; next: EvaluationResult } => {
-    if (cheapConflict(cell, value, state.board, state.classification.groupsByCell)) {
-        return { legal: false, next: baseline };
-    }
-    if (!state.classification.hasComplex.has(cell)) {
-        return { legal: true, next: baseline };
-    }
-    const trial = probe(state, baseline, [cell]);
-    if (!trial) return { legal: false, next: baseline };
-    return { legal: trial.status !== "invalid", next: trial };
-};
-
-/**
- * A cell in the map is still open. Its value is its current candidate list.
- * The search changes the map in place and logs each changed entry in `undoLog`, then restores from it on
- * backtrack. Copying the map at every node cost O(open cells) even when the node touched few cells:
- * on a 25x25 board the copies used the whole budget. Now a node costs its actual fan-out.
- */
-type Domains = Map<CellId, readonly number[]>;
-type UndoLog = (readonly [CellId, readonly number[]])[];
-
-/**
- * Forward checking. The `changed` cells were just fixed on top of `board`, and `baseline` is the evaluation
- * after that. This narrows, in place, the candidate domains of their open constraint neighbors with `checkLegal`
- * (cheap for plain allDifferent, the oracle only for genuine variant constraints).
- * It appends each previous domain to `undoLog` for exact restore on backtrack.
- * It returns false if a neighbor's domain becomes empty (a dead branch) or the budget ends.
- */
-const narrowNeighbors = (
-    state: SearchState,
-    changed: readonly CellId[],
-    domains: Domains,
-    baseline: EvaluationResult,
-    undoLog: UndoLog,
-): boolean => {
-    const toCheck = new Set<CellId>();
-    for (const cell of changed) {
-        for (const n of state.classification.neighbors.get(cell) ?? []) {
-            if (domains.has(n)) toCheck.add(n);
-        }
-    }
-
-    for (const other of toCheck) {
-        const current = domains.get(other)!;
-        const kept: number[] = [];
-        for (const value of current) {
-            state.board.set(other, value);
-            const { legal } = checkLegal(state, other, value, baseline);
-            if (legal) kept.push(value);
-            if (state.truncated) {
-                state.board.delete(other);
-                return false;
-            }
-        }
-        state.board.delete(other);
-        if (kept.length === 0) return false;
-        if (kept.length !== current.length) {
-            undoLog.push([other, current]);
-            domains.set(other, kept);
-        }
-    }
-    return true;
-};
-
-/**
- * Hidden singles. In a group where every value has to appear, a value that fits in no open cell means a dead end,
- * and a value that fits in one open cell fixes that cell. The domains are narrowed in place and logged in `undoLog`.
- * It returns false at a dead end.
- */
-const hiddenSingles = (state: SearchState, domains: Domains, undoLog: UndoLog): boolean => {
-    const values = state.puzzle.domain;
-    let changed = true;
-    while (changed) {
-        changed = false;
-        for (const group of state.classification.fullGroups) {
-            const placed = new Set<number>();
-            for (const cell of group) {
-                const v = state.board.get(cell);
-                if (v !== undefined) placed.add(v);
-            }
-            for (const value of values) {
-                if (placed.has(value)) continue;
-                let holder: CellId | undefined;
-                let holders = 0;
-                for (const cell of group) {
-                    if (domains.get(cell)?.includes(value)) {
-                        holder = cell;
-                        holders++;
-                        if (holders > 1) break;
-                    }
-                }
-                if (holders === 0) return false;
-                if (holders === 1 && holder !== undefined) {
-                    const current = domains.get(holder) as readonly number[];
-                    if (current.length > 1) {
-                        undoLog.push([holder, current]);
-                        domains.set(holder, [value]);
-                        changed = true;
-                    }
-                }
-            }
-        }
-    }
-    return true;
-};
-
-/** Hidden singles and the propagators, until neither narrows anything more. False at a dead end. */
-const settle = (state: SearchState, domains: Domains, undoLog: UndoLog, seed: readonly CellId[]): boolean => {
-    let from = 0;
-    let cells: Iterable<CellId> = seed;
-    for (;;) {
-        if (!hiddenSingles(state, domains, undoLog)) return false;
-        const before = undoLog.length;
-        const changed = [...cells, ...undoLog.slice(from).map(([c]) => c)];
-        from = before;
-        if (!propagate(state.puzzle, state.propagators, state.board, domains, undoLog, changed)) return false;
-        if (undoLog.length === before) return true;
-        cells = [];
-    }
-};
-
 const search = async (
     state: SearchState,
     domains: Domains,

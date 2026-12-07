@@ -48,6 +48,39 @@ const pairs = (kind: string, cells: readonly CellId[], seen: Set<string>, make: 
     return out;
 };
 
+/** Entropic and modular lines: every three cells in a row hold one digit from each group. */
+const tripleRules = (kind: "entropic" | "modular", cells: CellId[], ctx: LineContext): RuleOut[] => {
+    const { size: N, seen } = ctx;
+    // Every three cells in a row: one digit from each third of the digits (entropic), or one of each
+    // remainder mod 3 (modular).
+    const third = N / 3;
+    const groups: Expr[] =
+        kind === "entropic"
+            ? [
+                  ["<=", "$", third],
+                  ["and", [">", "$", third], ["<=", "$", 2 * third]],
+                  [">", "$", 2 * third],
+              ]
+            : [0, 1, 2].map((r): Expr => [
+                  "or",
+                  ...Array.from({ length: N }, (_, i) => i + 1)
+                      .filter((d) => d % 3 === r)
+                      .map((d): Expr => ["==", "$", d]),
+              ]);
+    const out: RuleOut[] = [];
+    for (let i = 2; i < cells.length; i++) {
+        const t = [cells[i - 2], cells[i - 1], cells[i]];
+        const key = `${kind}:${[...t].sort().join("|")}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({
+            name: kind === "entropic" ? "Entropic line" : "Modular line",
+            expr: ["and", ...groups.map((g): Expr => ["==", COUNT(t, g), 1])],
+        });
+    }
+    return out;
+};
+
 export const lineRules = (kind: LineRuleKind, cells: CellId[], ctx: LineContext): RuleOut[] => {
     const { size: N, seen } = ctx;
     switch (kind) {
@@ -104,36 +137,8 @@ export const lineRules = (kind: LineRuleKind, cells: CellId[], ctx: LineContext)
                 ),
             ];
         case "entropic":
-        case "modular": {
-            // Every three cells in a row: one digit from each third of the digits (entropic), or one of each
-            // remainder mod 3 (modular).
-            const third = N / 3;
-            const groups: Expr[] =
-                kind === "entropic"
-                    ? [
-                          ["<=", "$", third],
-                          ["and", [">", "$", third], ["<=", "$", 2 * third]],
-                          [">", "$", 2 * third],
-                      ]
-                    : [0, 1, 2].map((r): Expr => [
-                          "or",
-                          ...Array.from({ length: N }, (_, i) => i + 1)
-                              .filter((d) => d % 3 === r)
-                              .map((d): Expr => ["==", "$", d]),
-                      ]);
-            const out: RuleOut[] = [];
-            for (let i = 2; i < cells.length; i++) {
-                const t = [cells[i - 2], cells[i - 1], cells[i]];
-                const key = `${kind}:${[...t].sort().join("|")}`;
-                if (seen.has(key)) continue;
-                seen.add(key);
-                out.push({
-                    name: kind === "entropic" ? "Entropic line" : "Modular line",
-                    expr: ["and", ...groups.map((g): Expr => ["==", COUNT(t, g), 1])],
-                });
-            }
-            return out;
-        }
+        case "modular":
+            return tripleRules(kind, cells, ctx);
         case "closeWhisper": {
             const max = ctx.closeMax ?? 0;
             return cells.slice(1).map((b, i) => ({
