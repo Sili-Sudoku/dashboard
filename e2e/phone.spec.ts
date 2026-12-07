@@ -18,7 +18,8 @@ for (const vp of VIEWPORTS) {
 
         for (const route of ROUTES) {
             test(`${route}: no control is covered or too small`, async ({ page }) => {
-                test.fail(true, "Known: toasts cover controls and tap targets are too small.");
+                // The toasts no longer take taps. What is left: the landing page, and every page in landscape.
+                test.fail(vp.name.startsWith("landscape") || route === "/", "Known: tap targets are too small.");
                 await page.goto(route);
                 // First visit: the toasts are on screen, as they are for a new user.
                 await expect(page.getByText("The app now works offline.")).toBeVisible({ timeout: 15_000 });
@@ -29,7 +30,6 @@ for (const vp of VIEWPORTS) {
         }
 
         test("a puzzle: the toasts of a first game do not cover a control", async ({ page }) => {
-            test.fail(vp.name !== "landscape 430", "Known: the toasts cover the keypad.");
             await page.goto("/p/classic-sudoku");
             await expect(page.getByText("The app now works offline.")).toBeVisible({ timeout: 15_000 });
             // A digit key with no cell selected shows the hint toast, next to the offline toast.

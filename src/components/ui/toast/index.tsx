@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, CircleAlert, X } from "lucide-react";
 
 import { dismissToast, getToasts, pauseToast, resumeToast, subscribe } from "@/components/ui/toast/toast.ts";
@@ -6,11 +6,84 @@ import { dismissToast, getToasts, pauseToast, resumeToast, subscribe } from "@/c
 import "./style.css";
 import Button from "@/components/ui/button/index.tsx";
 
+/** The screens where a toast is one line over the page and takes no taps. Keep it equal to the media query in style.css. */
+const PHONE = "(max-width: 640px), (max-height: 520px)";
+const GAP_PX = 8;
+const HEADER = ".app-header";
+
+/** The text of a toast. It shows at most 3 lines, so a long message cannot fill the screen. The whole text stays in the
+ *  page for a screen reader. When lines are cut off, a button opens the whole text in a box that scrolls. The toast
+ *  stays while it is open. A phone has no such button, because a toast there takes no taps (style.css). */
+function Message({ id, text }: { id: number; text: string }) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const [cut, setCut] = useState(false);
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(() => {
+            if (!el.classList.contains("open")) setCut(el.scrollHeight > el.clientHeight + 1);
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [text]);
+
+    const toggle = () => {
+        if (open) resumeToast(id);
+        else pauseToast(id);
+        setOpen(!open);
+    };
+
+    return (
+        <span className="toast-body">
+            <span ref={ref} className={`toast-message${open ? " open" : ""}`}>
+                {text}
+            </span>
+            {(cut || open) && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    className="toast-more"
+                    aria-expanded={open}
+                    onClick={toggle}
+                >
+                    {open ? "Show less" : "Show all"}
+                </Button>
+            )}
+        </span>
+    );
+}
+
 /** Mounted once in the app shell. Renders the toasts that `toast()` queues. */
 export function ToastViewport() {
     const current = useSyncExternalStore(subscribe, getToasts);
+    const ref = useRef<HTMLDivElement>(null);
+    const shown = current.length > 0;
+
+    // On a phone, a toast sits near the top, just under the header. When the header has scrolled away, it sits at the top
+    // edge of style.css.
+    useEffect(() => {
+        const viewport = ref.current;
+        // jsdom (the unit tests) has no matchMedia.
+        if (!viewport || !shown || !window.matchMedia?.(PHONE).matches) return;
+        const place = () => {
+            const bottom = document.querySelector(HEADER)?.getBoundingClientRect().bottom ?? 0;
+            viewport.style.top = bottom > 0 ? `${bottom + GAP_PX}px` : "";
+        };
+        place();
+        window.addEventListener("scroll", place, { passive: true });
+        window.addEventListener("resize", place);
+        return () => {
+            window.removeEventListener("scroll", place);
+            window.removeEventListener("resize", place);
+            viewport.style.top = "";
+        };
+    }, [shown]);
+
     return (
-        <div className="toast-viewport">
+        <div className="toast-viewport" ref={ref}>
             {current.map((t) => (
                 // role=alert interrupts a screen reader, so only errors get it.
                 // The other toasts are polite status updates.
@@ -28,7 +101,7 @@ export function ToastViewport() {
                     {/* The icon repeats what the colour says, so the kind does not depend on colour vision. */}
                     {t.kind === "error" && <CircleAlert size={16} className="toast-icon" aria-hidden="true" />}
                     {t.kind === "success" && <Check size={16} className="toast-icon" aria-hidden="true" />}
-                    <span className="toast-message">{t.message}</span>
+                    <Message id={t.id} text={t.message} />
                     <Button
                         variant="ghost"
                         icon

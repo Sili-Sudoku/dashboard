@@ -35,11 +35,31 @@
     margin-top: 0.15rem;
 }
 
-.toast-message {
+.toast-body {
     flex: 1;
+    min-width: 0;
     padding-top: 0.15rem;
+}
+
+/* At most 3 lines. A long message (32 import warnings) would otherwise be taller than the screen. */
+.toast-message {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.toast-message.open {
+    display: block;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.toast-more {
+    margin-top: var(--space-1);
 }
 
 .toast-success {
@@ -77,5 +97,28 @@
 @keyframes toast-drain {
     to {
         transform: scaleX(0);
+    }
+}
+
+/* A phone has no free space, so a toast must not take a tap or move the page. It is one line across the screen,
+   near the top, under the header (placed by index.tsx). Taps go through it to the control below.
+   It has no dismiss button, because that button would take taps. It leaves by itself. Only the newest shows.
+   Keep the media query equal to PHONE in index.tsx. */
+@media (max-width: 640px), (max-height: 520px) {
+    .toast-viewport {
+        top: var(--space-3);
+        right: var(--space-3);
+        bottom: auto;
+        width: auto;
+    }
+
+    .toast {
+        pointer-events: none;
+    }
+
+    .toast:not(:last-child),
+    .toast > button,
+    .toast-more {
+        display: none;
     }
 }
