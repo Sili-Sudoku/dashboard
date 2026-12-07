@@ -67,6 +67,16 @@ pre {
     outline-offset: 2px;
 }
 
+/* A text field has a border already. A ring with a gap outside it looks like two outlines, so the field gets one:
+   an ink line inside the border. :where() keeps the rule weak, so a field can still set its own. */
+:where(
+    input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]),
+    textarea
+):focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+
 /* A hover and focus tooltip in the style of the menus. Put the text in data-tip. The native title tooltip is
    unstyled and slow. The tip sits above the element and adds no layout. */
 [data-tip] {

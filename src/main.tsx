@@ -8,6 +8,9 @@ document.documentElement.dataset.build = (import.meta.env.VITE_BUILD_ID as strin
 
 initPwa();
 
+// Opens the private puzzles by id (`/p/private-<file name>`). The condition is false in a build, so none of it ships.
+if (import.meta.env.DEV) await import("@/engine/puzzles/private_dev.ts");
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
         <App />

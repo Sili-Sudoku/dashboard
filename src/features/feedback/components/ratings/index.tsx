@@ -26,18 +26,20 @@ function Scale({ label, value, onPick }: { label: string; value: number; onPick:
     return (
         <div className="fb-scale" role="group" aria-label={label}>
             <span className="fb-scale-label">{label}</span>
-            {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                    key={n}
-                    type="button"
-                    className={`fb-dot ${n <= value ? "on" : ""}`}
-                    aria-pressed={n === value}
-                    aria-label={`${n} of 5`}
-                    onClick={() => onPick(n === value ? 0 : n)}
-                >
-                    <Star size={16} />
-                </button>
-            ))}
+            <span className="fb-scale-stars">
+                {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                        key={n}
+                        type="button"
+                        className={`fb-dot ${n <= value ? "on" : ""}`}
+                        aria-pressed={n === value}
+                        aria-label={`${n} of 5`}
+                        onClick={() => onPick(n === value ? 0 : n)}
+                    >
+                        <Star size={16} />
+                    </button>
+                ))}
+            </span>
         </div>
     );
 }
@@ -80,14 +82,14 @@ export default function Ratings({ id, mine }: { id: string; mine: boolean }) {
 
     return (
         <div className="fb-ratings">
-            <p>
+            <p className="fb-totals">
                 {ratings.ratingCount > 0
                     ? `${ratings.rating} of 5 stars from ${ratings.ratingCount} ${ratings.ratingCount === 1 ? "person" : "people"}.`
                     : "No stars yet."}{" "}
                 {ratings.difficultyCount > 0 && `Felt difficulty: ${ratings.feltDifficulty} of 5.`}
             </p>
             {stats && stats.solves > 0 && stats.medianSeconds !== null && (
-                <p>
+                <p className="fb-totals">
                     {stats.solves} {stats.solves === 1 ? "solver" : "solvers"}, median time {clock(stats.medianSeconds)}
                     .
                 </p>

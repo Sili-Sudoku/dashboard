@@ -46,8 +46,8 @@
     gap: 0.5rem;
 }
 
-/* Same ring as buttons (style.css), drawn inside the border like a selected cell on the board. */
+/* One outline only: an ink line inside the border. */
 .author-dialog textarea:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: -8px;
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ink);
 }

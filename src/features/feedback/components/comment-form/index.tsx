@@ -22,8 +22,14 @@ export default function CommentForm({ text, busy, onChange, onSubmit }: Props) {
             }}
         >
             <label>
-                <span>Add a comment (plain text)</span>
-                <textarea value={text} maxLength={MAX} rows={3} onChange={(e) => onChange(e.target.value)} />
+                <span className="sr-only">Add a comment (plain text)</span>
+                <textarea
+                    value={text}
+                    maxLength={MAX}
+                    rows={1}
+                    placeholder="Add a comment"
+                    onChange={(e) => onChange(e.target.value)}
+                />
             </label>
             <div className="fb-form-row">
                 <small>

@@ -53,7 +53,14 @@ export const listPuzzles = (): readonly PuzzleDefinition[] =>
 export const listFixtures = (): readonly PuzzleDefinition[] =>
     listAllPuzzles().filter((p) => FIXTURE_IDS.has(p.metadata.id));
 
-export const getPuzzle = (id: string): PuzzleDefinition | undefined => puzzleRegistry[id];
+/** Puzzles that only the development server adds (`private_dev.ts`). They open by id but no list shows them. */
+const devPuzzles = new Map<string, PuzzleDefinition>();
+
+export const addDevPuzzle = (id: string, definition: PuzzleDefinition): void => {
+    devPuzzles.set(id, definition);
+};
+
+export const getPuzzle = (id: string): PuzzleDefinition | undefined => puzzleRegistry[id] ?? devPuzzles.get(id);
 
 export {
     firstPuzzle,

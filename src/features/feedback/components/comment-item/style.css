@@ -1,6 +1,7 @@
 .fb-head time {
     color: var(--ink-soft);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    margin-left: auto;
 }
 
 .fb-head {
@@ -8,10 +9,11 @@
     align-items: center;
     gap: var(--space-2);
     justify-content: flex-start;
+    min-height: 1.75rem;
 }
 
-.fb-head :last-child {
-    margin-left: auto;
+.fb-head strong {
+    font-size: 0.9rem;
 }
 
 /* Comments are plain text: keep the line breaks, and break long words so they cannot widen the lane. */

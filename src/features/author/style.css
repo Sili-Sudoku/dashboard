@@ -79,10 +79,10 @@
     -moz-appearance: textfield;
 }
 
-/* Same inside-the-border ring as the JSON editor and a selected board cell. */
+/* One outline only: the thin border gets an ink line inside it. */
 .author-dims input:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: -6px;
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 .author-dims input::-webkit-outer-spin-button,
@@ -126,14 +126,11 @@
     color: var(--ink);
 }
 
-/* Same ink ring as buttons (style.css), not the default browser focus outline.
- * The border stays in place.
- * So the red border of the invalid state (below) is still visible while the field has focus. */
+/* One outline only: an ink line inside the border. The border stays in place,
+ * so the red border of the invalid state (below) is still visible while the field has focus. */
 .author-editor textarea:focus-visible {
-    outline: 2px solid var(--ink);
-    /* A negative offset draws the ring inside the border, like a selected cell on the board.
-     * The box keeps its outline, and the red border of the invalid state still shows. */
-    outline-offset: -8px;
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 /* Live validity feedback: the border is red while the current text does not parse or compile.
