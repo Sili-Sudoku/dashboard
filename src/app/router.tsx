@@ -1,35 +1,14 @@
 import { APP_TITLE } from "@/app/app_title.ts";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Moon, Settings as SettingsIcon, Sun } from "lucide-react";
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
-import Landing from "@/features/landing";
-import { AccountMenu } from "@/layouts/site/account_menu.tsx";
 import { HistorySync } from "@/features/history/history_sync.ts";
-import { PageLoader } from "@/components/ui/page-loader/index.tsx";
-import { pages } from "@/app/pages.ts";
+import { AppHeader } from "@/app/app_header.tsx";
+import { AppRoutes } from "@/app/app_routes.tsx";
 import { ErrorBoundary } from "@/components/ui/error-boundary/index.tsx";
-import NotFound from "@/app/not_found.tsx";
 import { ToastViewport } from "@/components/ui/toast/index.tsx";
-import { useTheme } from "@/hooks/use_theme.ts";
 import { PageActionsContext, PageHeaderContext, type PageHeader } from "@/hooks/page_header.ts";
-import Button from "@/components/ui/button/index.tsx";
 import "@/layouts/site/style.css";
-
-// Landing stays in the main bundle. It is the first page most visitors see.
-// All other pages load on navigation.
-// This way, the solver/renderer of Play and the visual builder and interop code of Author
-// do not add weight to the landing page.
-const PuzzleList = lazy(pages.puzzles);
-const Play = lazy(pages.play);
-const Author = lazy(pages.author);
-const Settings = lazy(pages.settings);
-const AiDisclaimer = lazy(pages.ai);
-const PuzzleOwnership = lazy(pages.ownership);
-const AuthPage = lazy(pages.auth);
-const HistoryPage = lazy(pages.history);
-const ProfilePage = lazy(pages.profile);
-const AccountPage = lazy(pages.account);
 
 // Titles for routes that do not register their own title with usePageHeader.
 // Play and Author register their own, and their title has priority.
@@ -48,7 +27,6 @@ const ROUTE_TITLES: Record<string, string> = {
 const KNOWN_PATHS = new Set(["/", ...Object.keys(ROUTE_TITLES)]);
 
 export default function AppRouter() {
-    const { theme, toggleTheme } = useTheme();
     const [pageHeader, setPageHeader] = useState<PageHeader | null>(null);
     // Passing the setter of useState directly to `ref` is the standard way to wait for a DOM node
     // and then re-render with it.
@@ -63,8 +41,7 @@ export default function AppRouter() {
     // The route drives this choice directly. A CSS :has(.board-wrap) structural match is not used.
     // That match depends on :has() support.
     // Without that support it does nothing and gives no error. The centered layout is the fallback.
-    const { pathname, key } = useLocation();
-    const navigate = useNavigate();
+    const { pathname } = useLocation();
     const isBoardRoute = pathname.startsWith("/p/") || pathname.startsWith("/i/") || pathname === "/new";
     // The landing page has its own full-bleed sections (hero/manifesto/closer bands).
     // They have their own palette and padding.
@@ -97,74 +74,7 @@ export default function AppRouter() {
                     >
                         Skip to content
                     </a>
-                    <header className="app-header">
-                        <div className="app-header-title">
-                            <Link to="/" className="logo">
-                                {APP_TITLE}
-                            </Link>
-                            {/* Play and Author register their own title here with usePageHeader.
-                                They do not render a big in-page h1+p.
-                                The description (when there is one) is a native hover tooltip.
-                                It does not use another line.
-                                Routes that set no title (Home) use the tagline. */}
-                            {pageHeader ? (
-                                <span className="app-header-page" title={pageHeader.description}>
-                                    <span className="app-header-sep" aria-hidden="true">
-                                        ›
-                                    </span>
-                                    {pageHeader.title}
-                                    {pageHeader.byline &&
-                                        (pageHeader.onBylineClick ? (
-                                            <button
-                                                type="button"
-                                                className="app-header-byline app-header-byline-link"
-                                                onClick={pageHeader.onBylineClick}
-                                            >
-                                                {pageHeader.byline}
-                                            </button>
-                                        ) : (
-                                            <span className="app-header-byline">{pageHeader.byline}</span>
-                                        ))}
-                                </span>
-                            ) : (
-                                <span className="tagline">Variant sudoku, in your browser.</span>
-                            )}
-                        </div>
-                        {/* Play portals its View JSON/Share buttons in here (see page_header.ts).
-                            It does not render its own row. */}
-                        <span className="app-header-actions" ref={setActionsSlot} />
-                        <nav>
-                            <NavLink to="/puzzles">Puzzles</NavLink>
-                            <NavLink to="/new">Author</NavLink>
-                            {/* On the settings page the gear is a way back (key "default" = no in-app history). */}
-                            {pathname === "/settings" ? (
-                                <Button
-                                    size="sm"
-                                    type="button"
-
-                                    aria-current="page"
-                                    aria-label="Close settings"
-                                    onClick={() => void (key === "default" ? navigate("/") : navigate(-1))}
-                                >
-                                    <SettingsIcon size={16} />
-                                </Button>
-                            ) : (
-                                <NavLink to="/settings" className="btn btn-sm" aria-label="Settings">
-                                    <SettingsIcon size={16} />
-                                </NavLink>
-                            )}
-                            <AccountMenu />
-                            <Button
-                                size="sm"
-                                type="button"
-
-                                onClick={toggleTheme}
-                                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                            >
-                                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-                            </Button>
-                        </nav>
-                    </header>
+                    <AppHeader pageHeader={pageHeader} setActionsSlot={setActionsSlot} />
 
                     <main
                         id="main"
@@ -174,25 +84,7 @@ export default function AppRouter() {
                         }`}
                     >
                         <ErrorBoundary key={pathname}>
-                            {/* The puzzle list holds its own space while it loads, so a spinner before it would be a second loading state. */}
-                            <Suspense fallback={pathname === "/puzzles" ? null : <PageLoader />}>
-                                <Routes>
-                                    <Route path="/" element={<Landing />} />
-                                    <Route path="/puzzles" element={<PuzzleList />} />
-                                    <Route path="/p/:ref" element={<Play />} />
-                                    <Route path="/i/:ref" element={<Play imported />} />
-                                    <Route path="/new" element={<Author />} />
-                                    <Route path="/settings" element={<Settings />} />
-                                    <Route path="/ai" element={<AiDisclaimer />} />
-                                    <Route path="/ownership" element={<PuzzleOwnership />} />
-                                    <Route path="/login" element={<AuthPage mode="login" />} />
-                                    <Route path="/signup" element={<AuthPage mode="signup" />} />
-                                    <Route path="/account" element={<AccountPage />} />
-                                    <Route path="/u/:name" element={<ProfilePage />} />
-                                    <Route path="/history" element={<HistoryPage />} />
-                                    <Route path="*" element={<NotFound />} />
-                                </Routes>
-                            </Suspense>
+                            <AppRoutes />
                         </ErrorBoundary>
                     </main>
                     <ToastViewport />
