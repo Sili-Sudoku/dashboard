@@ -115,6 +115,41 @@ describe("PuzzleSession", () => {
         expect(session.cellState("r1c2").centerNotes).toEqual([4]);
     });
 
+    it("puts a note on every selected cell, or takes it off every cell when all have it", () => {
+        session.select("r1c2");
+        session.select("r1c3", "toggle");
+        session.setInputMode("corner");
+        session.input(2); // none has it: it goes on both
+        expect(session.cellState("r1c2").notes).toEqual([2]);
+        expect(session.cellState("r1c3").notes).toEqual([2]);
+        session.input(2); // both have it: it comes off both
+        expect(session.cellState("r1c2").notes).toEqual([]);
+        expect(session.cellState("r1c3").notes).toEqual([]);
+    });
+
+    it("does not swap a note between cells that differ: the cell without it gets it", () => {
+        session.select("r1c2");
+        session.setInputMode("center");
+        session.input(3);
+        session.select("r1c3", "toggle");
+        session.input(3);
+        expect(session.cellState("r1c2").centerNotes).toEqual([3]);
+        expect(session.cellState("r1c3").centerNotes).toEqual([3]);
+        session.input(3);
+        expect(session.cellState("r1c2").centerNotes).toEqual([]);
+        expect(session.cellState("r1c3").centerNotes).toEqual([]);
+    });
+
+    it("leaves a selected cell with a value out of the note decision", () => {
+        session.select("r1c2");
+        session.input(3);
+        session.select("r1c3", "toggle");
+        session.setInputMode("corner");
+        session.input(2);
+        expect(session.cellState("r1c2")).toEqual({ value: 3, notes: [], centerNotes: [], colors: [] });
+        expect(session.cellState("r1c3").notes).toEqual([2]);
+    });
+
     it("ignores direct note toggles on cells holding a value or on givens", () => {
         session.select("r1c2");
         session.input(3);

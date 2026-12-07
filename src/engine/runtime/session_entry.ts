@@ -120,17 +120,24 @@ export function setOrDrop(session: SessionState, cell: CellId, state: CellState)
     }
 }
 
+/**
+ * One digit, many cells. If every selected cell without a value has the note, it comes off all of them.
+ * Otherwise it goes on all of them. Cells that differ never swap: a note must not flip in each cell by itself.
+ */
 function toggleNote(session: SessionState, digit: number, field: "notes" | "centerNotes"): void {
-    const cells = targets(session);
-    if (cells.length === 0) return;
     if (!session.puzzle.domain.includes(digit)) return;
+    const cells = targets(session).filter((cell) => (session.board.get(cell) ?? EMPTY_CELL).value === null);
+    if (cells.length === 0) return;
 
+    const remove = cells.every((cell) => (session.board.get(cell) ?? EMPTY_CELL)[field].includes(digit));
     pushPatch(session, cells);
     session.checkArmed = false;
     for (const cell of cells) {
         const current = session.board.get(cell) ?? EMPTY_CELL;
-        if (current.value !== null) continue;
-        session.board.set(cell, { ...current, [field]: toggleSet(current[field], digit) });
+        // toggleSet flips the note, so a cell that already has it (when the others get it) stays as it is.
+        const has = current[field].includes(digit);
+        const notes = has === remove ? toggleSet(current[field], digit) : current[field];
+        setOrDrop(session, cell, { ...current, [field]: notes });
     }
     emit(session);
 }
