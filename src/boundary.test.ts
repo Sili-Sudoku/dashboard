@@ -1,12 +1,10 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Import rules of the refactor spec (section 3.1), enforced by a test.
-// Report mode (Phase 0): the test prints each violation and does not fail. Phase 6 sets MODE to "fail".
+// Every violation fails the test. A runtime import cycle fails it too.
 // The layer of a file comes from its folder (`engine/`, `components/ui/`, ...).
-const MODE = "report" as "report" | "fail";
-
 const SRC = resolve(import.meta.dirname);
 
 type Layer =
@@ -122,7 +120,44 @@ const violations = (): string[] => {
     return found;
 };
 
-describe(`import boundaries (${MODE} mode)`, () => {
+/** Files that a file loads at run time. A type-only import and a dynamic import (a lazy page) are not edges. */
+const runtimeImports = (file: string): string[] => {
+    const text = readFileSync(file, "utf8");
+    const statements = text.matchAll(/^(?:import|export)\s+(type\s+)?(?:[^;"']*?\sfrom\s+)?["']([^"']+)["']/gm);
+    const targets: string[] = [];
+    for (const [, typeOnly, spec] of statements) {
+        if (typeOnly) continue;
+        const local = resolveLocal(file, spec!);
+        if (local === undefined) continue;
+        const base = join(SRC, local);
+        const hit = [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")].find(
+            (c) => existsSync(c) && statSync(c).isFile(),
+        );
+        if (hit) targets.push(hit);
+    }
+    return targets;
+};
+
+/** One line for each import cycle: the files of the cycle, in order. */
+const importCycles = (): string[] => {
+    const graph = new Map(files(SRC).map((f) => [f, runtimeImports(f)]));
+    const cycles = new Set<string>();
+    const state = new Map<string, "open" | "done">();
+    const walk = (file: string, path: string[]) => {
+        state.set(file, "open");
+        for (const next of graph.get(file) ?? []) {
+            if (state.get(next) === "open") {
+                const loop = [...path.slice(path.indexOf(next)), next].map((f) => relative(SRC, f));
+                cycles.add(loop.join(" -> "));
+            } else if (!state.has(next)) walk(next, [...path, next]);
+        }
+        state.set(file, "done");
+    };
+    for (const file of graph.keys()) if (!state.has(file)) walk(file, [file]);
+    return [...cycles];
+};
+
+describe("import boundaries", () => {
     it("follows the layer rules", () => {
         const found = violations();
         const byRule = new Map<string, number>();
@@ -131,8 +166,11 @@ describe(`import boundaries (${MODE} mode)`, () => {
             byRule.set(rule, (byRule.get(rule) ?? 0) + 1);
         }
         console.log(`boundary violations: ${found.length}\n${[...byRule].map(([r, n]) => `  ${n}  ${r}`).join("\n")}`);
-        if (process.env.BOUNDARY_LIST) console.log(found.join("\n"));
-        if (MODE === "fail") expect(found).toEqual([]);
+        expect(found).toEqual([]);
+    });
+
+    it("has no runtime import cycle", () => {
+        expect(importCycles()).toEqual([]);
     });
 
     it("lists a reason for every allowed feature import", () => {
