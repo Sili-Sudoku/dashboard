@@ -51,8 +51,7 @@ export const usePlayerScene = (
                 markPalette: settings.markColors,
                 pen: session.getPen(),
             }),
-        // session.revision drives re-renders through useSyncExternalStore in the hook
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- session.revision drives re-renders through useSyncExternalStore in the hook
         [
             puzzle,
             session,

@@ -68,8 +68,7 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
             },
         );
         return () => abort.abort();
-        // `query` is covered by `key`.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `query` is covered by `key`
     }, [key, round]);
 
     const retry = useCallback(() => {
@@ -87,7 +86,7 @@ export function useBrowse(query: BrowseQuery): Browse & { retry: () => void; loa
             },
             () => setMore({ key, busy: false, failed: true }),
         );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `query` is covered by `key`
     }, [page, key]);
 
     const state = useMemo<Browse>(() => {
