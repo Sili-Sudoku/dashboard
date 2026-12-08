@@ -23,11 +23,12 @@
     padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
     border: 2px solid var(--ink);
     border-radius: var(--radius-lg);
-    background: var(--surface);
     color: var(--ink);
     box-shadow: 4px 4px 0 var(--stamp-shadow);
     font-size: 0.85rem;
     pointer-events: auto;
+    --toast-bg: var(--surface);
+    background: var(--toast-bg);
 }
 
 .toast-icon {
@@ -41,15 +42,25 @@
     padding-top: 0.15rem;
 }
 
-/* At most 3 lines. A long message (32 import warnings) would otherwise be taller than the screen. */
 .toast-message {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* An error is not cut, but a very long one scrolls. */
+.toast-error .toast-message {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+/* At most 3 lines. A long message (32 import warnings) would otherwise be taller than the screen. */
+.toast-message.clamp {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     overflow: hidden;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
 }
 
 .toast-message.open {
@@ -58,18 +69,20 @@
     overflow-y: auto;
 }
 
-.toast-more {
-    margin-top: var(--space-1);
+/* A click on a cut-off message opens it. The text is the button. It fills the height of the toast. */
+.toast-body.expandable {
+    align-self: stretch;
+    cursor: pointer;
 }
 
 .toast-success {
-    background: var(--satisfied-tint);
+    --toast-bg: var(--satisfied-tint);
     border-color: var(--satisfied-border);
     color: var(--satisfied);
 }
 
 .toast-error {
-    background: var(--violated);
+    --toast-bg: var(--violated);
     border-color: var(--invalid);
     color: var(--violated-line);
 }
@@ -103,7 +116,8 @@
 /* A phone has no free space, so a toast must not take a tap or move the page. It is one line across the screen,
    near the top, under the header (placed by index.tsx). Taps go through it to the control below.
    It has no dismiss button, because that button would take taps. It leaves by itself. Only the newest shows.
-   Keep the media query equal to PHONE in index.tsx. */
+   A long message takes taps on its text, because the user asks for it. An open toast takes taps
+   too, so that its text can scroll. Keep the media query equal to PHONE in index.tsx. */
 @media (max-width: 640px), (max-height: 520px) {
     .toast-viewport {
         top: var(--space-3);
@@ -116,9 +130,13 @@
         pointer-events: none;
     }
 
+    .toast:has(.toast-message.open),
+    .toast-body.expandable {
+        pointer-events: auto;
+    }
+
     .toast:not(:last-child),
-    .toast > button,
-    .toast-more {
+    .toast > button {
         display: none;
     }
 }

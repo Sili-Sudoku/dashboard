@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Check, CircleAlert, X } from "lucide-react";
 
 import { dismissToast, getToasts, pauseToast, resumeToast, subscribe } from "@/components/ui/toast/toast.ts";
@@ -11,47 +11,52 @@ const PHONE = "(max-width: 640px), (max-height: 520px)";
 const GAP_PX = 8;
 const HEADER = ".app-header";
 
-/** The text of a toast. It shows at most 3 lines, so a long message cannot fill the screen. The whole text stays in the
- *  page for a screen reader. When lines are cut off, a button opens the whole text in a box that scrolls. The toast
- *  stays while it is open. A phone has no such button, because a toast there takes no taps (style.css). */
-function Message({ id, text }: { id: number; text: string }) {
+/** The text of a toast. A message shows at most 3 lines, so a long one cannot fill the screen. An error is not cut,
+ *  because the reason is in the text. The whole text stays in the page for a screen reader. When lines are cut off, a
+ *  click or a tap on the text opens the whole text in a box that scrolls, and a second one closes it. The toast stays
+ *  while it is open. On a phone only this text takes taps (style.css). */
+function Message({ id, text, clamp }: { id: number; text: string; clamp: boolean }) {
     const ref = useRef<HTMLSpanElement>(null);
     const [cut, setCut] = useState(false);
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
         const el = ref.current;
-        if (!el || typeof ResizeObserver === "undefined") return;
+        if (!clamp || !el || typeof ResizeObserver === "undefined") return;
         const observer = new ResizeObserver(() => {
             if (!el.classList.contains("open")) setCut(el.scrollHeight > el.clientHeight + 1);
         });
         observer.observe(el);
         return () => observer.disconnect();
-    }, [text]);
+    }, [text, clamp]);
 
     const toggle = () => {
+        // A drag to select the text is not a click to open it.
+        if (window.getSelection()?.toString()) return;
         if (open) resumeToast(id);
         else pauseToast(id);
         setOpen(!open);
     };
+    const expandable = clamp && (cut || open);
 
     return (
-        <span className="toast-body">
-            <span ref={ref} className={`toast-message${open ? " open" : ""}`}>
+        <span
+            className={`toast-body${expandable ? " expandable" : ""}`}
+            {...(expandable && {
+                role: "button",
+                tabIndex: 0,
+                "aria-expanded": open,
+                onClick: toggle,
+                onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    toggle();
+                },
+            })}
+        >
+            <span ref={ref} className={`toast-message${clamp ? " clamp" : ""}${open ? " open" : ""}`}>
                 {text}
             </span>
-            {(cut || open) && (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    type="button"
-                    className="toast-more"
-                    aria-expanded={open}
-                    onClick={toggle}
-                >
-                    {open ? "Show less" : "Show all"}
-                </Button>
-            )}
         </span>
     );
 }
@@ -101,13 +106,12 @@ export function ToastViewport() {
                     {/* The icon repeats what the colour says, so the kind does not depend on colour vision. */}
                     {t.kind === "error" && <CircleAlert size={16} className="toast-icon" aria-hidden="true" />}
                     {t.kind === "success" && <Check size={16} className="toast-icon" aria-hidden="true" />}
-                    <Message id={t.id} text={t.message} />
+                    <Message id={t.id} text={t.message} clamp={t.kind !== "error"} />
                     <Button
                         variant="ghost"
                         icon
                         size="sm"
                         type="button"
-
                         aria-label="Dismiss"
                         onClick={() => dismissToast(t.id)}
                     >

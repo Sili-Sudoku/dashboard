@@ -32,6 +32,10 @@ const GRACE_MS = 600;
 // The service worker would answer from its cache, and the routes below could not intercept that.
 test.use({ serviceWorkers: "block" });
 
+// Each test has its own page and waits on purpose (see GRACE_MS). One after another they take 3.5 minutes. In parallel they
+// use the idle cores.
+test.describe.configure({ mode: "parallel" });
+
 /** The text a user can see in the main area. Hidden and fully transparent text does not count. */
 const visibleText = (page: Page): Promise<string> =>
     page.evaluate(() => {

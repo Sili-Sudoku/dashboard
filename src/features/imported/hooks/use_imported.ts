@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/toast/toast.ts";
 import { listImported, removeImported, saveImported } from "@/services/imported_library.ts";
 import type { PuzzleDefinition } from "@/engine/runtime/puzzle.ts";
 
+import { groupWarnings } from "../group_warnings.ts";
 import { importSudokuPadLocal } from "../import_sudokupad.ts";
 
 /** The imported puzzles of this browser, the import dialog, and the removal that waits for a confirm. */
@@ -23,18 +24,19 @@ export function useImported() {
         close();
         if (!pasted) return;
         void importSudokuPadLocal(pasted).then((result) => {
-            const saved = result instanceof Error ? result : saveImported(result.puzzle);
-            if (saved instanceof Error) {
-                toast(`Import failed: ${saved.message}`, { kind: "error", key: "interop" });
-                return;
-            }
+            const failed = (error: Error) =>
+                toast(`Import failed: ${error.message}`, { kind: "error", key: "interop" });
+            if (result instanceof Error) return failed(result);
+            const saved = saveImported(result.puzzle);
+            if (saved instanceof Error) return failed(saved);
             setItems(listImported());
-            const warnings = [...(result instanceof Error ? [] : result.warnings), ...(saved.note ? [saved.note] : [])];
+            const lines = groupWarnings([...result.warnings, ...(saved.note ? [saved.note] : [])]);
+            const title = result.puzzle.metadata.title;
             toast(
-                warnings.length > 0
-                    ? `Imported with ${warnings.length} warning(s):\n${warnings.join("\n")}`
-                    : "Imported. It is kept on this device only.",
-                warnings.length > 0 ? { key: "interop", duration: 12000 } : { kind: "success", key: "interop" },
+                lines.length > 0
+                    ? `Imported “${title}” with ${lines.length} ${lines.length === 1 ? "note" : "notes"}:\n${lines.join("\n")}`
+                    : `Imported “${title}”. It is kept on this device only.`,
+                lines.length > 0 ? { key: "interop", duration: 12000 } : { kind: "success", key: "interop" },
             );
         });
     };
