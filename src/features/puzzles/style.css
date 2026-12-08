@@ -30,8 +30,14 @@
     font-size: 0.85rem;
 }
 
-.puzzles-community h2,
-.puzzles-bundled-heading {
+.puzzles-community h2 {
     margin: 1.6rem 0 0;
     font-size: 1.2rem;
+}
+
+/* The bar of the page. It has the same place in every tab. */
+.puzzles-page-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 1rem;
 }

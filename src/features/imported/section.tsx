@@ -12,10 +12,10 @@ export default function ImportedPuzzles() {
     const { items, removing } = imported;
 
     return (
-        <section className="puzzles-imported" aria-label="Your SudokuPad puzzles">
-            <h2>Your SudokuPad puzzles</h2>
+        <section className="puzzles-imported" aria-label="Imported puzzles">
+            <h2>Imported puzzles</h2>
             <p>Stays in this browser. Not shared, published or sent to a server.</p>
-            <Button onClick={imported.open}>Import from SudokuPad</Button>
+            <Button onClick={imported.open}>Import a puzzle</Button>
             {items.length > 0 && (
                 <ul className="puzzles-list puzzles-imported-list">
                     {items.map((p) => (
@@ -25,7 +25,7 @@ export default function ImportedPuzzles() {
             )}
             {imported.importing && (
                 <ImportDialog
-                    title="Import from SudokuPad"
+                    title="Import a puzzle"
                     placeholder="Paste a sudokupad.app link or the scl… puzzle data…"
                     value={imported.draft}
                     onChange={imported.setDraft}

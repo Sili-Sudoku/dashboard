@@ -67,7 +67,12 @@ export const scl = (title: string): string => {
 
 /** Paste the text into the import dialog and submit it. A phone test taps. A desktop test clicks. */
 export const importFromSudokuPad = async (page: Page, pasted: string, how: "tap" | "click" = "tap") => {
-    await page.getByRole("button", { name: "Import from SudokuPad" })[how]();
+    // On the puzzle list the import is in its own tab.
+    const tab = page.getByRole("button", { name: "Imported", exact: true });
+    const open = page.getByRole("button", { name: "Import a puzzle" });
+    await tab.or(open).first().waitFor();
+    if (await tab.isVisible()) await tab[how]();
+    await open[how]();
     await page.getByRole("dialog").locator("textarea").fill(pasted);
     await page.getByRole("dialog").getByRole("button", { name: "Import", exact: true })[how]();
 };

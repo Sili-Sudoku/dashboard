@@ -103,10 +103,11 @@ describe("Browse: community puzzles", () => {
         await waitFor(() => expect(urls.at(-1)).not.toContain("tag="));
     });
 
-    it("says it is offline and keeps the bundled puzzles", async () => {
+    it("says it is offline and keeps the bundled puzzles one tab away", async () => {
         vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
         open();
         expect(await screen.findByText(/community puzzles are not available/i)).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Bundled" }));
         expect(
             screen.getByRole("region", { name: "Bundled puzzles" }).querySelectorAll("a.puzzle-card").length,
         ).toBeGreaterThan(0);

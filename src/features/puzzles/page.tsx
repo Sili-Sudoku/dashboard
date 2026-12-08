@@ -1,16 +1,17 @@
-import { Link } from "react-router-dom";
-
-import { listFixtures, listPuzzles } from "@/engine/puzzles/index.ts";
+import { Link, useSearchParams } from "react-router-dom";
 
 import ImportedPuzzles from "@/features/imported/index.ts";
-import BundledCard from "./components/bundled-card";
+import BundledPuzzles from "./components/bundled";
 import CommunityPuzzles from "./components/community";
+import PageTabs from "./components/page-tabs";
+import { tabOf, type TabId } from "./components/page-tabs/tabs.ts";
 import "./style.css";
 
 export default function PuzzleList() {
-    const puzzles = listPuzzles();
-    // Test puzzles (big boards, the rules demo) are for developers. A visitor of the built app never sees them.
-    const fixtures = import.meta.env.DEV ? listFixtures() : [];
+    const [params, setParams] = useSearchParams();
+    const tab = tabOf(params.get("tab"));
+    // The tab is in the address, so a link, a reload and the back button keep it.
+    const select = (next: TabId) => setParams(next === tabOf(null) ? {} : { tab: next }, { replace: true });
 
     return (
         <div className="puzzles-page">
@@ -22,28 +23,11 @@ export default function PuzzleList() {
                 </p>
             </section>
 
-            <CommunityPuzzles />
+            <PageTabs tab={tab} onChange={select} />
 
-            <ImportedPuzzles />
-
-            <h2 className="puzzles-bundled-heading">Bundled puzzles</h2>
-            <section className="puzzles-list" aria-label="Bundled puzzles">
-                {puzzles.map((p) => (
-                    <BundledCard key={p.metadata.id} puzzle={p} />
-                ))}
-            </section>
-
-            {fixtures.length > 0 && (
-                <section className="puzzles-fixtures" aria-label="Development fixtures">
-                    <h2>Test puzzles</h2>
-                    <p>Only in development. They exist to test and measure the app.</p>
-                    <div className="puzzles-list">
-                        {fixtures.map((p) => (
-                            <BundledCard key={p.metadata.id} puzzle={p} />
-                        ))}
-                    </div>
-                </section>
-            )}
+            {tab === "community" && <CommunityPuzzles />}
+            {tab === "imported" && <ImportedPuzzles />}
+            {tab === "bundled" && <BundledPuzzles />}
         </div>
     );
 }

@@ -19,9 +19,13 @@ const Placeholders = () => (
 export default function CommunityList({ community }: { community: Community }) {
     const { browse, fetched, loading, feed, filtered } = community;
 
+    // Until there are cards, the invisible placeholders keep the height of the list. A notice lies over them,
+    // so the page below does not jump when the answer is "none" (the page is static).
+    const notice = browse !== undefined && (browse.status !== "ready" || browse.items.length === 0);
+
     return (
-        <>
-            {!browse && <Placeholders />}
+        <div className={notice ? "puzzles-slot" : undefined}>
+            {(!browse || notice) && <Placeholders />}
 
             {browse?.status === "offline" && (
                 <p className="puzzles-notice puzzles-notice--quiet" role="status">
@@ -69,6 +73,6 @@ export default function CommunityList({ community }: { community: Community }) {
                     )}
                 </>
             )}
-        </>
+        </div>
     );
 }

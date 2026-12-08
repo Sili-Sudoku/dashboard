@@ -83,7 +83,7 @@ test("check: the message stays long enough to read, and covers no control", asyn
 const TOAST_MAX_MS = 8000;
 
 /** Where an offer for an import must be: in the message itself, or in the import section (not elsewhere on the page). */
-const importArea = (page: Page) => page.locator('.toast, section[aria-label="Your SudokuPad puzzles"]');
+const importArea = (page: Page) => page.locator('.toast, section[aria-label="Imported puzzles"]');
 
 /** The offer must be big enough to tap, uncovered, and still there after every toast has ended. */
 const expectOfferStays = async (page: Page, offer: ReturnType<Page["getByRole"]>) => {

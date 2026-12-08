@@ -22,3 +22,15 @@
     pointer-events: none;
     transition: opacity 0.15s;
 }
+
+/* A notice in the place of the list. It does not take height of its own: the placeholders give the height. */
+.puzzles-slot {
+    position: relative;
+}
+
+.puzzles-slot > .puzzles-notice {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+}
