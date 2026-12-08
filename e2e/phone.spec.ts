@@ -18,8 +18,8 @@ for (const vp of VIEWPORTS) {
 
         for (const route of ROUTES) {
             test(`${route}: no control is covered or too small`, async ({ page }) => {
-                // The toasts no longer take taps. What is left: the landing page, and every page in landscape.
-                test.fail(vp.name.startsWith("landscape") || route === "/", "Known: tap targets are too small.");
+                // The toasts no longer take taps. What is left: every page in landscape.
+                test.fail(vp.name.startsWith("landscape"), "Known: tap targets are too small.");
                 await page.goto(route);
                 // First visit: the toasts are on screen, as they are for a new user.
                 await expect(page.getByText("The app now works offline.")).toBeVisible({ timeout: 15_000 });

@@ -100,6 +100,13 @@
 .cp-raw-toggle:hover {
     color: var(--ink);
 }
+/* A finger needs 44 px. The negative margin keeps the spacing of the panel as it was. */
+@media (pointer: coarse) {
+    .cp-raw-toggle {
+        min-height: 44px;
+        margin-block: -0.6rem;
+    }
+}
 
 .cp-counts {
     display: flex;

@@ -10,3 +10,12 @@
     color: inherit;
     text-decoration: underline;
 }
+
+/* A finger needs 44 px. The links stay in one line of text, but each one is as high as a finger. */
+@media (pointer: coarse) {
+    .lp-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
