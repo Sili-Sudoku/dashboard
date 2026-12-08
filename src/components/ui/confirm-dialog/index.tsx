@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { useFocusTrap } from "@/hooks/use_focus_trap.ts";
 
@@ -29,7 +30,8 @@ export default function ConfirmDialog({
     onConfirm,
 }: Props) {
     const { ref, onKeyDown } = useFocusTrap<HTMLDivElement>();
-    return (
+    // In the body, above every sheet, so it is never behind a popup that opened before it.
+    return createPortal(
         <div className="confirm-backdrop" onClick={onCancel}>
             <div
                 className="confirm-dialog"
@@ -54,6 +56,7 @@ export default function ConfirmDialog({
                     </Button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }
