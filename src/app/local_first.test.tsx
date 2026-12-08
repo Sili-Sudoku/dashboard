@@ -41,7 +41,10 @@ beforeEach(() => {
     }));
     Object.defineProperty(navigator, "onLine", { value: false, configurable: true });
     Object.defineProperty(navigator, "sendBeacon", { value: failing("sendBeacon"), configurable: true });
-    localStorage.setItem("cpr:settings", JSON.stringify({ authorEditorMode: "json", playHintSeen: true }));
+    localStorage.setItem(
+        "cpr:settings",
+        JSON.stringify({ authorEditorMode: "json", playHintSeen: true, showPuzzleIntro: false }),
+    );
 });
 
 afterEach(() => {

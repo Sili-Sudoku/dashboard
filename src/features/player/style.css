@@ -86,6 +86,26 @@
     gap: var(--space-2);
 }
 
+/* The bar on top of the keys: the title of the puzzle on the left (cut short when long), "Rules" on the right.
+   All of it is one button. */
+.pp-rules {
+    justify-content: space-between;
+    min-height: 44px;
+}
+.pp-rules-open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 600;
+    flex: none;
+}
+.pp-rules-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* The pad and the action row have the same width and are centred in the box, so their edges line up. */
 .pp-solve {
     align-items: center;
@@ -191,4 +211,230 @@
     border: 1px solid var(--satisfied-border);
     border-radius: 0.5rem;
     font-weight: 700;
+}
+
+/* A phone in portrait: the thumb zone is the bottom of the screen, so the solving controls stay there.
+   The board has the room above them. The rules are in a sheet. A bar on top of the keys opens it.
+   The keys that the user presses most are the lowest: the digits and Erase. The mode keys and the row
+   with Undo, Redo and Check are above them, out of the lowest reach. Only the order on the screen changes.
+   The DOM order, and so the tab order, stays the same. */
+@media (max-width: 820px) and (orientation: portrait) {
+    /* A column that fills the screen: the board takes what the keys leave, and the page has no scroll. */
+    .puzzle-player {
+        --pad-height: 24.5rem;
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+
+    /* The sidebar gives its groups to the player, so the pad can stay at the bottom of the whole screen. */
+    .pp-side {
+        display: contents;
+    }
+
+    .pp-solve {
+        order: 2;
+        flex: none;
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        /* The box is as wide as its keys. The keys fill it. On a wide screen (a tablet) the box stays this wide, in the
+           middle, and does not leave empty space inside itself. */
+        width: 100%;
+        max-width: 28rem;
+        margin-inline: auto;
+        gap: var(--space-2);
+        /* A phone with a gesture bar at the bottom needs more room under the keys. */
+        padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .pp-solve .number-pad {
+        display: contents;
+    }
+    .pp-solve .pp-rules,
+    .pp-solve .pad-modes,
+    .pp-solve .controls,
+    .pp-solve .pad-grid,
+    .pp-solve .pad-pen-guide,
+    .pp-solve .pad-actions {
+        width: 100%;
+        max-width: none;
+    }
+
+    /* A puzzle with up to nine digits has the compact pad, as in SudokuPad: Undo, Redo, Check and the menu in a column on
+       the left, the digits in the middle with 0 and Erase under them, and the modes on the right. The block is short,
+       so the board gets more of the screen. The keys never move: the grid has fixed rows. */
+    .pp-solve[data-keys="compact"] {
+        --key: 3.4rem;
+        display: grid;
+        grid-template-columns: 1fr repeat(3, 1fr) repeat(2, 1fr);
+        grid-template-rows: 44px repeat(4, var(--key));
+        gap: var(--space-1);
+    }
+    .pp-solve[data-keys="compact"] .pp-rules {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+    .pp-solve[data-keys="compact"] .controls,
+    .pp-solve[data-keys="compact"] .pad-modes,
+    .pp-solve[data-keys="compact"] .pad-actions {
+        display: contents;
+    }
+    .pp-solve[data-keys="compact"] .controls > * {
+        grid-column: 1;
+    }
+    .pp-solve[data-keys="compact"] .controls > :nth-child(1) {
+        grid-row: 2;
+    }
+    .pp-solve[data-keys="compact"] .controls > :nth-child(2) {
+        grid-row: 3;
+    }
+    .pp-solve[data-keys="compact"] .controls > :nth-child(3) {
+        grid-row: 4;
+    }
+    .pp-solve[data-keys="compact"] .controls > :nth-child(4) {
+        grid-row: 5;
+        display: flex;
+    }
+    .pp-solve[data-keys="compact"] .controls .overflow-menu-trigger {
+        width: 100%;
+        height: 100%;
+    }
+    .pp-solve[data-keys="compact"] .pad-grid,
+    .pp-solve[data-keys="compact"] .pad-pen-guide {
+        grid-column: 2 / 5;
+        grid-row: 2 / 5;
+        grid-auto-rows: var(--key);
+        align-content: start;
+        height: auto !important;
+        min-height: 0 !important;
+        gap: var(--space-1);
+    }
+    .pp-solve[data-keys="compact"] .pad-grid .pad-key {
+        height: var(--key);
+        font-size: 1.35rem;
+    }
+    .pp-solve[data-keys="compact"] .pad-actions .pad-key-zero {
+        grid-column: 2;
+        grid-row: 5;
+        height: var(--key);
+    }
+    .pp-solve[data-keys="compact"] .pad-actions .pad-erase {
+        grid-column: 3 / 5;
+        grid-row: 5;
+        height: var(--key);
+    }
+    /* In Pen mode there is no 0 key, so "Clear pen" has the width of the three columns. The four tiles of the guide
+       fill the three rows of the digits. */
+    .pp-solve[data-keys="compact"] .pad-actions .pad-erase:first-child {
+        grid-column: 2 / 5;
+    }
+    .pp-solve[data-keys="compact"] .pad-pen-guide {
+        grid-auto-rows: 1fr;
+        height: calc(3 * var(--key) + 2 * var(--space-1)) !important;
+    }
+    /* The two columns of modes. The fifth, Pen, has the width of both. */
+    .pp-solve[data-keys="compact"] .pad-modes .pad-key {
+        height: var(--key);
+        min-height: 0;
+    }
+    .pp-solve[data-keys="compact"] .pad-modes .pad-key:nth-child(odd) {
+        grid-column: 5;
+    }
+    .pp-solve[data-keys="compact"] .pad-modes .pad-key:nth-child(even) {
+        grid-column: 6;
+    }
+    .pp-solve[data-keys="compact"] .pad-modes .pad-key:nth-child(-n + 2) {
+        grid-row: 2;
+    }
+    .pp-solve[data-keys="compact"] .pad-modes .pad-key:nth-child(n + 3):nth-child(-n + 4) {
+        grid-row: 3;
+    }
+    .pp-solve[data-keys="compact"] .pad-modes .pad-key:nth-child(5) {
+        grid-row: 4;
+        grid-column: 5 / 7;
+    }
+    /* Undo, Redo and Check are an icon over a label, like the modes. */
+    .pp-solve[data-keys="compact"] .controls > .btn {
+        flex-direction: column;
+        gap: 2px;
+        height: var(--key);
+        min-height: 0;
+        padding: 0.2rem 0;
+        font-size: 0.7rem;
+    }
+
+    /* A puzzle with more digits keeps the stacked pad. The keys that the user presses most are the lowest. */
+    .pp-solve:not([data-keys="compact"]) {
+        min-height: var(--pad-height);
+    }
+    .pp-solve:not([data-keys="compact"]) .pp-rules {
+        order: 0;
+    }
+    .pp-solve:not([data-keys="compact"]) .pad-modes {
+        order: 1;
+    }
+    .pp-solve:not([data-keys="compact"]) .controls {
+        order: 2;
+    }
+    .pp-solve:not([data-keys="compact"]) .pad-grid,
+    .pp-solve:not([data-keys="compact"]) .pad-pen-guide {
+        order: 3;
+    }
+    .pp-solve:not([data-keys="compact"]) .pad-actions {
+        order: 4;
+    }
+
+    /* The board fits the screen that is left above the keys. On a very small screen, it stops at a size that a finger can
+       still use, and the page scrolls. */
+    .pp-board-col {
+        flex: 1 1 0;
+        min-height: 9rem;
+    }
+    .pp-board-col .board-measure {
+        contain: size;
+        min-height: 0;
+        /* The board is square. The height that it does not use is split into a gap above and a gap below it. */
+        align-items: center;
+    }
+}
+
+/* The rules in the sheet have the whole width and a bigger type. The sheet is the frame, so the boxes of the sidebar go.
+   The status is in the title of the sheet, so the panel has no status line of its own there. */
+/* The sheet takes the place of the keys, so the board stays in sight above it. The player reads a rule and sees it
+   on the grid. A cell that the player selects marks the rules that cover it. */
+.pp-rules-sheet {
+    height: var(--pad-height);
+    /* The width of the keys box, so the sheet takes the place of the keys exactly. */
+    max-width: 28rem;
+}
+
+.pp-rules-sheet .constraint-panel,
+.pp-rules-sheet .hotkey-legend {
+    max-width: none;
+    font-size: 1rem;
+}
+
+.pp-rules-sheet .constraint-panel.cp-open {
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+/* A group that covers the selected cell has a band. The band runs from edge to edge of the sheet. */
+.pp-rules-sheet .cp-group {
+    margin-inline: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3);
+}
+
+.pp-rules-sheet .cp-description {
+    padding-inline: 0;
+}
+
+.pp-rules-sheet .cp-description {
+    font-size: 1.05rem;
+    line-height: 1.45;
+}
+
+.pp-rules-sheet .cp-group {
+    padding-block: var(--space-3);
 }

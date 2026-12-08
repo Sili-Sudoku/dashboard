@@ -43,6 +43,13 @@ export default function Settings() {
                 />
 
                 <ToggleRow
+                    title="Show the puzzle introduction"
+                    description="When a puzzle opens, show a popup with its title, its author, its description and its rules. The timer waits until you press Play. You can open the popup again from the Rules bar or the puzzle menu."
+                    checked={settings.showPuzzleIntro}
+                    onChange={(v) => setSetting("showPuzzleIntro", v)}
+                />
+
+                <ToggleRow
                     title="Dock the control panel at the bottom"
                     description="Put the number pad and controls at the bottom of the window, not the top. This is closer to your thumb on a tablet. On a narrow window, the panel is always below the board."
                     checked={settings.dockControlsBottom}

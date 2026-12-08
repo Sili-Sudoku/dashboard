@@ -37,6 +37,7 @@ export const usePuzzleSession = (
     puzzle: CompiledPuzzle,
     scope: RefObject<HTMLElement | null>,
     externalHistory?: ExternalHistory,
+    timerPaused = false,
 ) => {
     const session = useMemo(
         () =>
@@ -105,7 +106,7 @@ export const usePuzzleSession = (
         });
     }, [session, puzzle.metadata.id]);
 
-    const { elapsedMs, bestElapsedMs, resetTimer } = useSolveTimer(session, puzzle.metadata.id);
+    const { elapsedMs, bestElapsedMs, resetTimer } = useSolveTimer(session, puzzle.metadata.id, timerPaused);
     useKeyboardInput(session, scope, puzzle, { check, undo, redo });
 
     return {

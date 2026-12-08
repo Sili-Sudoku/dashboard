@@ -1,0 +1,47 @@
+/* The popup has one height, so it does not jump when a group of constraints opens. The text scrolls inside it.
+   It is a dialog on a wide screen and a sheet on a phone. */
+.pp-intro,
+.sheet-backdrop.centered .sheet.pp-intro {
+    height: min(85dvh, 36rem);
+    max-height: none;
+}
+
+.pp-intro .sheet-body {
+    flex: 1;
+    min-height: 0;
+}
+
+.pp-intro-byline {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+.pp-intro-link {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+.pp-intro .constraint-panel {
+    max-width: none;
+    font-size: 1rem;
+}
+
+.pp-intro .constraint-panel.cp-open {
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+/* Play is wide and in the middle, with the normal button colour. */
+.pp-intro-play {
+    min-width: 12rem;
+    min-height: 48px;
+    font-size: 1.05rem;
+    font-weight: 600;
+}

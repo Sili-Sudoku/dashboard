@@ -13,8 +13,9 @@ import { readStats, writeStats } from "./session_storage.ts";
  * `runningTimer` stops a stale cleanup, one that fires after `resetTimer`, from adding a leftover delta to the new zero.
  * Completion comes from `session.subscribe`, not from polling `evaluation.complete` in the tick.
  * A poll would run the clock up to a second past the real solve and inflate the recorded time.
+ * While `paused` the clock stops, and it continues from the same total afterwards.
  */
-export const useSolveTimer = (session: PuzzleSession, puzzleId: string) => {
+export const useSolveTimer = (session: PuzzleSession, puzzleId: string, paused = false) => {
     const initialStats = useMemo(() => readStats(puzzleId), [puzzleId]);
     const [elapsedMs, setElapsedMs] = useState(() => initialStats?.elapsedMs ?? 0);
     const [bestElapsedMs, setBestElapsedMs] = useState(() => initialStats?.bestElapsedMs);
@@ -24,7 +25,8 @@ export const useSolveTimer = (session: PuzzleSession, puzzleId: string) => {
     const [tickGeneration, setTickGeneration] = useState(0);
 
     useEffect(() => {
-        if (session.evaluation.complete) return; // already solved: nothing to tick
+        // Nothing to tick when the puzzle is solved already, or while the player reads the introduction.
+        if (session.evaluation.complete || paused) return;
         resumedAt.current = Date.now();
         runningTimer.current = true;
 
@@ -68,7 +70,7 @@ export const useSolveTimer = (session: PuzzleSession, puzzleId: string) => {
                 elapsedBase.current += Date.now() - resumedAt.current;
             }
         };
-    }, [session, puzzleId, tickGeneration, bestElapsedMs]);
+    }, [session, puzzleId, tickGeneration, bestElapsedMs, paused]);
 
     const resetTimer = useCallback(() => {
         runningTimer.current = false;

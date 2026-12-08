@@ -32,6 +32,8 @@ export interface Settings {
      * A note mode that carries over from the last puzzle would surprise the user. */
     constraintPanelOpen: boolean;
     hotkeyLegendOpen: boolean;
+    /** Player: show the title, the author and the rules in a popup each time a puzzle opens. */
+    showPuzzleIntro: boolean;
     /** The one-time hint on the first puzzle has been shown. */
     playHintSeen: boolean;
     authorEditorMode: EditorMode;
@@ -50,6 +52,7 @@ const DEFAULT_SETTINGS: Settings = {
     dockControlsBottom: false,
     constraintPanelOpen: true,
     hotkeyLegendOpen: false,
+    showPuzzleIntro: true,
     playHintSeen: false,
     authorEditorMode: "visual",
     syncHistory: false,

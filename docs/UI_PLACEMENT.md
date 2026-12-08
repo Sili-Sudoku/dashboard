@@ -39,7 +39,7 @@ are never primary.
 | Solve action | Stays. Below 820px the sidebar stacks under the board. |
 | View control | Icon only (labels hidden). The zoom slider shrinks to fill the row. |
 | Setting | No change. It is a page, not a toolbar. |
-| Disclosure / info | Stays collapsed by default. It opens inline. It never opens as a floating panel over the board. |
+| Disclosure / info | Stays collapsed by default. It opens inline. It does not float over the board. One exception: on the player in portrait, the bar on top of the keys opens the introduction of the puzzle (title, author, description, rules) in a popup (`ui/sheet`). The same popup opens when the puzzle opens. The page has no room for the rules. |
 | Authoring action | Below 900px the editor stacks above the preview. Rows wrap. |
 
 The player sidebar uses the same groups: status strip, `.pp-solve` (solving
@@ -68,9 +68,32 @@ bucket. Do not start a new top-level item.
   moves the layout. Feedback about the *current state* (a JSON parse error,
   "Solved!", a missing puzzle) stays inline until its cause is fixed.
 
+## The page is static
+
+The layout is fixed. A new feature must fit into the layout that exists. It must not change the layout.
+
+- A control, a message or a panel must not push other parts of the page, and must not make them jump. This
+  applies when the thing appears, when it opens, and when the user changes a mode.
+- Do not add a row, a panel or a block to a page for a new feature. Use a part that floats (a toast), a part
+  that opens in place (a disclosure inside its own box), or a part that shows on hover or focus.
+- A part that opens in place must keep its own size, or open over empty space. The parts around it stay where
+  they are.
+- Text that is too long for its place is cut off at a fixed height (for example 3 lines). The user opens the
+  rest in place, or scrolls inside the box. The box does not grow the page.
+- A part that floats must not take a tap that is meant for the control under it. On a phone, a toast lets taps
+  go through.
+- A mode switch (the input mode of the number pad, for example) keeps every key in its place. The keys that
+  are not used in the mode stay as quiet tiles, or as a guide that has the same size.
+- A test must show it. Measure the parts before and after (`getBoundingClientRect`) and compare. See the
+  mode test in `e2e/phone.spec.ts`.
+
+Two exceptions exist. The introduction popup of a puzzle floats over the page (see the table above). The page may also change on a user action that is a move by design (a route
+change, a scroll).
+
 ## Checklist
 
 1. Which bucket is it? If it fits two buckets, it is two controls or the wrong control.
 2. Can a control that is already in that container take this job?
 3. Does it need to be a button, or is it a setting?
 4. What does it do at phone width?
+5. Does the page stay where it was when this appears, opens or changes mode?

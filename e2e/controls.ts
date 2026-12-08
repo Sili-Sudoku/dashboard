@@ -10,7 +10,7 @@ export interface Found {
     small: string[];
 }
 
-/** Visible controls of the page: the ones covered by something else, and the ones under 44 by 44. */
+/** Visible controls of the page: the ones covered by something else (not by a sticky bar), and the ones under 44 by 44. */
 export const inspect = (page: Page): Promise<Found> =>
     page.evaluate((selector) => {
         const name = (e: Element) =>
@@ -36,7 +36,11 @@ export const inspect = (page: Page): Promise<Found> =>
             const y = r.top + r.height / 2;
             if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
             const top = document.elementFromPoint(x, y);
-            if (top && !target.contains(top) && !top.contains(target)) {
+            // A sticky bar (the keys on a phone) lets the page scroll under it. A control that waits below the bar
+            // is not covered: a scroll brings it out. A fixed element (a toast) never lets it out, so it counts.
+            const underBar = (e: Element | null): boolean =>
+                e !== null && (getComputedStyle(e).position === "sticky" || underBar(e.parentElement));
+            if (top && !target.contains(top) && !top.contains(target) && !underBar(top)) {
                 covered.push(`${name(e)} is covered by ${name(top)} .${String(top.className).slice(0, 30)}`);
             }
         }

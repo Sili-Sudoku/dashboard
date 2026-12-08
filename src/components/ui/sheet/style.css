@@ -1,0 +1,81 @@
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* A docked sheet has no dark cover. The page above it stays in sight, and a tap on it goes through. */
+.sheet-backdrop.docked {
+    justify-content: center;
+    background: none;
+    pointer-events: none;
+}
+
+.sheet {
+    /* The sheet has the focus when it opens (tabindex -1), so no key shows a focus ring at the start. */
+    outline: none;
+    width: 100%;
+    /* The same height every time, so the sheet does not jump when a part of it opens. */
+    height: 85dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    pointer-events: auto;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.sheet-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+}
+
+.sheet-head h3 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.sheet-subtitle {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+}
+
+.sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+}
+
+.sheet-footer {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+}
+
+/* A centered sheet is a dialog on a wide screen. It is only as tall as its content. */
+@media (min-width: 641px) {
+    .sheet-backdrop.centered {
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sheet-backdrop.centered .sheet {
+        width: min(34rem, 92vw);
+        height: auto;
+        max-height: 85dvh;
+        border-radius: var(--radius-lg);
+    }
+}

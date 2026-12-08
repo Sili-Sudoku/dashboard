@@ -1,5 +1,5 @@
 import ConfirmDialog from "@/components/ui/confirm-dialog/index.tsx";
-import { parseSourceUrl, sourceHost } from "@/engine/runtime/source_link.ts";
+import { parseSourceUrl } from "@/engine/runtime/source_link.ts";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,6 +13,8 @@ import { usePageHeader, usePageActionsSlot } from "@/hooks/page_header.ts";
 import Feedback from "@/features/feedback/index.tsx";
 import { useResolvedPuzzle } from "./hooks/use_resolved_puzzle.ts";
 import { useFoundSolution } from "./hooks/use_found_solution.ts";
+import { useIntroChoice } from "./hooks/use_intro_choice.ts";
+import { bylineOf } from "./hooks/byline.ts";
 import { useRemoteItems } from "./hooks/use_remote_items.tsx";
 import JsonPanel, { type JsonView } from "./components/json-panel/index.tsx";
 import PuzzleActions from "./components/puzzle-actions/index.tsx";
@@ -34,22 +36,14 @@ export default function Play({ imported = false }: { imported?: boolean }) {
     const [feedbackFor, setFeedbackFor] = useState<string>();
     const source = definition?.metadata.source ? parseSourceUrl(definition.metadata.source) : undefined;
     const owner = remote?.summary?.owner ?? undefined;
-    const byline = definition?.metadata.author
-        ? `by ${definition.metadata.author}`
-        : source
-          ? `from ${sourceHost(source.href)}`
-          : owner
-            ? `by ${owner}`
-            : undefined;
+    const byline = bylineOf(definition?.metadata.author, source, owner);
     const askToLeave = useCallback(() => setLeaving(true), []);
     const openProfile = useCallback(() => void navigate(`/u/${owner}`), [navigate, owner]);
     // The byline opens the source link when there is one. Otherwise, for a published puzzle, it opens the creator's page.
-    usePageHeader(
-        definition?.metadata.title,
-        definition?.metadata.description,
-        byline,
-        source ? askToLeave : owner && !definition?.metadata.author ? openProfile : undefined,
-    );
+    const onBylineClick = source ? askToLeave : owner && !definition?.metadata.author ? openProfile : undefined;
+    usePageHeader(definition?.metadata.title, definition?.metadata.description, byline, onBylineClick);
+    // The introduction opens with each puzzle, unless the player turned it off. "Play" closes it for this puzzle.
+    const [introOpen, setIntro, introOnItsOwn] = useIntroChoice(definition?.metadata.id, settings.showPuzzleIntro);
     const actionsSlot = usePageActionsSlot();
     const remoteItems = useRemoteItems(remote);
 
@@ -57,19 +51,19 @@ export default function Play({ imported = false }: { imported?: boolean }) {
     // The Author page also shows a player, but there the user is busy in other fields, so only Play does this.
     const hasBoard = Boolean(compiled);
     useEffect(() => {
-        if (hasBoard) document.querySelector<SVGElement>(".play .board")?.focus({ preventScroll: true });
-    }, [hasBoard, ref]);
+        if (hasBoard && !introOpen) document.querySelector<SVGElement>(".play .board")?.focus({ preventScroll: true });
+    }, [hasBoard, introOpen, ref]);
 
     // A one-time hint on the first puzzle that this device opens.
     const hintSeen = settings.playHintSeen;
     useEffect(() => {
-        if (!hasBoard || hintSeen) return;
+        if (!hasBoard || hintSeen || introOpen) return;
         toast("Click a cell, then press a digit. Shortcuts are in the sidebar.", {
             key: "play-hint",
             duration: 12000,
         });
         setSetting("playHintSeen", true);
-    }, [hasBoard, hintSeen, setSetting]);
+    }, [hasBoard, hintSeen, introOpen, setSetting]);
 
     const share = async () => {
         if (!definition) return;
@@ -105,6 +99,7 @@ export default function Play({ imported = false }: { imported?: boolean }) {
             onLeave={askToLeave}
             onToggleJson={() => setJsonView((v) => (v === "off" ? "artifact" : "off"))}
             onOpenProfile={openProfile}
+            onShowIntro={() => setIntro(true)}
             onToggleFeedback={() => remote && setFeedbackFor((v) => (v === remote.id ? undefined : remote.id))}
         />
     );
@@ -148,7 +143,18 @@ export default function Play({ imported = false }: { imported?: boolean }) {
                 )}
 
                 <div className="play-board">
-                    <PuzzlePlayer key={definition.metadata.id} puzzle={compiled} />
+                    <PuzzlePlayer
+                        key={definition.metadata.id}
+                        puzzle={compiled}
+                        intro={{
+                            open: introOpen,
+                            onItsOwn: introOnItsOwn,
+                            onOpen: () => setIntro(true),
+                            onClose: () => setIntro(false),
+                            byline,
+                            onBylineClick,
+                        }}
+                    />
                 </div>
             </div>
         </div>

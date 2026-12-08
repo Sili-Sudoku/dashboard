@@ -23,15 +23,40 @@ interface Props {
     up?: boolean;
     /** Visible text for the trigger (for example "Import / Export"). Without it, the trigger is a bare "⋯". */
     text?: string;
+    /** An icon for the trigger, in place of "⋯" (the account menu shows a person). */
+    icon?: ReactNode;
+    /** A hint for the pointer on the trigger (the name of the signed-in user, for example). */
+    title?: string;
     /** A low-emphasis trigger (ghost, small) for menus between heavier buttons. */
     quiet?: boolean;
     /** The thin-outline button (.btn-flat) instead of the stamp, for menus next to other flat controls. */
     flat?: boolean;
 }
 
+/** The arrow keys move the focus between the items of the menu, and wrap around at both ends. */
+const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const entries = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled])')];
+    if (entries.length === 0) return;
+    e.preventDefault();
+    const at = entries.indexOf(document.activeElement as HTMLElement);
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    entries[(at + step + entries.length) % entries.length].focus();
+};
+
 /** A "⋯" button and its popup list. Use it for any action that is not primary or frequent.
  *  It closes on Escape, on a press outside the menu, or when the user chooses an item. */
-export function OverflowMenu({ label, items, align = "end", up = false, text, quiet = false, flat = false }: Props) {
+export function OverflowMenu({
+    label,
+    items,
+    align = "end",
+    up = false,
+    text,
+    icon,
+    title,
+    quiet = false,
+    flat = false,
+}: Props) {
     const [open, setOpen] = useState(false);
     const [armed, setArmed] = useState<number | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
@@ -93,15 +118,8 @@ export function OverflowMenu({ label, items, align = "end", up = false, text, qu
         if (e.key === "Escape") {
             e.stopPropagation();
             close(true);
-        } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            const entries = [
-                ...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled])'),
-            ];
-            if (entries.length === 0) return;
-            e.preventDefault();
-            const at = entries.indexOf(document.activeElement as HTMLElement);
-            const step = e.key === "ArrowDown" ? 1 : -1;
-            entries[(at + step + entries.length) % entries.length].focus();
+        } else {
+            moveFocus(e);
         }
     };
 
@@ -112,13 +130,14 @@ export function OverflowMenu({ label, items, align = "end", up = false, text, qu
                 type="button"
                 className={`btn overflow-menu-trigger${text ? "" : " btn-icon"}${quiet ? " btn-ghost btn-sm" : ""}${flat ? " btn-flat" : ""}`}
                 aria-label={label}
+                title={title}
                 aria-haspopup="menu"
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}
                 onClick={() => (open ? close(false) : setOpen(true))}
             >
                 {text && <span>{text}</span>}
-                {text ? <ChevronDown size={16} /> : <MoreHorizontal size={18} />}
+                {text ? <ChevronDown size={16} /> : (icon ?? <MoreHorizontal size={18} />)}
             </button>
             {open && (
                 <div

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
@@ -22,6 +22,10 @@ const renderAt = (path: string) =>
             </Routes>
         </MemoryRouter>,
     );
+
+beforeEach(() => {
+    localStorage.setItem("cpr:settings", JSON.stringify({ v: 1, data: { showPuzzleIntro: false } }));
+});
 
 afterEach(() => {
     cleanup();

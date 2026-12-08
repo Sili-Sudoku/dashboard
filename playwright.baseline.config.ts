@@ -8,7 +8,18 @@ export default defineConfig({
     testDir: "e2e",
     testMatch: "baseline.spec.ts",
     snapshotPathTemplate: "e2e/__baseline__/{arg}{ext}",
-    use: { baseURL: "http://localhost:4199" },
+    use: {
+        baseURL: "http://localhost:4199",
+        storageState: {
+            cookies: [],
+            origins: [
+                {
+                    origin: "http://localhost:4199",
+                    localStorage: [{ name: "cpr:settings", value: '{"v":1,"data":{"showPuzzleIntro":false}}' }],
+                },
+            ],
+        },
+    },
     expect: { toHaveScreenshot: { animations: "disabled", maxDiffPixelRatio: 0.002 } },
     webServer: {
         command: "npm run build && npx vite preview --port 4199 --strictPort",

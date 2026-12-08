@@ -84,7 +84,7 @@ describe("accounts in the header and on the sign-in pages", () => {
         fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
         const menu = await screen.findByRole("button", { name: "Account menu" });
-        expect(menu.textContent).toContain("ann");
+        expect(menu.getAttribute("title")).toBe("ann");
         expect(calls[0]).toMatchObject({ method: "POST", path: "/api/v1/accounts" });
         expect(calls[0]?.headers["X-Requested-With"]).toBe("sudoku");
         expect(calls[0]?.body).toEqual({ username: "ann", password: "a long password" });
@@ -100,7 +100,7 @@ describe("accounts in the header and on the sign-in pages", () => {
         localStorage.setItem("cpr:signed-in", "1");
         serve((_m, path) => (path === "/api/v1/me" ? json(200, { user: ann }) : json(404, { error: "x" })));
         openApp("/puzzles");
-        expect((await screen.findByRole("button", { name: "Account menu" })).textContent).toContain("ann");
+        expect((await screen.findByRole("button", { name: "Account menu" })).getAttribute("title")).toBe("ann");
     });
 
     it("drops the hint when the server says the session is over", async () => {

@@ -30,7 +30,7 @@ const signUp = async (page: Page, name: string) => {
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Password").fill(password);
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("button", { name: "Account menu" })).toContainText(name);
+    await expect(page.getByRole("button", { name: "Account menu" })).toHaveAttribute("title", name);
 };
 
 const logIn = async (page: Page, name: string) => {
@@ -38,7 +38,7 @@ const logIn = async (page: Page, name: string) => {
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Password").fill(password);
     await page.getByRole("button", { name: "Sign in" }).last().click();
-    await expect(page.getByRole("button", { name: "Account menu" })).toContainText(name);
+    await expect(page.getByRole("button", { name: "Account menu" })).toHaveAttribute("title", name);
 };
 
 const solveMini = async (page: Page) => {
@@ -65,7 +65,7 @@ test("phase 1: sign up, stay signed in after a reload, sign out, sign in again",
     const page = await newUser(browser);
     await signUp(page, maker);
     await page.reload();
-    await expect(page.getByRole("button", { name: "Account menu" })).toContainText(maker);
+    await expect(page.getByRole("button", { name: "Account menu" })).toHaveAttribute("title", maker);
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();

@@ -19,6 +19,9 @@ import { useSidePin } from "@/features/player/hooks/use_side_pin.ts";
 import { useStackedMenuItems } from "@/features/player/hooks/use_stacked_menu_items.tsx";
 import SidePanel from "@/features/player/components/side-panel";
 import SolvedCelebration from "@/features/player/components/solved-celebration";
+import type { IntroProps } from "@/features/player/components/puzzle-intro";
+
+export type { IntroProps };
 
 import "./style.css";
 
@@ -56,6 +59,8 @@ interface Props {
     header?: ReactNode;
     /** Undo and redo that go past the history of the board (see ExternalHistory). */
     externalHistory?: ExternalHistory;
+    /** The introduction popup of Play. The timer waits while it is open. Not for the Author page. */
+    intro?: IntroProps;
 }
 
 export default function PuzzlePlayer({
@@ -68,6 +73,7 @@ export default function PuzzlePlayer({
     keepFooter,
     header,
     externalHistory,
+    intro,
 }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
     const boardColRef = useRef<HTMLDivElement>(null);
@@ -75,6 +81,7 @@ export default function PuzzlePlayer({
         puzzle,
         rootRef,
         externalHistory,
+        intro?.open,
     );
 
     // The celebration opens when the puzzle *becomes* solved during this visit. A puzzle that was already solved
@@ -173,6 +180,7 @@ export default function PuzzlePlayer({
                 }}
                 onCheck={puzzle.solution ? check : undefined}
                 extraItems={stackedMenuItems}
+                intro={intro}
             />
         </div>
     );

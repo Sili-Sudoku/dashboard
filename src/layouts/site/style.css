@@ -71,7 +71,7 @@
     align-items: baseline;
     color: var(--chrome-ink);
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -85,10 +85,10 @@
 }
 
 .app-header-byline {
-    margin-left: 0.5rem;
-    color: var(--chrome-ink-soft);
+    margin-left: 0.6rem;
+    color: var(--chrome-ink);
     font-weight: 400;
-    font-size: 0.82rem;
+    font-size: 0.9rem;
 }
 
 /* A byline with a link behind it (the source of a puzzle): underlined like a link, a button underneath. */

@@ -13,7 +13,18 @@ export default defineConfig({
     testDir: "e2e",
     testMatch: "mvp.spec.ts",
     workers: 1,
-    use: { baseURL: "http://localhost:4199" },
+    use: {
+        baseURL: "http://localhost:4199",
+        storageState: {
+            cookies: [],
+            origins: [
+                {
+                    origin: "http://localhost:4199",
+                    localStorage: [{ name: "cpr:settings", value: '{"v":1,"data":{"showPuzzleIntro":false}}' }],
+                },
+            ],
+        },
+    },
     webServer: [
         {
             command: "npm run -s build:validator && cd ../api && go run ./cmd/api",

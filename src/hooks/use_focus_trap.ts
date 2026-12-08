@@ -5,12 +5,12 @@ const FOCUSABLE =
 
 /**
  * Modal focus handling.
- * On mount, it focuses the first control in the container.
+ * On mount, it focuses the first control in the container (or the container, with `startOnContainer`).
  * It keeps Tab/Shift+Tab in a cycle inside the container.
  * On unmount, it returns focus to the element that had focus before the modal opened (the trigger button).
  * Spread `onKeyDown` on the container and attach `ref` to it.
  */
-export const useFocusTrap = <T extends HTMLElement>() => {
+export const useFocusTrap = <T extends HTMLElement>(startOnContainer = false) => {
     const ref = useRef<T>(null);
     // Read during the first render, before the autoFocus of the modal fires at commit.
     // So this value is still the trigger, not an element inside the modal.
@@ -19,12 +19,13 @@ export const useFocusTrap = <T extends HTMLElement>() => {
     useEffect(() => {
         const container = ref.current;
         if (container && !container.contains(document.activeElement)) {
-            container.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+            // The container (with tabindex -1) takes focus when no control should show a focus ring at the start.
+            (startOnContainer ? container : container.querySelector<HTMLElement>(FOCUSABLE))?.focus();
         }
         return () => {
             if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
         };
-    }, [opener]);
+    }, [opener, startOnContainer]);
 
     const onKeyDown = (e: KeyboardEvent<T>) => {
         if (e.key !== "Tab") return;

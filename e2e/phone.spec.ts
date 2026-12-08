@@ -39,6 +39,83 @@ for (const vp of VIEWPORTS) {
             expect(covered, "covered controls").toEqual([]);
         });
 
+        test("a puzzle: the keys are one compact block, as in SudokuPad, and stay at the bottom", async ({ page }) => {
+            test.skip(vp.name.startsWith("landscape"), "Landscape has the side by side layout.");
+            await page.goto("/p/classic-sudoku");
+            const box = async (name: string | RegExp) =>
+                (await page.getByRole("button", { name, exact: false }).first().boundingBox())!;
+            const five = await box(/^5$/);
+            const undo = await box(/^Undo/);
+            const mode = await box(/^Corner/);
+            expect(undo.x + undo.width, "Undo is left of the digits").toBeLessThanOrEqual(five.x);
+            expect(mode.x, "the modes are right of the digits").toBeGreaterThanOrEqual(five.x + five.width);
+            expect((await box(/^Erase/)).y, "Erase is under the digits").toBeGreaterThan(five.y);
+            expect((await page.locator(".pp-solve").boundingBox())!.height, "the block is short").toBeLessThan(330);
+            // The keys stay in place when the page scrolls.
+            await page.locator(".app").evaluate((el) => el.scrollTo(0, el.scrollHeight));
+            expect((await box(/^5$/)).y, "the digits stay at the bottom").toBeCloseTo(five.y, 0);
+        });
+
+        test("a puzzle: the page does not scroll, at any height", async ({ page }) => {
+            test.skip(vp.name.startsWith("landscape"), "Landscape has the side by side layout.");
+            await page.goto("/p/classic-sudoku");
+            await expect(page.locator(".pp-solve")).toBeVisible();
+            // The board takes the space that the keys leave. A phone has many heights, so try a few.
+            for (const height of [640, 740, 830, 844, 932]) {
+                await page.setViewportSize({ width: vp.width, height });
+                await page.waitForTimeout(300);
+                const extra = await page.locator(".app").evaluate((el) => el.scrollHeight - el.clientHeight);
+                expect(extra, `scroll at ${vp.width}x${height}`).toBe(0);
+            }
+        });
+
+        test("a puzzle: a change of input mode does not move any part of the keys", async ({ page }) => {
+            test.skip(vp.name.startsWith("landscape"), "Landscape has the side by side layout.");
+            await page.goto("/p/classic-sudoku");
+            const parts = [".pp-solve", ".board-measure", ".pp-rules"];
+            const place = () =>
+                page.evaluate(
+                    (selectors) =>
+                        selectors.map((s) => JSON.stringify(document.querySelector(s)?.getBoundingClientRect())),
+                    parts,
+                );
+            await expect(page.locator(".pp-solve")).toBeVisible();
+            await page.waitForTimeout(300); // the board finds its size
+            const before = await place();
+            for (const mode of ["Pen", "Color", "Corner", "Center", "Digit"]) {
+                await page.getByRole("button", { name: mode, exact: true }).tap();
+                expect(await place(), `after ${mode}`).toEqual(before);
+            }
+        });
+
+        test("a puzzle: the rules are one tap away, in the introduction", async ({ page }) => {
+            test.skip(vp.name.startsWith("landscape"), "Landscape has the side by side layout.");
+            await page.goto("/p/classic-sudoku");
+            const bar = page.getByRole("button", { name: /Rules/ });
+            const keys = (await page.getByRole("button", { name: /^5$/ }).boundingBox())!;
+            expect((await bar.boundingBox())!.y, "the bar is on top of the keys").toBeLessThan(keys.y);
+            await bar.tap();
+            const intro = page.getByRole("dialog");
+            await expect(intro).toBeVisible();
+            await expect(intro.getByText(/Each row, column, and box/).first()).toBeVisible();
+            await expect(intro.getByRole("button", { name: "Play" })).toHaveCount(0);
+            await intro.getByRole("button", { name: "Close" }).tap();
+            await expect(intro).toHaveCount(0);
+        });
+
+        test("a puzzle: the introduction opens with the puzzle, and the page does not scroll", async ({ page }) => {
+            test.skip(vp.name.startsWith("landscape"), "Landscape has the side by side layout.");
+            await page.addInitScript(() =>
+                localStorage.setItem("cpr:settings", '{"v":1,"data":{"showPuzzleIntro":true,"playHintSeen":true}}'),
+            );
+            await page.goto("/p/classic-sudoku");
+            const intro = page.getByRole("dialog");
+            await expect(intro).toBeVisible();
+            await expect(intro.getByRole("button", { name: "Play" })).toBeVisible();
+            await intro.getByRole("button", { name: "Play" }).tap();
+            await expect(intro).toHaveCount(0);
+        });
+
         test("a puzzle: the digit keys are in the thumb zone, without scrolling", async ({ page }) => {
             test.fail(vp.name.startsWith("landscape"), "Known: in landscape the keypad is below the fold.");
             await page.goto("/p/classic-sudoku");

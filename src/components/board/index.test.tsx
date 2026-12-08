@@ -260,6 +260,26 @@ describe("Board — box size tracks a resizing container", () => {
         // Only the box size of the canvas changed (asserted in the test above).
         expect(container.querySelector(".board-zoom-level")?.textContent).toBe(zoomedLevel);
     });
+
+    it("shows the whole grid again when the window grows after a narrow strip", () => {
+        const scene = bigScene(9, 64);
+        const { container } = render(
+            <Board scene={scene} onPaintStart={noop} onPaintMove={noop} onPaintEnd={noop} onClearSelection={noop} />,
+        );
+        const svg = container.querySelector("svg.board") as SVGSVGElement;
+        mutableRect.width = 200; // a thin window: the box is a tall strip, and the view is tall too
+        mutableRect.height = 900;
+        act(() => StubResizeObserver.instances[0].trigger());
+        expect(readViewBox(svg).height).toBeGreaterThan(readViewBox(svg).width * 2);
+
+        mutableRect.width = 1200;
+        mutableRect.height = 900;
+        act(() => StubResizeObserver.instances[0].trigger());
+        // The box is square again, so the view is square: the grid fills it, and does not sit small in it.
+        const view = readViewBox(svg);
+        expect(view.height).toBeCloseTo(view.width, 5);
+        expect(view.top).toBeCloseTo(0, 5);
+    });
 });
 
 describe("Board — fit never exceeds the window's own bounds", () => {

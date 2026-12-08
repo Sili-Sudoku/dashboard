@@ -20,6 +20,7 @@ describe("useSettings", () => {
             dockControlsBottom: false,
             constraintPanelOpen: true,
             hotkeyLegendOpen: false,
+            showPuzzleIntro: true,
             playHintSeen: false,
             authorEditorMode: "visual",
             syncHistory: false,

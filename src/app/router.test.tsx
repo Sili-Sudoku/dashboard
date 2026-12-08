@@ -11,6 +11,7 @@ import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 beforeAll(preloadPages);
 
 beforeEach(() => {
+    localStorage.setItem("cpr:settings", JSON.stringify({ v: 1, data: { showPuzzleIntro: false } }));
     // AppRouter renders useTheme(), which reads matchMedia.
     // jsdom does not implement matchMedia. This is the same stub as in use_theme.test.ts.
     vi.stubGlobal("matchMedia", () => ({

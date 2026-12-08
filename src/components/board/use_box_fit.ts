@@ -77,14 +77,14 @@ export function useBoxFit(
             setBoxSize(box);
             if (!firstFit) {
                 // The canvas changed shape. Keep the zoom and the centre, and match the view to the new aspect.
-                if (strip) {
-                    setView((v) => {
-                        if (!v) return v;
-                        const height = (v.width * box.height) / box.width;
-                        const top = v.top + (v.height - height) / 2;
-                        return clampView({ ...v, top, height }, scene.width, scene.height);
-                    });
-                }
+                // A box that is not a strip has the aspect of the scene. So a view that a strip made tall or wide
+                // goes back to the aspect of the scene. Without this, the grid stays small inside the box.
+                setView((v) => {
+                    if (!v) return v;
+                    const height = (v.width * box.height) / box.width;
+                    const top = v.top + (v.height - height) / 2;
+                    return clampView({ ...v, top, height }, scene.width, scene.height);
+                });
                 return;
             }
             firstFit = false;

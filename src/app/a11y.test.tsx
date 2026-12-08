@@ -11,6 +11,7 @@ import { miniSudoku } from "@/engine/puzzles/mini_sudoku.ts";
 beforeAll(preloadPages);
 
 beforeEach(() => {
+    localStorage.setItem("cpr:settings", JSON.stringify({ v: 1, data: { showPuzzleIntro: false } }));
     // axe measures icon ligatures on a canvas, which jsdom does not implement.
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     vi.stubGlobal("matchMedia", () => ({

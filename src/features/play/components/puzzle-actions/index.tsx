@@ -1,4 +1,4 @@
-import { Braces, ExternalLink, MessageSquare, Share2, User } from "lucide-react";
+import { Braces, ExternalLink, Info, MessageSquare, Share2, User } from "lucide-react";
 
 import { OverflowMenu, type MenuItem } from "@/components/ui/overflow-menu/index.tsx";
 import { sourceHost } from "@/engine/runtime/source_link.ts";
@@ -20,6 +20,7 @@ export default function PuzzleActions({
     onToggleJson,
     onOpenProfile,
     onToggleFeedback,
+    onShowIntro,
 }: {
     imported: boolean;
     sourceHref: string | undefined;
@@ -33,11 +34,14 @@ export default function PuzzleActions({
     onToggleJson: () => void;
     onOpenProfile: () => void;
     onToggleFeedback: () => void;
+    /** Opens the introduction popup again (title, author, description, rules). */
+    onShowIntro: () => void;
 }) {
     return (
         <OverflowMenu
             label="Puzzle actions"
             items={[
+                { label: "About this puzzle", icon: <Info size={16} />, onSelect: onShowIntro },
                 ...(imported ? [] : [{ label: "Share link", icon: <Share2 size={16} />, onSelect: onShare }]),
                 ...(sourceHref
                     ? [

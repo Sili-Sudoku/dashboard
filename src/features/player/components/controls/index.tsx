@@ -29,6 +29,7 @@ export default function Controls({ canUndo, canRedo, onUndo, onRedo, onReset, on
                 <Redo2 size={16} /> Redo
             </Button>
             <Button
+                variant="flat"
                 onClick={onCheck}
                 disabled={!onCheck}
                 title={

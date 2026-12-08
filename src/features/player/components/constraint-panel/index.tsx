@@ -7,6 +7,7 @@ import type { CellId } from "@/engine/runtime/geometry.ts";
 import type { ConstraintEvaluation, EvaluationResult } from "@/engine/runtime/evaluate.ts";
 
 import "./style.css";
+import { statusText } from "./status_text.ts";
 
 interface Props {
     evaluation: EvaluationResult;
@@ -14,6 +15,8 @@ interface Props {
     description?: string;
     /** The board's selected cells: constraints covering all of them are highlighted below. */
     selection?: ReadonlySet<CellId>;
+    /** The rules are always shown, with no toggle (inside a sheet that the user opened for them). */
+    alwaysOpen?: boolean;
 }
 
 interface SourceGroup {
@@ -24,14 +27,14 @@ interface SourceGroup {
     items: ConstraintEvaluation[];
 }
 
-export default function ConstraintPanel({ evaluation, description, selection }: Props) {
+export default function ConstraintPanel({ evaluation, description, selection, alwaysOpen = false }: Props) {
     const groups = useMemo(() => groupBySource(evaluation.constraints), [evaluation]);
     // This panel is the rules of the puzzle: the description, then each kind of constraint as one plain sentence.
     // The raw constraints of a kind are behind a button in its group, as a fallback and for the status of each.
     // The toggle button here is the "Show/Hide rules" control.
     // It is not a separate button above a second collapsible section.
     const [settings, setSetting] = useSettings();
-    const open = settings.constraintPanelOpen;
+    const open = alwaysOpen || settings.constraintPanelOpen;
     const setOpen = (next: boolean) => setSetting("constraintPanelOpen", next);
     // Selected cells on the board highlight the constraints that cover all of them.
     // A single cell highlights all constraints that include it.
@@ -60,24 +63,20 @@ export default function ConstraintPanel({ evaluation, description, selection }: 
 
     // When open, the toggle button is also the status line.
     // There is one row, not a "Hide constraints" row above an "In progress — n/m cells" row.
-    const label = open
-        ? evaluation.complete
-            ? "Solved: all constraints satisfied"
-            : evaluation.status === "invalid"
-              ? "Some constraints are broken"
-              : `In progress: ${evaluation.filledCount}/${evaluation.cellCount} cells`
-        : "Show rules";
+    const label = open ? statusText(evaluation) : "Show rules";
 
     return (
         <section className={`constraint-panel ${open ? "cp-open" : ""}`}>
-            <button
-                type="button"
-                className={`btn btn-flat pp-toggle cp-toggle ${open ? `cp-${evaluation.status}` : ""}`}
-                aria-expanded={open}
-                onClick={() => setOpen(!open)}
-            >
-                <BookOpen size={15} /> {label}
-            </button>
+            {!alwaysOpen && (
+                <button
+                    type="button"
+                    className={`btn btn-flat pp-toggle cp-toggle ${open ? `cp-${evaluation.status}` : ""}`}
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                >
+                    <BookOpen size={15} /> {label}
+                </button>
+            )}
 
             {open && (
                 <>
