@@ -5,8 +5,11 @@
    aspect ratio of the SVG). The always-reserved gutter also stops a loop on board pages: the scrollbar appearing narrows the box, the ResizeObserver-driven fit in Board.tsx
    shrinks the board, the scrollbar vanishes, and the box widens again. The sticky toolbar in
    board.css keeps the controls visible in a very short window. */
+/* svh, not dvh: the shell scrolls inside itself, so the browser bar never hides. Firefox on Android
+   laid dvh out behind a bottom bar and the bar covered the control panel. svh is the height above the bar. */
 .app {
     height: 100vh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     overflow-y: auto;

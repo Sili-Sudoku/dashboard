@@ -42,6 +42,7 @@
     left: var(--pp-side-left, auto);
     width: 340px;
     max-height: calc(100vh - var(--pp-side-top, 0px) - 1.6rem);
+    max-height: calc(100dvh - var(--pp-side-top, 0px) - 1.6rem);
     overflow-y: auto;
     /* overflow clips the focus outline of full-width buttons, which is drawn outside their box.
        The padding gives it room; the negative margin keeps the buttons where they were. */
@@ -62,6 +63,7 @@
         /* Level with the bottom of the grid (PuzzlePlayer.tsx measures it). */
         bottom: var(--pp-side-bottom, 1.6rem);
         max-height: calc(100vh - var(--pp-side-top, 0px) - var(--pp-side-bottom, 1.6rem));
+        max-height: calc(100dvh - var(--pp-side-top, 0px) - var(--pp-side-bottom, 1.6rem));
         overflow-y: hidden;
         justify-content: flex-end;
     }
@@ -155,6 +157,7 @@
        Give the column a roughly square slot to fill. */
     .pp-board-col .board-measure {
         min-height: min(calc(100vw - 2.4rem), 75vh);
+        min-height: min(calc(100vw - 2.4rem), 75dvh);
     }
     .pp-board-col {
         min-width: 0;
